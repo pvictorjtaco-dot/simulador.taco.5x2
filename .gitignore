@@ -1,0 +1,22 @@
+# Fora do site e do repositório público
+original/
+docs/
+Memoria_*.md
+Prompt_*.md
+Simulador_Escala_5x2_Taco.html
+*.pdf
+*.json
+!package.json
+!package-lock.json
+*.xlsx
+desktop.ini
+
+# Fontes licenciadas
+*.otf
+*.ttf
+*.woff
+*.woff2
+
+# Testes
+node_modules/
+tests/out/

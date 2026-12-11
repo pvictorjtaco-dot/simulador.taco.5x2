@@ -20,6 +20,13 @@ Abrir no Chrome ou no Edge do computador.
 
 **Toda mudança de regra exige validação do RH e do jurídico antes da publicação.**
 
+## Versão 2027 (em desenvolvimento)
+
+Pasta `2027/`: simulador novo, feito a partir do design aprovado (pasta `design-canvas/`). Telas em etapas (loja, equipe, turnos, folgas, escala), semana de segunda a domingo, feriados nacionais e regionais com folga compensatória (FC), horas por semana e Excel com a aba do mês e uma aba por semana. Usa o mesmo motor de escala da v1.1, com os ajustes de 2027.
+
+- Fonte: `2027/src/` (estilo, motor, Excel e telas). Depois de mudar, rode `node 2027/build.cjs` para gerar `2027/index.html`.
+- Ainda não é a versão das lojas: precisa da validação do RH e do jurídico antes de substituir a v1.1.
+
 ## Como atualizar
 
 1. Alterar só o que foi aprovado em `index.html`.

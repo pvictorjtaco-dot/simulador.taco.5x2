@@ -1,0 +1,566 @@
+/* Simulador de Escala 5x2 Taco 2027 | telas */
+(function () {
+  'use strict';
+  var C = window.EscCore;
+  var CHAVE = 'taco-escala-2027';
+  var CARGOS = [
+    { k: 'ger', nome: 'Gerente', plural: 'Gerente', cor: '#0C1524' },
+    { k: 'sub', nome: 'Subgerente', plural: 'Subgerente', cor: '#324673' },
+    { k: 'ven', nome: 'Vendedor', plural: 'Vendedores', cor: '#D20A64' },
+    { k: 'cx', nome: 'Operador de caixa', plural: 'Caixa', cor: '#F57D32' },
+    { k: 'aux', nome: 'Auxiliar de loja', plural: 'Auxiliares', cor: '#FFCD28' }
+  ];
+  var GRUPOS = [['lid', 'Liderança', '#0C1524'], ['ven', 'Vendedores', '#D20A64'], ['cx', 'Operadores de caixa', '#F57D32'], ['aux', 'Auxiliares de loja', '#FFCD28']];
+  var TURNO_UI = { A: 'M', I: 'I', F: 'N' }, TURNO_MOTOR = { M: 'A', I: 'I', N: 'F' };
+  var TURNO_NOME = { M: 'manhã', I: 'intermediário', N: 'noite' };
+  var ETAPAS = [['loja', 'Loja', 'Loja, mês e tipo'], ['equipe', 'Equipe', 'Pessoas por cargo'], ['turnos', 'Turnos', 'Horários da loja e turnos'], ['folgas', 'Folgas', 'Peso de folga de cada dia'], ['escala', 'Escala', 'Conferir e ajustar']];
+  var MESES = C.MESES, DOWS = C.DOWS;
+  var DOW_LONGO = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  var ANOS = [2027, 2028];
+
+  function vazioH() { return { abre: ['', ''], M: ['', ''], I: ['', ''], N: ['', ''] }; }
+  function padrao() {
+    return {
+      tela: 'capa', loja: '', ano: 2027, mes: 1, tipo: 'shop', reg: null, regs: [],
+      equipe: [], usaI: true, intervalo: 60, jornada: 40,
+      h: { sem: vazioH(), sab: vazioH(), dom: vazioH() }, domFechado: true,
+      pct: { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20, 6: 0, 0: 33 },
+      esc: null, msg: '', msgOk: true, aba: 'regras', volta: 'capa'
+    };
+  }
+  var S;
+  try { S = Object.assign(padrao(), JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) { S = padrao(); }
+  S.msg = '';
+  function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
+
+  /* ---------- utilidades ---------- */
+  function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function nDias() { return new Date(Date.UTC(S.ano, S.mes, 0)).getUTCDate(); }
+  function primeiro() { return C.dn(S.ano, S.mes, 1); }
+  function min(t) { if (!t) return null; var p = String(t).split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+  function horasTrab(par) {
+    var a = min(par[0]), b = min(par[1]); if (a == null || b == null) return 0;
+    var span = b - a; if (span <= 0) span += 1440;
+    var desc = span > 360 ? (+S.intervalo || 0) : span > 240 ? 15 : 0;
+    return Math.max(0, span - desc) / 60;
+  }
+  function fmtH(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+  function uid() { return 'p' + Math.random().toString(36).slice(2, 9); }
+  var ARROW_R = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h11M10 4.5L14.5 9 10 13.5" stroke="currentColor" stroke-width="2"/></svg>';
+  var ARROW_L = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M15 9H4M8 4.5L3.5 9 8 13.5" stroke="currentColor" stroke-width="2"/></svg>';
+  var CHECK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#fff" stroke-width="2"/></svg>';
+  var ICO_DL = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13h10" stroke="currentColor" stroke-width="2"/></svg>';
+  var ICO_UP = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 11V3M4.5 6.5L8 3l3.5 3.5M3 13h10" stroke="currentColor" stroke-width="2"/></svg>';
+  var PLUS = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2"/></svg>';
+
+  /* ---------- calendário: feriados nacionais e datas do varejo ---------- */
+  function pascoa(y) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    var hh = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - hh - k) % 7, m = Math.floor((a + 11 * hh + 22 * l) / 451);
+    var mes = Math.floor((hh + l - 7 * m + 114) / 31), dia = ((hh + l - 7 * m + 114) % 31) + 1;
+    return C.dn(y, mes, dia);
+  }
+  function nDomingo(y, m, n) { var d = C.dn(y, m, 1); while (C.dowOf(d) !== 0) d++; return d + 7 * (n - 1); }
+  function datasDoAno(y) {
+    var p = pascoa(y), L = [];
+    function add(d, nome, tipo, fechado) { L.push({ d: d, nome: nome, tipo: tipo, fechado: !!fechado }); }
+    add(C.dn(y, 1, 1), 'Confraternização Universal', 'nacional', true);
+    add(p - 48, 'Carnaval', 'data'); add(p - 47, 'Carnaval', 'data');
+    add(p - 2, 'Paixão de Cristo', 'nacional');
+    add(C.dn(y, 4, 21), 'Tiradentes', 'nacional');
+    add(C.dn(y, 5, 1), 'Dia do Trabalho', 'nacional');
+    add(nDomingo(y, 5, 2), 'Dia das Mães', 'data');
+    add(C.dn(y, 6, 12), 'Dia dos Namorados', 'data');
+    add(nDomingo(y, 8, 2), 'Dia dos Pais', 'data');
+    add(C.dn(y, 9, 7), 'Independência do Brasil', 'nacional');
+    add(C.dn(y, 10, 12), 'Nossa Senhora Aparecida', 'nacional');
+    add(C.dn(y, 11, 2), 'Finados', 'nacional');
+    add(C.dn(y, 11, 15), 'Proclamação da República', 'nacional');
+    add(C.dn(y, 11, 20), 'Dia da Consciência Negra', 'nacional');
+    var q = C.dn(y, 11, 1); while (C.dowOf(q) !== 4) q++; add(q + 22, 'Black Friday', 'data');
+    add(C.dn(y, 12, 24), 'Véspera de Natal · horário reduzido', 'reduzido');
+    add(C.dn(y, 12, 25), 'Natal', 'nacional', true);
+    add(C.dn(y, 12, 31), 'Véspera de Ano Novo · horário reduzido', 'reduzido');
+    return L;
+  }
+  function regsValidos() { return S.reg === 'sim' ? S.regs.filter(function (r) { return r.dia >= 1 && r.dia <= nDias() && String(r.nome || '').trim(); }) : []; }
+  /* datas marcadas do mês: [{dia, nome, tipo, padrao}] */
+  function datasDoMes() {
+    var f = primeiro(), n = nDias(), out = {};
+    datasDoAno(S.ano).forEach(function (x) {
+      if (x.d < f || x.d >= f + n) return;
+      var dia = x.d - f + 1;
+      if (out[dia] && out[dia].tipo === 'nacional') return;
+      out[dia] = { dia: dia, nome: x.nome, tipo: x.tipo, fechado: x.fechado };
+    });
+    regsValidos().forEach(function (r) { out[+r.dia] = { dia: +r.dia, nome: String(r.nome).trim(), tipo: 'regional', loja: r.loja || 'dom' }; });
+    return out;
+  }
+  var ROT_TIPO = { nacional: 'Feriado nacional', regional: 'Feriado regional · informado por você', data: 'Data comemorativa · só destacada', reduzido: 'Horário reduzido · só destacado' };
+  function rua() { return S.tipo === 'rua'; }
+  function domAberto() { return !rua() || !S.domFechado; }
+  /* estado de cada dia do mês: normal, dom (horário de domingo e feriado) ou fechado */
+  function estadoPadrao(dia, dt) {
+    var dw = C.dowOf(primeiro() + dia - 1);
+    if (dt && dt.tipo === 'nacional') return dt.fechado || !domAberto() ? 'fechado' : 'dom';
+    if (dt && dt.tipo === 'regional') { if (dt.loja === 'fechada') return 'fechado'; if (dt.loja === 'normal') return dw === 0 ? (domAberto() ? 'dom' : 'fechado') : 'normal'; return domAberto() ? 'dom' : 'fechado'; }
+    if (dw === 0) return domAberto() ? 'dom' : 'fechado';
+    return 'normal';
+  }
+  function infoDia(dia) {
+    var dt = datasDoMes()[dia] || null, pad = estadoPadrao(dia, dt);
+    var mod = S.esc && S.esc.dmod && S.esc.dmod[dia];
+    var est = mod || pad;
+    if (rua() && C.dowOf(primeiro() + dia - 1) === 0) est = 'fechado';
+    return { dia: dia, dt: dt, estado: est, mudou: !!mod && mod !== pad, feriado: !!dt && (dt.tipo === 'nacional' || dt.tipo === 'regional') };
+  }
+  function tipoDia(dia) {
+    var i = infoDia(dia), dw = C.dowOf(primeiro() + dia - 1);
+    if (i.estado === 'dom' && domAberto()) return 'dom';
+    if (dw === 0) return domAberto() ? 'dom' : 'sem';
+    return dw === 6 ? 'sab' : 'sem';
+  }
+
+  /* ---------- etapa 2: equipe ---------- */
+  function ordenar() { S.equipe.sort(function (a, b) { return a.cargo - b.cargo; }); }
+  function contar(c) { return S.equipe.filter(function (p) { return p.cargo === c; }).length; }
+  function importarTexto(txt) {
+    var ch = String.fromCharCode;
+    var linhas = String(txt).split(ch(65279)).join('').split(ch(10)).map(function (l) { return l.split(ch(13)).join('').split(ch(9)).join(';').split(',').join(';').split(';'); })
+      .filter(function (x) { return x[0] && x[0].trim() && x[0].trim().toLowerCase() !== 'nome'; });
+    function mapa(c) { c = String(c || '').toLowerCase(); return c.indexOf('subger') >= 0 ? 1 : c.indexOf('gerent') >= 0 ? 0 : c.indexOf('vend') >= 0 ? 2 : c.indexOf('caix') >= 0 ? 3 : c.indexOf('aux') >= 0 ? 4 : -1; }
+    var ok = 0, ruins = [];
+    linhas.forEach(function (x) { var c = mapa(x[1]); if (c < 0) ruins.push(x[0].trim()); else { S.equipe.push({ id: uid(), nome: x[0].trim(), cargo: c }); ok++; } });
+    ordenar();
+    if (!ok) { S.msg = 'Não achei ninguém no arquivo. Use o modelo: uma pessoa por linha, com nome e cargo.'; S.msgOk = false; return; }
+    S.msg = ok + (ok === 1 ? ' pessoa importada.' : ' pessoas importadas.') + (ruins.length ? ' Sem cargo reconhecido: ' + ruins.join(', ') + '.' : ' Confira a lista abaixo.');
+    S.msgOk = !ruins.length;
+  }
+  function modeloCSV() {
+    var t = 'Nome;Cargo\r\nMaria Souza;Gerente\r\nJoão Lima;Subgerente\r\nAna Costa;Vendedor\r\nCarlos Dias;Operador de caixa\r\nPaula Reis;Auxiliar de loja\r\n';
+    baixar(new Blob(['﻿' + t], { type: 'text/csv;charset=utf-8' }), 'modelo-quadro-taco.csv');
+  }
+  function baixar(blob, nome) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  /* ---------- travas de cada etapa ---------- */
+  function trava(etapa) {
+    if (etapa === 'loja') {
+      if (!String(S.loja).trim()) return 'Falta o nome da loja.';
+      if (!S.reg) return 'Responda se há feriado da cidade ou do estado.';
+      if (S.reg === 'sim' && (!S.regs.length || S.regs.some(function (r) { return !(r.dia >= 1 && r.dia <= nDias()) || !String(r.nome || '').trim(); }))) return 'Complete o dia e o nome do feriado regional.';
+      return '';
+    }
+    if (etapa === 'equipe') {
+      if (!S.equipe.length) return 'Adicione as pessoas da loja.';
+      var g = contar(0);
+      if (!g) return 'Falta adicionar o gerente.';
+      if (g > 1) return 'A loja só pode ter 1 gerente.';
+      if (S.equipe.length < 3) return 'Adicione pelo menos 3 pessoas.';
+      var sem = S.equipe.filter(function (p) { return !String(p.nome).trim(); }).length;
+      if (sem) return 'Falta o nome de ' + sem + (sem === 1 ? ' pessoa.' : ' pessoas.');
+      return '';
+    }
+    if (etapa === 'turnos') {
+      var faltam = [], longos = [];
+      colunas().forEach(function (c) {
+        if (c.off) return;
+        if (linhasT().some(function (r) { return !S.h[c.k][r[0]][0] || !S.h[c.k][r[0]][1]; })) faltam.push(c.nome);
+        else if (longo(c.k)) longos.push(c.nome);
+      });
+      if (faltam.length) return 'Falta preencher: ' + faltam.join(', ') + '.';
+      if (longos.length) return 'Turno com mais de 8 horas trabalhadas em: ' + longos.join(', ') + '.';
+      return '';
+    }
+    if (etapa === 'folgas') {
+      var t = somaSemana();
+      if (t !== 100) return t < 100 ? 'Faltam ' + (100 - t) + '% para fechar 100%.' : 'Passou ' + (t - 100) + '% de 100%.';
+      return '';
+    }
+    return '';
+  }
+  function liberada(etapa) { var i = ETAPAS.map(function (e) { return e[0]; }).indexOf(etapa); for (var j = 0; j < i; j++) if (trava(ETAPAS[j][0])) return false; return true; }
+
+  /* ---------- etapa 3: turnos ---------- */
+  function colunas() { return [{ k: 'sem', nome: 'Segunda a sexta' }, { k: 'sab', nome: 'Sábado' }, { k: 'dom', nome: 'Domingo e feriado', off: !domAberto() }]; }
+  function linhasT() { return [['abre', 'Loja aberta', 'abre e fecha', '#AEB6C2'], ['M', 'Manhã', 'turno M', '#324673'], ['I', 'Intermediário', 'turno I', '#6EAAC0'], ['N', 'Noite', 'turno N', '#D20A64']].filter(function (r) { return r[0] !== 'I' || S.usaI; }); }
+  function longo(c) { return ['M', 'I', 'N'].some(function (k) { return (k !== 'I' || S.usaI) && horasTrab(S.h[c][k]) > 8; }); }
+
+  /* ---------- etapa 4: folgas ---------- */
+  function diasSemana() { return [1, 2, 3, 4, 5].concat(rua() ? [6] : []); }
+  function somaSemana() { return diasSemana().reduce(function (a, i) { return a + (+S.pct[i] || 0); }, 0); }
+
+  /* ---------- escala ---------- */
+  function novaEscala() { S.esc = { fixos: {}, tfix: {}, ov: {}, dmod: {}, hist: [], view: 'mes', sem: 0, pop: null, confirma: false, xmsg: '' }; }
+  function nomes() {
+    var out = {}, cnt = {};
+    S.equipe.forEach(function (p) { var k = CARGOS[p.cargo].k; cnt[k] = (cnt[k] || 0) + 1; out[k + cnt[k]] = String(p.nome).trim() || CARGOS[p.cargo].nome; });
+    return out;
+  }
+  function gerar() {
+    var counts = {}; CARGOS.forEach(function (c, i) { counts[c.k] = contar(i); });
+    var status = {}, fer = {}, n = nDias();
+    for (var dia = 1; dia <= n; dia++) { var i = infoDia(dia); if (i.estado === 'fechado') status[dia] = 'X'; else if (i.feriado) fer[dia] = 1; }
+    var f = primeiro();
+    var E = {
+      y: S.ano, m: S.mes, vig: C.dn(S.ano, 1, 1), tipo: S.tipo, counts: counts, nomes: nomes(), pct: S.pct, status: status, feriados: fer,
+      fixos: S.esc.fixos, tfix: S.esc.tfix, overrides: S.esc.ov, semI: !S.usaI, jornada: +S.jornada,
+      horasDe: function (code, d) { var t = tipoDia(d - f + 1); return horasTrab(S.h[t][TURNO_UI[code]]); }
+    };
+    return C.gerar(E);
+  }
+  function guardar() { var e = S.esc; e.hist.push(JSON.stringify({ fixos: e.fixos, tfix: e.tfix, ov: e.ov, dmod: e.dmod })); if (e.hist.length > 40) e.hist.shift(); }
+  function desfazer() { var e = S.esc, x = e.hist.pop(); if (!x) return; Object.assign(e, JSON.parse(x)); e.pop = null; }
+  function horasPessoa(R, p, dias) {
+    var f = R.first, t = 0;
+    dias.forEach(function (d) { if (!R.inM(d)) return; var c = R.grid[p.id][d]; if (c === 'A' || c === 'I' || c === 'F') t += horasTrab(S.h[tipoDia(d - f + 1)][TURNO_UI[c]]); });
+    return t;
+  }
+  function codUI(c) { return TURNO_UI[c] || (c === 'X' ? '–' : c); }
+
+  /* =========================== telas =========================== */
+  function topo(sub) {
+    return '<header class="top"><a class="marca" href="#capa" data-ir="capa" aria-label="Início"><img src="logo-taco-branco.png" alt="TACO"><span class="sep"></span><span>Simulador de Escala 5x2</span></a>' +
+      '<div class="dir"><span class="sub">' + h(sub) + '</span><button type="button" class="btn-ajuda" data-ajuda><i>?</i>Ajuda</button></div></header>' +
+      '<div class="faixa" aria-hidden="true"><div style="background:#324673"></div><div style="background:#6EAAC0"></div><div style="background:#D20A64"></div><div style="background:#F57D32"></div><div style="background:#FFCD28"></div></div>';
+  }
+  function lado(cur, dica) {
+    var it = ETAPAS.map(function (e, i) {
+      var cls = i < cur ? 'feito' : i === cur ? 'agora' : '';
+      var box = i < cur ? CHECK : String(i + 1);
+      var pode = i <= cur || liberada(e[0]);
+      var inner = '<span class="box">' + box + '</span><span><b>' + e[1] + '</b><small>' + e[2] + '</small></span>';
+      return '<li class="' + cls + '">' + (pode && i !== cur && e[0] !== 'escala' ? '<button type="button" data-ir="' + e[0] + '">' + inner + '</button>' : inner) + '</li>';
+    }).join('');
+    return '<aside class="lado rise"><nav aria-label="Etapas"><ol class="etapas">' + it + '</ol></nav>' +
+      '<div class="dica"><b>Dica</b><div>' + dica + '</div><button type="button" class="link" data-ajuda>Regras e dúvidas frequentes</button></div></aside>';
+  }
+  function rodape(cur) {
+    var t = trava(ETAPAS[cur][0]);
+    var back = cur > 0 ? '<button type="button" class="btn press" data-ir="' + ETAPAS[cur - 1][0] + '">' + ARROW_L + 'Voltar</button>' : '<button type="button" class="btn press" data-ir="capa">' + ARROW_L + 'Capa</button>';
+    var label = cur === 3 ? 'Gerar a escala' : 'Avançar';
+    return '<div class="rodape">' + back + '<span class="meio">Etapa ' + (cur + 1) + ' de 5</span><span class="dir">' +
+      (t ? '<span class="bloq" role="status">' + h(t) + '</span><button type="button" class="btn off" aria-disabled="true" disabled>' + label + ARROW_R + '</button>'
+        : '<button type="button" class="btn cta press" data-avancar="' + cur + '">' + label + ARROW_R + '</button>') + '</span></div>';
+  }
+  function moldura(cur, dica, corpo, larga) {
+    return topo('Etapa ' + (cur + 1) + ' de 5 · ' + ETAPAS[cur][1]) + '<main class="moldura' + (larga ? ' larga' : '') + '">' + (larga ? '' : lado(cur, dica)) + '<section class="palco rise">' + corpo + '</section></main>';
+  }
+
+  /* ---------- capa ---------- */
+  function telaCapa() {
+    var passos = [['Loja', 'Nome, mês e tipo da loja.', '#324673'], ['Equipe', 'Nome e cargo de cada pessoa.', '#6EAAC0'], ['Turnos', 'Horário da loja e dos turnos.', '#D20A64'], ['Folgas', 'Dias com mais e menos folga.', '#F57D32'], ['Escala', 'Ajuste e baixe para o mural.', '#FFCD28']];
+    var ex = [['Ana P.', 'M M FF M FG M M'], ['Bruno C.', 'N FG N FF N N N'], ['Camila F.', 'I I I FF I FC FG'], ['Diego M.', 'M FF M M M FG M'], ['Elaine T.', 'N N FG N FF N N']];
+    var cls = { FF: 'background:#DCE3F0;color:#324673', FG: 'background:#DDEEF4;color:#2C6A80', FC: 'background:#FDE6D6;color:#A9500F' };
+    var folha = '<div class="folha" aria-label="Exemplo da folha do mural"><b style="font-size:13px">Escala · Semana 2 · maio de 2027</b><table><tr><td></td>' + ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>' +
+      ex.map(function (r) { return '<tr><td class="n">' + r[0] + '</td>' + r[1].split(' ').map(function (c) { return '<td style="' + (cls[c] || 'background:#F4F5F7') + '">' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' +
+      '<p style="margin:8px 0 0;color:#5B6472">M manhã · I intermediário · N noite · FF folga fixa · FG folga variável · FC compensatória</p></div>';
+    return '<header class="capa-hero"><div class="in rise"><img src="logo-taco-branco.png" alt="TACO"><span class="olho">Simulador de escala · versão 2027</span><span class="olho" style="letter-spacing:3px">Bem-vindo ao simulador</span>' +
+      '<h1>Escala 5x2 da sua loja</h1><p>Monte, ajuste e baixe a escala do mês pronta para o mural.</p>' +
+      '<button type="button" class="btn cta press" data-ir="loja" style="margin-top:10px;height:56px;padding:0 32px;font-size:17px">Acessar o simulador' + ARROW_R + '</button></div></header>' +
+      '<div class="faixa" aria-hidden="true"><div style="background:#324673"></div><div style="background:#6EAAC0"></div><div style="background:#D20A64"></div><div style="background:#F57D32"></div><div style="background:#FFCD28"></div></div>' +
+      '<section class="capa-sec"><span class="olho">Como funciona</span><h2>Preencha, avance, ajuste. Pronto.</h2><ol class="passos">' +
+      passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol></section>' +
+      '<section class="capa-sec mural" style="padding-top:0"><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start"><h2>Uma escala pronta para o mural da loja</h2><p class="lead">Um Excel com o mês e cada semana, com legenda. É imprimir e colar.</p>' +
+      '<button type="button" class="btn cta press" data-ir="loja">Montar a escala' + ARROW_R + '</button></div>' + folha + '</section>' +
+      '<footer class="pe"><span>Simulador de Escala 5x2 · versão 2027</span><span>Dúvidas sobre as regras? Fale com o seu supervisor.</span></footer>';
+  }
+
+  /* ---------- etapa 1 ---------- */
+  function telaLoja() {
+    var dts = datasDoMes(), lista = Object.keys(dts).map(Number).sort(function (a, b) { return a - b; });
+    var anos = ANOS.indexOf(+S.ano) < 0 ? ANOS.concat([+S.ano]) : ANOS;
+    var datas = lista.length ? '<div class="lista">' + lista.map(function (d) {
+      var x = dts[d], est = estadoPadrao(d, x), dw = DOW_LONGO[C.dowOf(primeiro() + d - 1)].toLowerCase();
+      var sub = dw + ' · ' + ROT_TIPO[x.tipo] + (x.tipo === 'nacional' || x.tipo === 'regional' ? ' · ' + (est === 'fechado' ? 'loja fechada' : est === 'dom' ? 'horário de domingo' : 'horário normal') : '');
+      return '<div class="dt ' + (x.tipo === 'data' ? 'data' : x.tipo === 'reduzido' ? 'reduz' : x.tipo === 'regional' ? 'regional' : est === 'fechado' ? 'fechada' : '') + '"><big>' + C.pad(d) + '</big><span><b>' + h(x.nome) + '</b><small>' + h(sub) + '</small></span></div>';
+    }).join('') + '</div>' : '<p style="margin:0;color:#AEB6C2;font-size:14px">Nenhum feriado nacional nem data principal neste mês. A escala sai só com os dias normais.</p>';
+    var regs = S.reg === 'sim' ? '<div style="display:flex;flex-direction:column;gap:10px">' + S.regs.map(function (r, i) {
+      var okDia = r.dia >= 1 && r.dia <= nDias();
+      return '<div class="linhareg"><label class="campo">Dia<input id="rg-d-' + i + '" type="number" min="1" max="' + nDias() + '" value="' + h(r.dia || '') + '" data-reg="' + i + '" data-campo="dia" class="' + (okDia ? '' : 'erro') + '"></label>' +
+        '<label class="campo">Nome do feriado<input id="rg-n-' + i + '" type="text" value="' + h(r.nome || '') + '" placeholder="Ex.: Aniversário da cidade" data-reg="' + i + '" data-campo="nome" class="' + (String(r.nome || '').trim() ? '' : 'erro') + '"></label>' +
+        '<label class="campo">A loja<select data-reg="' + i + '" data-campo="loja"><option value="dom"' + (r.loja === 'dom' ? ' selected' : '') + '>Abre com horário de domingo</option><option value="normal"' + (r.loja === 'normal' ? ' selected' : '') + '>Abre no horário normal</option><option value="fechada"' + (r.loja === 'fechada' ? ' selected' : '') + '>Fica fechada</option></select></label>' +
+        '<button type="button" class="x" data-rmreg="' + i + '" aria-label="Remover feriado">×</button></div>';
+    }).join('') + '<div><button type="button" class="addc" data-addreg>' + PLUS + 'Adicionar outro feriado</button></div><p style="margin:0;font-size:13px;color:#5B6472">Quem trabalhar no feriado regional também ganha folga compensatória (FC).</p></div>' : '';
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 1 · Loja</span><h1>A loja e o mês da escala</h1><p class="lead">Comece pelo nome da loja e pelo mês. Os feriados nacionais e as datas principais do varejo já entram marcados.</p></div>' +
+      '<div class="grade2"><label class="campo" style="grid-column:span 2">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja" class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
+      '<label class="campo">Mês<select data-f="mes">' + MESES.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (+S.mes === i + 1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
+      '<label class="campo">Ano<select data-f="ano">' + anos.map(function (a) { return '<option' + (+S.ano === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label></div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px"><b style="font-size:14px">Tipo de loja</b><div class="tiles">' +
+      '<button type="button" class="tile' + (rua() ? '' : ' sel') + '" data-tipo="shop" aria-pressed="' + !rua() + '"><b>Shopping</b><span>Abre todo dia. Sábado sem folga, domingo em revezamento e feriado com horário de domingo.</span></button>' +
+      '<button type="button" class="tile' + (rua() ? ' sel' : '') + '" data-tipo="rua" aria-pressed="' + rua() + '"><b>Loja de rua</b><span>Domingo e feriado fechados por padrão. Se a sua região abre, você muda na escala.</span></button></div></div>' +
+      '<div class="escuro"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Datas de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + ' que já vêm marcadas na escala</b><span style="font-size:13px;color:#AEB6C2">feriados nacionais e datas principais do varejo</span></div>' + datas + '</div>' +
+      '<div class="card' + (S.reg ? '' : ' alerta') + '"><h3>A sua cidade ou o seu estado tem feriado em ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '?</h3><p>Feriado municipal ou estadual, além dos nacionais. Ex.: 20/01, São Sebastião, no Rio de Janeiro. É obrigatório responder.</p>' +
+      '<div class="tiles" style="max-width:420px" role="radiogroup"><button type="button" role="radio" aria-checked="' + (S.reg === 'nao') + '" class="tile' + (S.reg === 'nao' ? ' sel' : '') + '" data-reg-r="nao" style="padding:12px 16px"><b style="font-size:15px">Não tem</b></button>' +
+      '<button type="button" role="radio" aria-checked="' + (S.reg === 'sim') + '" class="tile' + (S.reg === 'sim' ? ' sel' : '') + '" data-reg-r="sim" style="padding:12px 16px"><b style="font-size:15px">Sim, tem feriado</b></button></div>' + regs + '</div>' + rodape(0);
+    return moldura(0, 'Comece sempre pela loja e pelo mês. Os feriados nacionais já vêm marcados. <b>Feriado da sua cidade ou do seu estado</b> (ex.: 20/01, São Sebastião, no Rio de Janeiro) você informa logo abaixo.', corpo);
+  }
+
+  /* ---------- etapa 2 ---------- */
+  function telaEquipe() {
+    var res = [['Pessoas', S.equipe.length, '#AEB6C2']].concat(CARGOS.map(function (c, i) { return [c.plural, contar(i), c.cor]; }));
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 2 · Equipe</span><h1>Quem trabalha na loja</h1><p class="lead">Coloque o nome e o cargo de cada pessoa. Para tirar alguém, clique no × da linha.</p></div>' +
+      '<div class="resumo">' + res.map(function (r) { return '<div class="' + (r[1] ? '' : 'zero') + '" style="border-color:' + r[2] + '"><b>' + r[1] + '</b><span>' + r[0] + '</span></div>'; }).join('') + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="font-size:14px;margin-right:4px">Adicionar:</b>' +
+      CARGOS.map(function (c, i) { return '<button type="button" class="addc" data-add="' + i + '" style="border-left:4px solid ' + c.cor + '">' + PLUS + c.nome + '</button>'; }).join('') + '</div>' +
+      (S.msg ? '<span class="msg ' + (S.msgOk ? 'ok' : 'ruim') + '" role="status">' + h(S.msg) + '</span>' : '') +
+      (S.equipe.length ? '<div>' + S.equipe.map(function (p) {
+        return '<div class="pessoa"><span class="cg" style="--c:' + CARGOS[p.cargo].cor + '"><input id="nm-' + p.id + '" class="inp' + (String(p.nome).trim() ? '' : ' erro') + '" style="flex:1" type="text" value="' + h(p.nome) + '" placeholder="Digite o nome" aria-label="Nome" data-nome="' + p.id + '"></span>' +
+          '<select class="inp" aria-label="Cargo" data-cargo="' + p.id + '">' + CARGOS.map(function (c, i) { return '<option value="' + i + '"' + (p.cargo === i ? ' selected' : '') + '>' + c.nome + '</option>'; }).join('') + '</select>' +
+          '<button type="button" class="x" data-rm="' + p.id + '" aria-label="Remover ' + h(p.nome || 'pessoa') + '">×</button></div>';
+      }).join('') + '</div><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="btn peq" style="cursor:pointer">' + ICO_UP + 'Importar mais pessoas<input type="file" accept=".csv,.txt" data-importar class="sr"></label><button type="button" class="btn peq" data-modelo>' + ICO_DL + 'Baixar modelo</button></div>'
+        : '<div class="vazio"><h2>O quadro da loja está vazio</h2><span style="color:#3A4458;max-width:540px">Importe a lista da equipe pela planilha modelo, ou use os botões acima para adicionar uma pessoa por vez, começando pelo <b>gerente</b>.</span>' +
+        '<span style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px"><label class="btn cta press" style="cursor:pointer">' + ICO_UP + 'Importar quadro<input type="file" accept=".csv,.txt" data-importar class="sr"></label><button type="button" class="btn press" data-modelo>' + ICO_DL + 'Baixar modelo</button></span></div>') +
+      '<p class="nota"><span aria-hidden="true">🔒</span><span><b>Os nomes ficam só neste computador.</b> Eles não vão para o site: aparecem apenas na escala e no Excel do mural.</span></p>' + rodape(1);
+    return moldura(1, 'Comece pelo <b>gerente</b>. Sem subgerente, o 1º vendedor da lista vira o <b>vendedor responsável</b> e segue as regras da liderança: nunca folga junto com o gerente.', corpo);
+  }
+
+  /* ---------- etapa 3 ---------- */
+  function telaTurnos() {
+    var cols = colunas(), rows = linhasT();
+    var head = '<tr><th></th>' + cols.map(function (c) {
+      var done = c.off || rows.every(function (r) { return S.h[c.k][r[0]][0] && S.h[c.k][r[0]][1]; }), lg = !c.off && done && longo(c.k);
+      var chip = c.off ? '<span class="chip neutro">Loja fechada</span>' : lg ? '<span class="chip ruim">Turno passa de 8h</span>' : done ? '<span class="chip ok">Completo</span>' : '<span class="chip ruim">Falta preencher</span>';
+      var extra = c.k === 'sab' ? '<button type="button" class="mini" data-copiar>Copiar de segunda a sexta</button>' : c.k === 'dom' && rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '" style="padding:6px 10px;font-size:12px"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Loja fechada aos domingos e feriados</label>' : '';
+      return '<th><div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:15px;color:#0C1524">' + c.nome + '</b>' + chip + extra + '</div></th>';
+    }).join('') + '</tr>';
+    var body = rows.map(function (r) {
+      return '<tr><td class="rot" style="--c:' + r[3] + '"><b>' + r[1] + '</b><small>' + r[2] + '</small></td>' + cols.map(function (c) {
+        if (c.off) return '<td class="off"><span style="font-size:13px;color:#8A93A0">fechada</span></td>';
+        var v = S.h[c.k][r[0]], lg = r[0] !== 'abre' && horasTrab(v) > 8;
+        var hrs = r[0] !== 'abre' && v[0] && v[1] ? '<small style="display:block;margin-top:4px;font-size:12px;color:' + (lg ? '#A80850' : '#5B6472') + '">' + fmtH(horasTrab(v)) + 'h trabalhadas</small>' : '';
+        return '<td><div class="par"><input id="t-' + c.k + '-' + r[0] + '-0" type="time" aria-label="' + r[1] + ' ' + c.nome + ' entrada" value="' + v[0] + '" data-h="' + c.k + '|' + r[0] + '|0" class="' + (!v[0] || lg ? 'erro' : '') + '"><span>às</span><input id="t-' + c.k + '-' + r[0] + '-1" type="time" aria-label="' + r[1] + ' ' + c.nome + ' saída" value="' + v[1] + '" data-h="' + c.k + '|' + r[0] + '|1" class="' + (!v[1] || lg ? 'erro' : '') + '"></div>' + hrs + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 3 · Turnos</span><h1>Horários da loja e dos turnos</h1><p class="lead">Preencha o horário da loja e de cada turno nos três tipos de dia. O domingo e o feriado seguem o horário do seu shopping.</p></div>' +
+      '<div class="barra"><b style="font-size:14px">Turnos desta loja</b><span style="font-size:14px">Manhã · Noite</span>' +
+      '<label class="chk' + (S.usaI ? ' on' : '') + '"><input type="checkbox" data-usai' + (S.usaI ? ' checked' : '') + '>Usar também o Intermediário</label>' +
+      '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Intervalo<select data-f="intervalo" style="height:40px">' + [60, 90, 120].map(function (m) { return '<option value="' + m + '"' + (+S.intervalo === m ? ' selected' : '') + '>' + (m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas') + '</option>'; }).join('') + '</select></label>' +
+      '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Jornada semanal<select data-f="jornada" style="height:40px"><option value="40"' + (+S.jornada === 40 ? ' selected' : '') + '>40 horas</option><option value="42"' + (+S.jornada === 42 ? ' selected' : '') + '>42 horas</option></select></label></div>' +
+      '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + rodape(2);
+    return moldura(2, '<b>O que diz a regra</b><br>• Até <b>40 horas</b> por semana (42 h quando a loja estiver nessa fase), pela Portaria MTE 2.041/2026.<br>• Turno acima de 6 horas tem intervalo de 1 a 2 horas; de 4 a 6 horas, 15 minutos (CLT).<br>• Entre a saída de um dia e a entrada do outro, pelo menos 11 horas (CLT).', corpo);
+  }
+
+  /* ---------- etapa 4 ---------- */
+  function telaFolgas() {
+    var t = somaSemana(), ds = diasSemana();
+    var stp = function (i) { return '<div class="stp"><button type="button" data-pct="' + i + '|-5" aria-label="Menos 5%">−</button><input id="pc-' + i + '" type="number" min="0" max="100" step="5" value="' + (+S.pct[i] || 0) + '" data-pctv="' + i + '" aria-label="Percentual de ' + DOW_LONGO[i] + '"><b>%</b><button type="button" data-pct="' + i + '|5" aria-label="Mais 5%">+</button></div>'; };
+    var dom = !rua() ? '<div class="card"><h3>Domingo · conta separada</h3><p>Com <b>33%</b>, 1 em cada 3 pessoas folga em cada domingo. Assim cada pessoa folga 1 domingo a cada 3 semanas, como pede a Portaria, sem tirar gente demais num dia forte.</p>' + stp(0) +
+      ((+S.pct[0]) !== 33 ? '<span class="msg ruim">' + ((+S.pct[0]) < 33 ? 'Abaixo de 33%, alguém pode passar 3 domingos seguidos sem folga.' : 'Acima de 33%, a loja fica com menos gente no domingo.') + '</span>' : '<span class="msg ok">33% · 1 domingo de folga a cada 3 semanas.</span>') + '</div>' : '';
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 4 · Folgas</span><h1>Em que dias a equipe pode folgar</h1><p class="lead">Diga quanto da folga da semana cai em cada dia. Dias fracos recebem mais folga; dias fortes, menos.</p></div>' + dom +
+      '<div class="card"><h3>' + (rua() ? 'Segunda a sábado' : 'Segunda a sexta') + ' · precisa somar 100%</h3>' +
+      (rua() ? '' : '<p>Sábado é dia forte: nas lojas de shopping ninguém folga no sábado.</p>') +
+      '<div class="dias">' + ds.map(function (i) { return '<div class="dia"><b>' + DOW_LONGO[i] + '</b>' + stp(i) + '</div>'; }).join('') + '</div>' +
+      '<div class="medidor ' + (t === 100 ? 'ok' : t > 100 ? 'passou' : '') + '"><div style="width:' + Math.min(100, t) + '%"></div></div>' +
+      '<b class="msg ' + (t === 100 ? 'ok' : 'ruim') + '">' + (t === 100 ? 'Fechou 100%.' : t < 100 ? 'Soma ' + t + '% · faltam ' + (100 - t) + '%' : 'Soma ' + t + '% · passou ' + (t - 100) + '%') + '</b></div>' + rodape(3);
+    return moldura(3, 'A <b>folga fixa</b> de cada pessoa cai de segunda a sexta, sempre no mesmo dia. A <b>2ª folga</b> vai para o domingo do revezamento ou para um dia de menos movimento, seguindo estes pesos.', corpo);
+  }
+
+  /* ---------- etapa 5: escala ---------- */
+  function telaEscala() {
+    if (!S.esc) novaEscala();
+    var e = S.esc, R = gerar(), f = R.first;
+    var semanas = R.weeks;
+    if (e.sem >= semanas.length) e.sem = 0;
+    var dias = e.view === 'semana' ? [0, 1, 2, 3, 4, 5, 6].map(function (i) { return semanas[e.sem] + i; }) : R.days;
+    var abertos = R.days.filter(function (d) { return R.cover[d]; });
+    var menor = null; abertos.forEach(function (d) { if (!menor || R.cover[d].tot < R.cover[menor].tot) menor = d; });
+    var nAl = R.alerts.length;
+    var kpis = '<div class="kpis"><div><b>' + R.people.length + '</b><span>pessoas na equipe</span></div><div><b>' + (menor ? R.cover[menor].tot : '–') + '</b><span>menor equipe no dia' + (menor ? ' (' + DOWS[C.dowOf(menor)].toLowerCase() + ' ' + C.fmt(menor) + ')' : '') + '</span></div>' +
+      '<div class="' + (nAl ? 'ruim' : 'bom') + '"><b>' + nAl + '</b><span>' + (nAl ? 'pontos de atenção · veja abaixo da escala' : 'escala dentro das regras') + '</span></div><div><b>' + S.jornada + 'h</b><span>jornada semanal</span></div></div>';
+    var ferr = '<div class="ferr"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" role="group" aria-label="Visualização"><button type="button" data-view="mes" aria-pressed="' + (e.view === 'mes') + '">Mês</button><button type="button" data-view="semana" aria-pressed="' + (e.view === 'semana') + '">Semana</button></div>' +
+      (e.view === 'semana' ? '<select class="inp" style="height:38px" data-semana aria-label="Semana">' + semanas.map(function (w, i) { return '<option value="' + i + '"' + (i === e.sem ? ' selected' : '') + '>Semana ' + (i + 1) + ' · ' + C.fmt(w) + ' a ' + C.fmt(w + 6) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
+      '<button type="button" class="btn peq" data-desfazer' + (e.hist.length ? '' : ' disabled') + '>↶ Desfazer</button></div>';
+    var ajuda = '<p class="ajuste ajuda-esc"><b>Como ajustar:</b> clique no dia de uma pessoa para trocar a folga. Para mudar o turno, use o seletor <b>Turno</b>. Clique no dia do cabeçalho para mudar o horário do dia (normal, horário de domingo ou loja fechada). Errou? Use <b>Desfazer</b>.</p>';
+    /* cabeçalho */
+    var th = dias.map(function (d) {
+      if (!R.inM(d)) return '<th class="d" aria-hidden="true"></th>';
+      var dia = d - f + 1, i = infoDia(dia), dw = C.dowOf(d);
+      var cls = i.estado === 'fechado' ? 'fech' : i.dt ? (i.dt.tipo === 'nacional' ? 'fer' : i.dt.tipo === 'regional' ? 'reg' : i.dt.tipo === 'reduzido' ? 'reduz' : 'data') : (dw === 0 || i.estado === 'dom') ? 'dom' : '';
+      var tip = (i.dt ? i.dt.nome + ' · ' + (i.dt.tipo === 'nacional' ? 'Feriado nacional' : i.dt.tipo === 'regional' ? 'Feriado regional' : i.dt.tipo === 'reduzido' ? 'Horário reduzido' : 'Data comemorativa') + ' · ' : '') +
+        (i.estado === 'fechado' ? 'loja fechada' : i.estado === 'dom' ? 'horário de domingo' : 'horário normal') + (rua() && dw === 0 ? '' : ' · clique para mudar');
+      return '<th class="d ' + cls + '" title="' + h(tip) + '" tabindex="0" data-dia="' + dia + '" aria-label="' + h(DOW_LONGO[dw] + ' ' + dia + ': ' + tip) + '">' + DOWS[dw].charAt(0) + '<big>' + dia + '</big></th>';
+    }).join('');
+    var colsHoras = e.view === 'semana' ? 1 : semanas.length;
+    var head = '<thead><tr><th class="nome">Colaborador</th>' + (rua() ? '' : '<th>Fixa</th>') + '<th>Turno</th>' + th + '<th style="text-align:left;padding-left:8px">Horas na semana<br><small style="font-weight:400">' + (e.view === 'semana' ? 'semana ' + (e.sem + 1) : semanas.map(function (w, i) { return 'S' + (i + 1); }).join(' · ')) + ' (máx. ' + S.jornada + 'h)</small></th></tr></thead>';
+    var ncol = dias.length + (rua() ? 3 : 4);
+    var linhas = GRUPOS.map(function (g) {
+      var L = R.grupos[g[0]]; if (!L.length) return '';
+      return '<tr class="grupo"><td colspan="' + ncol + '" style="--c:' + g[2] + '">' + g[1] + '</td></tr>' + L.map(function (p) {
+        var er = R.erros[p.id] || [];
+        var tds = dias.map(function (d) {
+          if (!R.inM(d)) return '<td class="c vaz"></td>';
+          var c = R.grid[p.id][d], dia = d - f + 1, man = !!e.ov[p.id + '|' + d];
+          var info = infoDia(dia), ruim = er.some(function (t) { return t.indexOf(C.fmt(d)) >= 0; });
+          var cl = 'c ' + (TURNO_UI[c] ? '' : c) + (man ? ' manual' : '') + (info.feriado && TURNO_UI[c] ? ' fdia' : '') + (ruim ? ' ruim' : '');
+          var aberto = e.pop && e.pop.pid === p.id && e.pop.d === d;
+          var pop = aberto ? popover(R, p, d, c) : '';
+          return '<td class="' + cl + '"' + (c === 'X' ? '' : ' tabindex="0" data-cel="' + p.id + '|' + d + '"') + ' aria-label="' + h(p.label + ', ' + DOW_LONGO[C.dowOf(d)] + ' ' + dia + ': ' + nomeCod(c)) + '">' + codUI(c) + pop + '</td>';
+        }).join('');
+        var hw = e.view === 'semana' ? [semanas[e.sem]] : semanas;
+        var chips = hw.map(function (w) { var x = horasPessoa(R, p, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return w + i; })); return '<span class="' + (x > S.jornada + 0.01 ? 'alto' : '') + '" title="Semana de ' + C.fmt(w) + ' a ' + C.fmt(w + 6) + '">' + fmtH(x) + '</span>'; }).join('');
+        var fixa = rua() ? '' : '<td><select aria-label="Folga fixa de ' + h(p.label) + '" data-fixa="' + p.id + '">' + ['', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex'].map(function (x, i) { return i ? '<option value="' + i + '"' + (R.fixo[p.id] === i ? ' selected' : '') + '>' + x + '</option>' : ''; }).join('') + '</select></td>';
+        var turno = '<td><select aria-label="Turno de ' + h(p.label) + '" data-turno="' + p.id + '">' + ['M', 'I', 'N'].filter(function (t) { return t !== 'I' || S.usaI; }).map(function (t) { return '<option value="' + t + '"' + (TURNO_UI[R.turnoFixo[p.id]] === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></td>';
+        return '<tr class="' + (er.length ? 'prob' : '') + '" id="lin-' + p.id + '"><td class="nome"><b>' + h(p.label) + '</b><small>' + p.cargoNome + (er.length ? ' · ' + er.length + (er.length === 1 ? ' ponto de atenção' : ' pontos de atenção') : '') + '</small></td>' + fixa + turno + tds + '<td><div class="hw">' + chips + '</div></td></tr>';
+      }).join('');
+    }).join('');
+    var pre = rua() ? 1 : 2;
+    function linhaTot(rot, fn) { return '<tr><td class="rt">' + rot + '</td><td colspan="' + pre + '"></td>' + dias.map(function (d) { if (!R.inM(d)) return '<td></td>'; var cv = R.cover[d]; return '<td>' + (cv ? fn(cv) : '–') + '</td>'; }).join('') + '<td></td></tr>'; }
+    var foot = '<tfoot>' + linhaTot('Na loja no dia', function (cv) { return cv.tot; }) + linhaTot('De folga', function (cv) { return cv.off; }) + linhaTot('Total da loja', function () { return R.people.length; }) + '</tfoot>';
+    var tabela = '<div class="tbwrap"><table class="esc">' + head + '<tbody>' + linhas + '</tbody>' + foot + '</table></div>';
+    var leg = '<div class="legenda"><span><i style="background:#F4F5F7">M</i>manhã</span>' + (S.usaI ? '<span><i style="background:#F4F5F7">I</i>intermediário</span>' : '') + '<span><i style="background:#F4F5F7">N</i>noite</span><span><i style="background:#DCE3F0;color:#324673">FF</i>folga fixa</span><span><i style="background:#DDEEF4;color:#2C6A80">FG</i>folga variável</span><span><i style="background:#FDE6D6;color:#A9500F">FC</i>compensatória (feriado)</span><span><i style="background:#E7F2D2;color:#4D6B12">' + (rua() ? 'FD' : 'FE') + '</i>' + (rua() ? 'domingo fechado' : 'feriado na folga fixa') + '</span><span><i style="background:#EEF0F3;color:#AEB6C2">–</i>loja fechada</span><span><i style="background:#FBD9E7"></i>feriado</span><span><i style="background:#FFF0B8"></i>data comemorativa</span><span><i style="position:relative;background:#fff;border:1px solid #E3E5E9"><b style="position:absolute;top:2px;right:2px;width:5px;height:5px;background:#D20A64;border-radius:50%"></b></i>ajuste feito à mão</span></div>';
+    var alertas = nAl ? '<section aria-label="Pontos de atenção" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:28px">Pontos de atenção</h2><ul class="alertas">' + R.alerts.map(function (a) { return '<li><b>' + h(a.tipo) + '</b><span>' + h(a.txt) + '</span></li>'; }).join('') + '</ul></section>' : '<div class="ok-geral">Escala dentro das regras: nenhum ponto de atenção.</div>';
+    var conf = e.confirma ? '<div class="confirma" role="alertdialog" aria-label="Voltar para o início"><div><b style="font-size:16px">Voltar para o início do simulador?</b><p>Você volta para a etapa 1 com os dados que já preencheu. Ao gerar de novo, a escala é refeita e os ajustes feitos à mão nesta tela se perdem. Se quiser guardar a versão atual, baixe o Excel antes.</p></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn peq" style="background:transparent;color:#fff" data-confirma="nao">Continuar na escala</button><button type="button" class="btn cta peq" data-confirma="sim">Sim, voltar ao início</button></div></div>' : '';
+    var acoes = '<div class="acoes"><div class="g"><button type="button" class="btn peq" data-editar title="Volta para a etapa 1 para mudar loja, equipe, horários ou folgas. Pede confirmação.">Editar dados</button>' +
+      '<button type="button" class="btn peq" data-refazer title="Apaga os ajustes feitos à mão e monta a escala de novo com os mesmos dados.">Refazer escala</button>' +
+      '<button type="button" class="btn peq" data-restaurar title="Desfaz as mudanças feitas nos dias do cabeçalho (feriado, horário de domingo, loja fechada).">Restaurar datas do mês</button>' +
+      '<button type="button" class="btn peq" data-imprimir>Imprimir</button></div>' +
+      '<div class="g" style="align-items:center">' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button></div></div>';
+    var corpo = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">Etapa 5 · Escala</span><h1>Escala de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '</h1><p class="lead" style="margin:0">' + h(S.loja) + ' · ' + (rua() ? 'loja de rua' : 'shopping') + ' · semana de segunda a domingo</p></div></div>' +
+      kpis + ferr + ajuda + tabela + leg + acoes + conf + alertas;
+    return topo('Etapa 5 de 5 · Escala') + '<main class="moldura larga escala"><section class="palco rise" style="width:100%">' + corpo + '</section></main>';
+  }
+  function nomeCod(c) { return { A: 'trabalha, turno da manhã', I: 'trabalha, turno intermediário', F: 'trabalha, turno da noite', FF: 'folga fixa', FG: 'folga variável', FC: 'folga compensatória', FE: 'feriado na folga fixa', FD: 'domingo fechado', X: 'loja fechada' }[c] || c; }
+  function popover(R, p, d, c) {
+    var dia = d - R.first + 1, idx = R.days.indexOf(d), lado = idx > R.days.length / 2 ? 'dir' : 'esq';
+    var t = R.turnoFixo[p.id];
+    var ops = [[t, TURNO_UI[t], 'Trabalha no turno da ' + TURNO_NOME[TURNO_UI[t]]], ['FG', 'FG', 'Folga variável'], ['FC', 'FC', 'Folga compensatória'], ['FE', 'FE', 'Feriado na folga fixa']];
+    if (!rua()) ops.splice(1, 0, ['FF', 'FF', 'Folga fixa']);
+    var sub = c === 'FF' ? 'Hoje: folga fixa. Para mudar o dia fixo de toda semana, use a coluna Fixa.' : 'Hoje: ' + nomeCod(c) + '.';
+    return '<div class="pop ' + lado + '" role="dialog" aria-label="Trocar o dia"><div class="t"><span>' + h(p.label) + ' · ' + DOWS[C.dowOf(d)].toLowerCase() + ' ' + dia + '/' + S.mes + '</span><button type="button" class="x" style="width:28px;height:28px" data-fechapop aria-label="Fechar">×</button></div><div class="s">' + h(sub) + '</div>' +
+      ops.map(function (o) { return '<button type="button" class="op' + (o[0] === c ? ' at' : '') + '" data-op="' + p.id + '|' + d + '|' + o[0] + '"><span class="cd">' + o[1] + '</span>' + o[2] + '</button>'; }).join('') + '</div>';
+  }
+
+  /* ---------- ajuda ---------- */
+  function telaAjuda() {
+    var A = window.AJUDA, aba = S.aba || 'regras';
+    var abas = [['regras', 'Regras da Portaria'], ['empresa', 'Direcionamentos da empresa'], ['faq', 'Dúvidas frequentes'], ['legenda', 'Legenda detalhada']];
+    var cont = '';
+    if (aba === 'regras') cont = '<p class="lead">O simulador segue a <b>Portaria MTE nº 2.041/2026</b> e a CLT. Quando uma regra não é cumprida, a escala avisa em Pontos de atenção.</p><ul class="cards">' + A.regras.map(function (r) { return '<li><b>' + h(r[0]) + '</b><span>' + h(r[1]) + '</span><small>' + h(r[2]) + '</small></li>'; }).join('') + '</ul>';
+    if (aba === 'empresa') cont = '<p class="lead">Regras da rede Taco que o simulador já aplica sozinho.</p><ul class="cards">' + A.empresa.map(function (r) { return '<li style="border-color:#D20A64"><b>' + h(r[0]) + '</b><span>' + h(r[1]) + '</span></li>'; }).join('') + '</ul>';
+    if (aba === 'faq') cont = A.faq.map(function (r) { return '<details><summary>' + h(r[0]) + '</summary><p>' + h(r[1]) + '</p></details>'; }).join('');
+    if (aba === 'legenda') cont = '<p class="lead">O que cada sigla e cada cor quer dizer na escala e no Excel do mural.</p><ul class="cards">' + A.leg.map(function (r) { return '<li style="border-color:' + r[4] + '"><b><span class="chip" style="background:' + r[3] + ';color:' + r[4] + ';border:1px solid ' + r[5] + ';margin-right:8px">' + h(r[0]) + '</span>' + h(r[1]) + '</b><span>' + h(r[2]) + '</span></li>'; }).join('') +
+      A.dias.map(function (r) { return '<li style="border-color:' + r[0] + '"><b><span class="chip" style="background:' + r[0] + ';margin-right:8px">&nbsp;</span>' + h(r[1]) + '</b><span>' + h(r[2]) + '</span></li>'; }).join('') + '</ul>';
+    return topo('Ajuda') + '<main class="moldura" style="max-width:1040px"><section class="palco rise"><button type="button" class="mini" data-voltar style="font-size:14px">← Voltar ao simulador</button>' +
+      '<div style="display:flex;flex-direction:column;gap:10px"><span class="olho">Ajuda</span><h1>Regras, dúvidas e legenda</h1></div>' +
+      '<div class="abas" role="tablist">' + abas.map(function (a) { return '<button type="button" role="tab" aria-selected="' + (a[0] === aba) + '" data-aba="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div><div role="tabpanel" style="display:flex;flex-direction:column;gap:14px">' + cont + '</div></section></main>';
+  }
+
+  /* =========================== desenho e eventos =========================== */
+  var raiz = document.getElementById('app');
+  function render() {
+    var a = document.activeElement, fid = a && a.id, sel = null;
+    try { sel = a && a.selectionStart; } catch (er) { sel = null; }
+    var t = S.tela;
+    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, ajuda: telaAjuda }[t] || telaCapa;
+    raiz.innerHTML = T();
+    document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
+    if (fid) { var n = document.getElementById(fid); if (n) { n.focus(); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
+    salvar();
+  }
+  function ir(t, rolar) {
+    if (t === 'escala' && !S.esc) return;
+    var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t);
+    if (ix > 0 && !liberada(t)) return;
+    if (t === 'ajuda') S.volta = S.tela === 'ajuda' ? S.volta : S.tela;
+    S.tela = t; S.msg = '';
+    if (S.esc) { S.esc.pop = null; S.esc.confirma = false; }
+    if (location.hash !== '#' + t) history.pushState(null, '', '#' + t);
+    render(); if (rolar !== false) window.scrollTo(0, 0);
+  }
+  window.addEventListener('popstate', function () { var t = (location.hash || '#capa').slice(1); if (t !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); if (t === 'capa' || t === 'ajuda' || (ix >= 0 && liberada(t) && (t !== 'escala' || S.esc))) { S.tela = t; render(); } } });
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button, [data-ir], th[data-dia], td[data-cel]');
+    if (!b) { if (S.esc && S.esc.pop && !ev.target.closest('.pop')) { S.esc.pop = null; render(); } return; }
+    var ds = b.dataset;
+    if (ds.ir) { ev.preventDefault(); ir(ds.ir); return; }
+    if ('ajuda' in ds) { ir('ajuda'); return; }
+    if ('voltar' in ds) { ir(S.volta || 'capa'); return; }
+    if (ds.aba) { S.aba = ds.aba; render(); return; }
+    if (ds.avancar != null) {
+      var cur = +ds.avancar; if (trava(ETAPAS[cur][0])) return;
+      if (cur === 3) { var dmod = S.esc ? S.esc.dmod : {}; novaEscala(); S.esc.dmod = {}; void dmod; }
+      ir(ETAPAS[cur + 1][0]); return;
+    }
+    if (ds.tipo) { S.tipo = ds.tipo; render(); return; }
+    if (ds.regR) { S.reg = ds.regR; if (S.reg === 'sim' && !S.regs.length) S.regs.push({ dia: '', nome: '', loja: 'dom' }); render(); return; }
+    if ('addreg' in ds) { S.regs.push({ dia: '', nome: '', loja: 'dom' }); render(); return; }
+    if (ds.rmreg != null) { S.regs.splice(+ds.rmreg, 1); if (!S.regs.length) S.reg = null; render(); return; }
+    if (ds.add != null) { var p = { id: uid(), nome: '', cargo: +ds.add }; S.equipe.push(p); ordenar(); S.msg = ''; render(); var el = document.getElementById('nm-' + p.id); if (el) el.focus(); return; }
+    if (ds.rm) { S.equipe = S.equipe.filter(function (x) { return x.id !== ds.rm; }); render(); return; }
+    if ('modelo' in ds) { modeloCSV(); return; }
+    if ('copiar' in ds) { S.h.sab = JSON.parse(JSON.stringify(S.h.sem)); render(); return; }
+    if (ds.pct) { var q = ds.pct.split('|'); S.pct[q[0]] = Math.max(0, Math.min(100, (+S.pct[q[0]] || 0) + (+q[1]))); render(); return; }
+    /* escala */
+    var e = S.esc; if (!e) return;
+    if (ds.view) { e.view = ds.view; e.pop = null; render(); return; }
+    if ('desfazer' in ds) { desfazer(); render(); return; }
+    if (ds.cel) { var c = ds.cel.split('|'); e.pop = e.pop && e.pop.pid === c[0] && e.pop.d === +c[1] ? null : { pid: c[0], d: +c[1] }; render(); return; }
+    if ('fechapop' in ds) { e.pop = null; render(); return; }
+    if (ds.op) { var o = ds.op.split('|'); guardar(); e.ov[o[0] + '|' + o[1]] = o[2]; e.pop = null; render(); return; }
+    if (ds.dia) { mudarDia(+ds.dia); return; }
+    if ('editar' in ds) { e.confirma = true; render(); return; }
+    if (ds.confirma) { if (ds.confirma === 'sim') { e.confirma = false; ir('loja'); } else { e.confirma = false; render(); } return; }
+    if ('refazer' in ds) { guardar(); e.ov = {}; e.fixos = {}; e.tfix = {}; e.pop = null; render(); return; }
+    if ('restaurar' in ds) { guardar(); e.dmod = {}; render(); return; }
+    if ('imprimir' in ds) { window.print(); return; }
+    if ('excel' in ds) { baixarExcel(); return; }
+  });
+  function mudarDia(dia) {
+    var e = S.esc, i = infoDia(dia), dw = C.dowOf(primeiro() + dia - 1);
+    if (rua() && dw === 0) return;
+    var ciclo = dw === 0 ? ['dom', 'fechado'] : domAberto() ? ['normal', 'dom', 'fechado'] : ['normal', 'fechado'];
+    var nx = ciclo[(ciclo.indexOf(i.estado) + 1) % ciclo.length];
+    guardar(); var pad = estadoPadrao(dia, i.dt);
+    if (nx === pad) delete e.dmod[dia]; else e.dmod[dia] = nx;
+    render();
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && S.esc && S.esc.pop) { S.esc.pop = null; render(); return; }
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('th[data-dia], td[data-cel]')) { ev.preventDefault(); ev.target.click(); }
+  });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target, ds = t.dataset;
+    if (ds.f === 'loja') { S.loja = t.value; render(); return; }
+    if (ds.reg != null && ds.campo !== 'loja') { var r = S.regs[+ds.reg]; r[ds.campo] = ds.campo === 'dia' ? (t.value === '' ? '' : +t.value) : t.value; render(); return; }
+    if (ds.nome) { var p = S.equipe.filter(function (x) { return x.id === ds.nome; })[0]; if (p) { p.nome = t.value; render(); } return; }
+    if (ds.h) { var k = ds.h.split('|'); S.h[k[0]][k[1]][+k[2]] = t.value; render(); return; }
+    if (ds.pctv != null) { var v = parseInt(t.value, 10); S.pct[ds.pctv] = isFinite(v) ? Math.max(0, Math.min(100, v)) : 0; render(); return; }
+  });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target, ds = t.dataset;
+    if (ds.f === 'mes' || ds.f === 'ano') { S[ds.f] = +t.value; S.regs.forEach(function (r) { if (r.dia > nDias()) r.dia = ''; }); render(); return; }
+    if (ds.f === 'intervalo' || ds.f === 'jornada') { S[ds.f] = +t.value; render(); return; }
+    if (ds.reg != null && ds.campo === 'loja') { S.regs[+ds.reg].loja = t.value; render(); return; }
+    if (ds.cargo) { var p = S.equipe.filter(function (x) { return x.id === ds.cargo; })[0]; if (p) { p.cargo = +t.value; ordenar(); render(); } return; }
+    if ('importar' in ds) { var f = t.files && t.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { importarTexto(rd.result); render(); }; rd.readAsText(f, 'utf-8'); t.value = ''; return; }
+    if ('usai' in ds) { S.usaI = t.checked; render(); return; }
+    if ('domf' in ds) { S.domFechado = t.checked; render(); return; }
+    var e = S.esc; if (!e) return;
+    if (ds.semana != null) { e.sem = +t.value; render(); return; }
+    if (ds.fixa) { guardar(); e.fixos[ds.fixa] = +t.value; render(); return; }
+    if (ds.turno) { guardar(); e.tfix[ds.turno] = TURNO_MOTOR[t.value]; Object.keys(e.ov).forEach(function (k) { if (k.indexOf(ds.turno + '|') === 0 && TURNO_UI[e.ov[k]]) delete e.ov[k]; }); render(); return; }
+  });
+
+  /* ---------- Excel ---------- */
+  function baixarExcel() {
+    var R = gerar();
+    try {
+      var dados = window.EscXlsx.montar({ R: R, S: S, C: C, horas: function (p, dias) { return horasPessoa(R, p, dias); }, infoDia: infoDia, horasTrab: horasTrab, TURNO_UI: TURNO_UI });
+      var nome = 'Escala ' + MESES[S.mes - 1] + ' ' + S.ano + ' - ' + String(S.loja).replace(/[\\/:*?"<>|]/g, '').trim() + '.xlsx';
+      baixar(new Blob([dados], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nome);
+      S.esc.xmsg = 'Planilha baixada: veja a pasta Downloads.';
+    } catch (err) { S.esc.xmsg = 'Não foi possível montar a planilha.'; }
+    render();
+  }
+
+  window.Taco2027 = { S: S, gerar: function () { return gerar(); }, render: render, ir: ir, importarTexto: importarTexto, datasDoAno: datasDoAno };
+  var ini = (location.hash || '').slice(1);
+  if (ini && ini !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(ini); if (ini === 'capa' || ini === 'ajuda' || (ix >= 0 && liberada(ini) && (ini !== 'escala' || S.esc))) S.tela = ini; }
+  history.replaceState(null, '', '#' + S.tela);
+  render();
+})();

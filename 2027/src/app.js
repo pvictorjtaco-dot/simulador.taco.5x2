@@ -330,14 +330,14 @@
     var anos = ANOS.indexOf(+S.ano) < 0 ? ANOS.concat([+S.ano]) : ANOS;
     var datas = lista.length ? '<div class="lista">' + lista.map(function (d) {
       var x = dts[d], est = estadoPadrao(d, x), dw = DOW_LONGO[C.dowOf(primeiro() + d - 1)].toLowerCase();
-      var sub = dw + ' · ' + (x.tipo === 'nacional' || x.tipo === 'regional' ? (est === 'fechado' ? 'loja fechada' : est === 'dom' ? 'horário de domingo' : 'horário normal') : x.tipo === 'reduzido' ? 'horário reduzido' : 'só destaque');
+      var sub = dw + ' · ' + (x.tipo === 'nacional' || x.tipo === 'regional' ? (est === 'fechado' ? 'loja fechada' : est === 'dom' ? 'horário de domingos e feriados' : 'horário normal') : x.tipo === 'reduzido' ? 'horário reduzido' : 'só destaque');
       return '<div class="dt ' + (x.tipo === 'data' ? 'data' : x.tipo === 'reduzido' ? 'reduz' : x.tipo === 'regional' ? 'regional' : est === 'fechado' ? 'fechada' : '') + '"><big>' + C.pad(d) + '</big><span><b>' + h(x.nome) + '</b><small>' + h(sub) + '</small></span></div>';
     }).join('') + '</div>' : '<p style="margin:0;color:#AEB6C2;font-size:14px">Nenhuma data marcada neste mês.</p>';
     var regs = S.reg === 'sim' ? '<div style="display:flex;flex-direction:column;gap:10px">' + S.regs.map(function (r, i) {
       var okDia = r.dia >= 1 && r.dia <= nDias();
       return '<div class="linhareg"><label class="campo">Dia<input id="rg-d-' + i + '" type="number" min="1" max="' + nDias() + '" value="' + h(r.dia || '') + '" data-reg="' + i + '" data-campo="dia" class="' + (okDia ? '' : 'erro') + '"></label>' +
         '<label class="campo">Nome do feriado<input id="rg-n-' + i + '" type="text" value="' + h(r.nome || '') + '" placeholder="Ex.: Aniversário da cidade" data-reg="' + i + '" data-campo="nome" class="' + (String(r.nome || '').trim() ? '' : 'erro') + '"></label>' +
-        '<label class="campo">A loja<select data-reg="' + i + '" data-campo="loja"><option value="dom"' + (r.loja === 'dom' ? ' selected' : '') + '>Horário de domingo</option><option value="normal"' + (r.loja === 'normal' ? ' selected' : '') + '>Horário normal</option><option value="fechada"' + (r.loja === 'fechada' ? ' selected' : '') + '>Loja fechada</option></select></label>' +
+        '<label class="campo">A loja<select data-reg="' + i + '" data-campo="loja"><option value="dom"' + (r.loja === 'dom' ? ' selected' : '') + '>' + (window.innerWidth < 600 ? 'Horário dom. e feriados' : 'Horário de domingos e feriados') + '</option><option value="normal"' + (r.loja === 'normal' ? ' selected' : '') + '>Horário normal</option><option value="fechada"' + (r.loja === 'fechada' ? ' selected' : '') + '>Loja fechada</option></select></label>' +
         '<button type="button" class="x" data-rmreg="' + i + '" aria-label="Remover feriado">×</button></div>';
     }).join('') + '<div><button type="button" class="addc" data-addreg>' + PLUS + 'Adicionar outro feriado</button></div><p class="obs">Quem trabalhar no feriado ganha folga compensatória (FC).</p></div>' : '';
     var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 1 · Loja</span><h1>A loja e o mês da escala</h1><p class="lead">Os feriados nacionais já vêm marcados.</p></div>' +
@@ -439,7 +439,7 @@
       var dia = d - f + 1, i = infoDia(dia), dw = C.dowOf(d);
       var cls = i.estado === 'fechado' ? 'fech' : i.dt ? (i.dt.tipo === 'nacional' ? 'fer' : i.dt.tipo === 'regional' ? 'reg' : i.dt.tipo === 'reduzido' ? 'reduz' : 'data') : (dw === 0 || i.estado === 'dom') ? 'dom' : '';
       var tip = (i.dt ? i.dt.nome + ' · ' + (i.dt.tipo === 'nacional' ? 'Feriado nacional' : i.dt.tipo === 'regional' ? 'Feriado regional' : i.dt.tipo === 'reduzido' ? 'Horário reduzido' : 'Data comemorativa') + ' · ' : '') +
-        (i.estado === 'fechado' ? 'loja fechada' : i.estado === 'dom' ? 'horário de domingo' : 'horário normal') + (rua() && dw === 0 ? '' : ' · clique para mudar');
+        (i.estado === 'fechado' ? 'loja fechada' : i.estado === 'dom' ? 'horário de domingos e feriados' : 'horário normal') + (rua() && dw === 0 ? '' : ' · clique para mudar');
       return '<th class="d ' + cls + '" title="' + h(tip) + '" tabindex="0" data-dia="' + dia + '" aria-label="' + h(DOW_LONGO[dw] + ' ' + dia + ': ' + tip) + '">' + DOWS[dw].charAt(0) + '<big>' + dia + '</big>' + (AV.dia[d] ? '<button type="button" class="avd" data-avd="' + d + '" aria-label="Ponto de atenção no dia ' + dia + '"></button>' + (e.aviso === 'd:' + d ? balao('Ponto de atenção · ' + DOWS[dw].toLowerCase() + ' ' + C.fmt(d), AV.dia[d], R.days.indexOf(d) > R.days.length / 2) : '') : '') + '</th>';
     }).join('');
     var colsHoras = e.view === 'semana' ? 1 : semanas.length;
@@ -475,7 +475,7 @@
       '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn peq" style="background:transparent;color:#fff" data-confirma="nao">Continuar na escala</button><button type="button" class="btn cta peq" data-confirma="sim">Sim, voltar ao início</button></div></div>' : '';
     var acoes = '<div class="acoes"><div class="g"><button type="button" class="btn peq" data-editar title="Volta para a etapa 1 para mudar loja, equipe, horários ou folgas. Pede confirmação.">Editar dados</button>' +
       '<button type="button" class="btn peq" data-refazer title="Apaga os ajustes feitos à mão e monta a escala de novo com os mesmos dados.">Refazer escala</button>' +
-      '<button type="button" class="btn peq" data-restaurar title="Desfaz as mudanças feitas nos dias do cabeçalho (feriado, horário de domingo, loja fechada).">Restaurar datas do mês</button>' +
+      '<button type="button" class="btn peq" data-restaurar title="Desfaz as mudanças feitas nos dias do cabeçalho (feriado, horário de domingos e feriados, loja fechada).">Restaurar datas do mês</button>' +
       '<button type="button" class="btn peq" data-imprimir>Imprimir</button></div>' +
       '<div class="g" style="align-items:center">' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button></div></div>';
     var corpo = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">Etapa 5 · Escala</span><h1>Escala de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '</h1><p class="lead" style="margin:0">' + h(S.loja) + ' · ' + (rua() ? 'loja de rua' : 'shopping') + ' · semana de segunda a domingo</p></div></div>' +

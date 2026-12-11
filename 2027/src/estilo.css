@@ -1,3 +1,5 @@
+/* sem animação nem movimento: a tela fica parada ao clicar, digitar, dar Enter ou espaço */
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @font-face{font-family:'Zurich Condensed';src:local('Zurich Condensed'),local('ZurichBT-LightCondensed');font-weight:300}
 :root{--ink:#0C1524;--azul:#324673;--azul2:#6EAAC0;--pink:#D20A64;--pink2:#A80850;--lar:#F57D32;--ama:#FFCD28;--cinza:#5B6472;--cinza2:#3A4458;--linha:#E3E5E9;--fundo:#F4F5F7;--tit:'Zurich Condensed','Open Sans',sans-serif}
 *{box-sizing:border-box}
@@ -9,12 +11,6 @@ button{cursor:pointer}
 h1,h2,h3{font-family:var(--tit);font-weight:300;margin:0;line-height:1.08}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.anima .rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
-.press{transition:transform .15s ease,background-color .2s ease,border-color .2s ease,color .2s ease}
-.press:hover{transform:translateY(-2px)}.press:active{transform:translateY(1px)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* cabeçalho */
 .top{background:var(--ink);color:#fff;padding:0 40px;min-height:76px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
@@ -27,7 +23,7 @@ h1,h2,h3{font-family:var(--tit);font-weight:300;margin:0;line-height:1.08}
 .btn-ajuda{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--cinza2);background:none;color:#fff;font-size:13px;font-weight:600}
 .btn-ajuda:hover{border-color:#fff}
 .btn-ajuda i{width:18px;height:18px;border:1.5px solid #fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-style:normal;font-weight:700}
-.faixa{display:flex;height:8px}.faixa div{flex:1}.anima .faixa{transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.faixa{display:flex;height:8px}.faixa div{flex:1}
 
 /* moldura das etapas */
 .moldura{max-width:1240px;margin:0 auto;padding:40px 32px 64px;display:flex;gap:40px;align-items:flex-start}
@@ -57,7 +53,7 @@ h1,h2,h3{font-family:var(--tit);font-weight:300;margin:0;line-height:1.08}
 .inp.erro,.campo input.erro{border-color:var(--pink);background:#FFF7FA}
 .grade2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.tile{all:unset;cursor:pointer;border:1px solid #C4C9D1;padding:18px 20px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s}
+.tile{all:unset;cursor:pointer;border:1px solid #C4C9D1;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
 .tile:hover{border-color:var(--ink)}
 .tile.sel{border:2px solid var(--pink);padding:17px 19px;background:#FFF7FA}
 .tile b{font-size:17px}.tile span{font-size:14px;line-height:20px;color:var(--cinza2)}

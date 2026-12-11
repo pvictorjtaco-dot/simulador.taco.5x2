@@ -451,17 +451,41 @@
 
   /* =========================== desenho e eventos =========================== */
   var raiz = document.getElementById('app'), ultimaTela = null;
+  /* atualiza só o que mudou na tela, sem redesenhar tudo: digitar não pisca nem perde o cursor */
+  function ajustar(atual, novo) {
+    var a = atual.childNodes, b = novo.childNodes, i;
+    for (i = 0; i < b.length; i++) {
+      var x = a[i], y = b[i];
+      if (!x) { atual.appendChild(y.cloneNode(true)); continue; }
+      if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || (x.nodeType === 1 && x.id !== y.id)) { atual.replaceChild(y.cloneNode(true), x); continue; }
+      if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
+      if (x.nodeType !== 1) continue;
+      var at = y.attributes, j;
+      for (j = 0; j < at.length; j++) if (x.getAttribute(at[j].name) !== at[j].value) x.setAttribute(at[j].name, at[j].value);
+      for (j = x.attributes.length - 1; j >= 0; j--) if (!y.hasAttribute(x.attributes[j].name)) x.removeAttribute(x.attributes[j].name);
+      var tag = x.nodeName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        if (x.type === 'checkbox' || x.type === 'radio') x.checked = y.hasAttribute('checked');
+        else if (x !== document.activeElement && x.type !== 'file') { var v = tag === 'TEXTAREA' ? y.textContent : (y.getAttribute('value') || ''); if (x.value !== v) x.value = v; }
+        if (tag === 'INPUT') continue;
+      }
+      ajustar(x, y);
+      if (tag === 'SELECT') { var s = y.querySelector('option[selected]'); var sv = s ? s.value : (x.options[0] ? x.options[0].value : ''); if (x.value !== sv) x.value = sv; }
+    }
+    while (a.length > b.length) atual.removeChild(atual.lastChild);
+  }
   function render() {
     var a = document.activeElement, fid = a && a.id, sel = null;
     try { sel = a && a.selectionStart; } catch (er) { sel = null; }
     var t = S.tela;
     var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, ajuda: telaAjuda }[t] || telaCapa;
-    /* anima só quando muda de tela: digitar ou clicar na mesma tela não balança nem pisca */
-    raiz.className = t !== ultimaTela ? 'anima' : '';
+    /* tela nova: desenha inteira; mesma tela: atualiza só o que mudou (não pisca) */
+    var nova = t !== ultimaTela;
     ultimaTela = t;
-    raiz.innerHTML = T();
+    if (nova) raiz.innerHTML = T();
+    else { var tpl = document.createElement('div'); tpl.innerHTML = T(); ajustar(raiz, tpl); }
     document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
-    if (fid) { var n = document.getElementById(fid); if (n) { n.focus(); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
+    if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();
   }
   function ir(t, rolar) {
@@ -493,7 +517,7 @@
     if (ds.regR) { S.reg = ds.regR; if (S.reg === 'sim' && !S.regs.length) S.regs.push({ dia: '', nome: '', loja: 'dom' }); render(); return; }
     if ('addreg' in ds) { S.regs.push({ dia: '', nome: '', loja: 'dom' }); render(); return; }
     if (ds.rmreg != null) { S.regs.splice(+ds.rmreg, 1); if (!S.regs.length) S.reg = null; render(); return; }
-    if (ds.add != null) { var p = { id: uid(), nome: '', cargo: +ds.add }; S.equipe.push(p); ordenar(); S.msg = ''; render(); var el = document.getElementById('nm-' + p.id); if (el) el.focus(); return; }
+    if (ds.add != null) { var p = { id: uid(), nome: '', cargo: +ds.add }; S.equipe.push(p); ordenar(); S.msg = ''; render(); var el = document.getElementById('nm-' + p.id); if (el) el.focus({ preventScroll: true }); return; }
     if (ds.rm) { S.equipe = S.equipe.filter(function (x) { return x.id !== ds.rm; }); render(); return; }
     if ('modelo' in ds) { modeloCSV(); return; }
     if ('copiar' in ds) { S.h.sab = JSON.parse(JSON.stringify(S.h.sem)); render(); return; }

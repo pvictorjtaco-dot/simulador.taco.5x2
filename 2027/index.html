@@ -241,25 +241,65 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 @media (max-width:980px){.moldura{flex-direction:column}.lado{position:static;flex-basis:auto;width:100%}.passos{grid-template-columns:1fr 1fr}.mural,.cards{grid-template-columns:1fr}.resumo{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:1fr 1fr}.palco{padding:28px 20px}.linhareg{grid-template-columns:70px 1fr}}
 @media print{.top,.faixa,.lado,.acoes,.ferr,.ajuda-esc,.kpis,.btn-ajuda,.pe{display:none!important}.moldura{padding:0}.palco{padding:0}body{background:#fff}}
 
-/* horário padrão da rede (etapa 3 e Ajuda) */
-.horpad{border:1px solid var(--linha);border-left:4px solid var(--pink);background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5}
-.horpad .t{font-size:16px;color:#0C1524}
-.horpad p{margin:0}
-.horpad .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.horpad .grade>div{display:flex;flex-direction:column;gap:6px}
-.horpad small{color:var(--cinza);font-size:13px}
-.horpad table{border-collapse:collapse;width:100%;max-width:340px}
-.horpad th,.horpad td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--linha);font-size:14px}
-.horpad th{font-size:12px;color:var(--cinza);text-transform:uppercase;letter-spacing:1px}
-.horpad .obs{color:var(--cinza);font-size:13px}
-.horpad .sim{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--linha);padding-top:14px}
-.horpad .sim .cab{line-height:1.6}
-.horpad .sim table{max-width:none}
-.horpad .sim tr.f td{color:var(--cinza);font-style:italic}
-.horpad .sim tr.tot td{font-weight:700;border-bottom:none}
-.horpad .sim .res{padding:10px 12px;background:#EEF6E6}
-.horpad .sim .res.ruim{background:#FBEAF1;color:#A80850}
-.horpad .sim .grade>div:only-child{max-width:560px}
+
+/* ===== ajustes de alinhamento ===== */
+.grade3{display:grid;grid-template-columns:1fr 180px 120px;gap:16px}
+.campo.linha{flex-direction:row;align-items:center;gap:8px;font-weight:600}
+.campo.linha select{height:40px}
+.obs{margin:0;font-size:13px;color:var(--cinza)}
+.adds{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adds b{font-size:14px;margin-right:6px}
+.adds .addc{height:38px;padding:0 12px;font-size:13px;gap:6px}
+.linhareg{grid-template-columns:80px 1fr 200px 40px}
+/* etapa 3 */
+.tturnos{table-layout:fixed}
+.tturnos tr>:first-child{width:140px}
+.par{gap:4px}
+.par span{font-size:12px;color:var(--cinza)}
+.par input{padding:0 6px;font-size:15px}
+.par input::-webkit-calendar-picker-indicator{display:none}
+.tturnos .hrs{display:block;margin-top:4px;font-size:12px;color:var(--cinza)}
+.tturnos .hrs.ruim{color:#A80850;font-weight:700}
+.barra{gap:12px 20px;padding:14px 16px}
+/* etapa 4 */
+.dias{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.dia{padding:12px;gap:8px}
+.stp{display:grid;grid-template-columns:32px 1fr 32px;gap:4px;align-items:stretch}
+.stp button{width:auto;height:40px}
+.stp .v{display:flex;align-items:center;justify-content:center;border:1px solid #C4C9D1;height:40px;font-weight:700;font-size:15px;min-width:0}
+.stp .v input{width:100%;min-width:0;border:0;height:38px;padding:0;text-align:right;font-size:16px;-moz-appearance:textfield}
+.stp .v input::-webkit-inner-spin-button,.stp .v input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.card .stp{max-width:180px}
+/* horário padrão da rede */
+.horpad{border:1px solid var(--linha);border-top:3px solid var(--pink);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.horpad .cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.horpad .cab .t{font-size:16px;color:#0C1524}
+.horpad .cab span{font-size:13px;color:var(--cinza)}
+.horpad .sim{display:flex;flex-direction:column;gap:8px}
+.horpad .sim .cab b{font-size:14px}
+.horpad .rola{overflow-x:auto}
+.horpad table{border-collapse:collapse;width:100%;min-width:520px;table-layout:fixed}
+.horpad th,.horpad td{border:1px solid var(--linha);padding:6px 4px;text-align:center;font-size:13px;line-height:1.25}
+.horpad tr:first-child th{font-size:12px;color:var(--cinza);font-weight:600;border:0;padding-bottom:4px}
+.horpad tr>th:first-child{width:84px;text-align:left;border-left:0;font-size:13px}
+.horpad tr:first-child th:last-child,.horpad td.tot{width:60px}
+.horpad td small{display:block;color:var(--cinza);font-size:12px}
+.horpad td.FF{background:#DCE3F0;color:#324673;font-weight:700}
+.horpad td.FG{background:#DDEEF4;color:#2C6A80;font-weight:700}
+.horpad td.X{background:#F4F5F7;color:#8A93A0}
+.horpad td.tot{font-weight:700}
+.horpad .res{margin:0;font-size:13px;padding:8px 10px;background:#EEF6E6;color:#2F5A12}
+.horpad .res.ruim{background:#FBEAF1;color:#A80850;font-weight:700}
+@media (max-width:760px){
+  .grade3{grid-template-columns:1fr 1fr}.grade3>:first-child{grid-column:1/-1}
+  .linhareg{grid-template-columns:70px 1fr 40px}.linhareg>:nth-child(3){grid-column:1/3}
+  .tturnos{table-layout:auto;min-width:640px}
+}
+@media (max-width:900px){.moldura{align-items:stretch}.palco{min-width:0;width:100%}}
+@media (max-width:600px){
+  .pessoa{grid-template-columns:minmax(0,1fr) 118px 32px;gap:6px}.pessoa .x{width:32px}.pessoa select{min-width:0;width:100%}.pessoa .cg{min-width:0}
+  .rodape{flex-wrap:wrap;gap:12px}.rodape .meio{display:none}.rodape .dir{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+}
 
 </style>
 </head>
@@ -911,48 +951,39 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   function hTxt(t) { if (!t) return '—'; var p = t.split(':'); return (+p[0]) + 'h' + (p[1] !== '00' ? p[1] : ''); }
   function hDur(x) { var m = Math.round(x * 60), hh = Math.floor(m / 60), mm = m % 60; return hh + 'h' + (mm ? String(mm).padStart(2, '0') : ''); }
   function intervaloTxt(par) { var a = min(par[0]), b = min(par[1]); if (a == null || b == null) return ''; var s = b - a; if (s <= 0) s += 1440; return s > 360 ? (+S.intervalo === 60 ? '1h' : +S.intervalo === 90 ? '1h30' : '2h') : s > 240 ? '15 min' : '—'; }
-  function simulacao(tipo, hh, domFechado) {
+  function simulacao(tipo, hh, domFechado, titulo) {
     var ehRua = tipo === 'rua', domAb = !ehRua || !domFechado;
-    var NOMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    var CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     var fixa = ehRua ? 3 : 2, varia = ehRua ? 5 : 4;
-    function hor(k) { return hh[k].M; }
-    function func() {
-      var s = hh.sem.abre, b = hh.sab.abre, d = hh.dom.abre, t = [];
-      if (s[0] === b[0] && s[1] === b[1]) t.push('segunda a sábado das ' + hTxt(s[0]) + ' às ' + hTxt(s[1]));
-      else t.push('segunda a sexta das ' + hTxt(s[0]) + ' às ' + hTxt(s[1]), 'sábado das ' + hTxt(b[0]) + ' às ' + hTxt(b[1]));
-      t.push(domAb ? 'domingo das ' + hTxt(d[0]) + ' às ' + hTxt(d[1]) : 'domingo fechado');
-      return t.join(', ');
-    }
-    function semana(tit, folgaDom) {
+    function semana(rot, folgaDom) {
       var tot = 0, dias = [];
-      var linhas = NOMES.map(function (nm, i) {
-        var k = i === 0 ? 'dom' : i === 6 ? 'sab' : 'sem', txt = null;
-        if (i === 0 && !domAb) txt = 'Loja fechada';
-        else if (i === fixa) txt = 'Folga fixa';
-        else if (i === 0 && folgaDom) txt = 'Folga variável';
-        else if (i === varia && !folgaDom && domAb) txt = 'Folga variável';
-        if (txt) { dias.push(0); return '<tr class="f"><td>' + nm + '</td><td colspan="4">' + txt + '</td></tr>'; }
-        var v = hor(k), x = horasTrab(v); tot += x; dias.push(1);
-        return '<tr><td>' + nm + '</td><td>' + hTxt(v[0]) + '</td><td>' + hTxt(v[1]) + '</td><td>' + intervaloTxt(v) + '</td><td>' + hDur(x) + '</td></tr>';
+      var cels = CURTO.map(function (nm, i) {
+        var k = i === 0 ? 'dom' : i === 6 ? 'sab' : 'sem', cod = null;
+        if (i === 0 && !domAb) cod = 'X';
+        else if (i === fixa) cod = 'FF';
+        else if (i === 0 && folgaDom) cod = 'FG';
+        else if (i === varia && !folgaDom && domAb) cod = 'FG';
+        if (cod) { dias.push(0); return '<td class="' + cod + '">' + (cod === 'X' ? 'fechada' : cod) + '</td>'; }
+        var v = hh[k].M, x = horasTrab(v); tot += x; dias.push(1);
+        return '<td>' + hTxt(v[0]) + '<small>' + hTxt(v[1]) + '</small></td>';
       }).join('');
-      return { tot: tot, dias: dias, html: '<div><b>' + tit + '</b><table><tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Horas</th></tr>' + linhas + '<tr class="tot"><td>Total</td><td></td><td></td><td></td><td>' + hDur(tot) + '</td></tr></table></div>' };
+      return { tot: tot, dias: dias, html: '<tr><th>' + rot + '</th>' + cels + '<td class="tot">' + hDur(tot) + '</td></tr>' };
     }
-    var sems = domAb ? [semana('Semana A (trabalha no domingo)', false), semana('Semana B (folga no domingo)', true)] : [semana('Semana', false)];
+    var sems = domAb ? [semana('Semana A', false), semana('Semana B', true)] : [semana('Semana', false)];
     var seq = [], run = 0, maior = 0; sems.concat(sems).forEach(function (w) { seq = seq.concat(w.dias); });
     seq.forEach(function (d) { run = d ? run + 1 : 0; if (run > maior) maior = run; });
-    var pior = Math.max.apply(null, sems.map(function (w) { return w.tot; }));
-    var totTxt = sems.map(function (w) { return hDur(w.tot); }).filter(function (v, i, l) { return l.indexOf(v) === i; }).join(' e ');
-    var folga = LIMITE - pior, ok = folga >= -0.001 && maior <= 6;
-    var res = totTxt + ' por semana, ' + (folga >= -0.001 ? hDur(folga) + ' abaixo do limite de ' + LIMITE + 'h' : hDur(-folga) + ' acima do limite de ' + LIMITE + 'h') + '. ' +
-      (ok ? 'Nenhuma regra quebrada: no máximo ' + maior + ' dias seguidos de trabalho' + (domAb ? ' e domingos alternados' : '') + '.' : (maior > 6 ? 'Passa de 6 dias seguidos de trabalho. ' : '') + 'Revise os horários.');
-    return '<div class="sim"><p class="cab"><b>Vendedor de loja de ' + (ehRua ? 'rua' : 'shopping') + '</b><br>Funcionamento: ' + func() + '<br>Folga fixa: ' + NOMES[fixa].toLowerCase() + (domAb ? '' : ' · Folga variável: domingo (loja fechada)') + ' · Turno: manhã · Jornada: ' + hDur(horasTrab(hh.sem.M)) + ' trabalhadas mais ' + intervaloTxt(hh.sem.M) + ' de intervalo</p>' +
-      '<div class="grade">' + sems.map(function (w) { return w.html; }).join('') + '</div><p class="res ' + (ok ? 'bom' : 'ruim') + '"><b>Resultado:</b> ' + res + '</p></div>';
+    var pior = Math.max.apply(null, sems.map(function (w) { return w.tot; })), folga = LIMITE - pior, ok = folga >= -0.001 && maior <= 6;
+    var res = ok ? hDur(pior) + ' por semana · ' + hDur(folga) + ' abaixo do limite · até ' + maior + ' dias seguidos'
+      : (folga < -0.001 ? hDur(-folga) + ' acima do limite de ' + LIMITE + 'h' : 'Mais de 6 dias seguidos') + ' · revise os horários';
+    return '<div class="sim"><div class="cab"><b>' + (titulo || 'Exemplo') + '</b><span>vendedor da manhã · folga fixa ' + (ehRua ? 'quarta' : 'terça') + '</span></div>' +
+      '<div class="rola"><table><tr><th></th>' + CURTO.map(function (d) { return '<th>' + d + '</th>'; }).join('') + '<th>Total</th></tr>' + sems.map(function (w) { return w.html; }).join('') + '</table></div>' +
+      '<p class="res ' + (ok ? 'bom' : 'ruim') + '">' + res + '</p></div>';
   }
   function quadroHorario(ajuda) {
-    var topo = '<div class="horpad"><b class="t">Horário padrão da rede</b><p>O mesmo todos os dias, inclusive domingo: <b>8h trabalhadas + 1h de almoço = 9h na loja</b>. Na semana são 5 dias trabalhados e 2 folgas. <b>Limite semanal: ' + LIMITE + 'h.</b> A manhã entra 30 min antes de a loja abrir e a noite sai 30 min depois de ela fechar.</p>';
-    if (ajuda) return topo + '<p>Shopping: segunda a sábado das 10h às 22h, domingo e feriado das 13h às 21h. Loja de rua: segunda a sábado das 9h às 18h. Esses horários já vêm preenchidos na etapa 3; se a sua loja é diferente, é só trocar. Exemplos:</p>' +
-      simulacao('shop', horarioPadrao('shop'), false) + simulacao('rua', horarioPadrao('rua'), true) + '</div>';
-    return topo + '<p class="obs">Simulação com os horários preenchidos acima. Mude um horário e a simulação muda junto.</p>' + simulacao(S.tipo, S.h, S.domFechado) + '</div>';
+    var topo = '<div class="horpad"><div class="cab"><b class="t">Horário padrão da rede</b><span>8h trabalhadas + 1h de almoço · até ' + LIMITE + 'h por semana</span></div>';
+    if (ajuda) return topo + '<p class="obs">Shopping: seg a sáb 10h às 22h, domingo 13h às 21h. Rua: seg a sáb 9h às 18h. A manhã entra 30 min antes de abrir; a noite sai 30 min depois de fechar.</p>' +
+      simulacao('shop', horarioPadrao('shop'), false, 'Shopping') + simulacao('rua', horarioPadrao('rua'), true, 'Rua') + '</div>';
+    return topo + simulacao(S.tipo, S.h, S.domFechado, 'Simulação com os horários acima') + '</div>';
   }
   function fmtH(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
   function uid() { return 'p' + Math.random().toString(36).slice(2, 9); }
@@ -1184,47 +1215,47 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var anos = ANOS.indexOf(+S.ano) < 0 ? ANOS.concat([+S.ano]) : ANOS;
     var datas = lista.length ? '<div class="lista">' + lista.map(function (d) {
       var x = dts[d], est = estadoPadrao(d, x), dw = DOW_LONGO[C.dowOf(primeiro() + d - 1)].toLowerCase();
-      var sub = dw + ' · ' + ROT_TIPO[x.tipo] + (x.tipo === 'nacional' || x.tipo === 'regional' ? ' · ' + (est === 'fechado' ? 'loja fechada' : est === 'dom' ? 'horário de domingo' : 'horário normal') : '');
+      var sub = dw + ' · ' + (x.tipo === 'nacional' || x.tipo === 'regional' ? (est === 'fechado' ? 'loja fechada' : est === 'dom' ? 'horário de domingo' : 'horário normal') : x.tipo === 'reduzido' ? 'horário reduzido' : 'só destaque');
       return '<div class="dt ' + (x.tipo === 'data' ? 'data' : x.tipo === 'reduzido' ? 'reduz' : x.tipo === 'regional' ? 'regional' : est === 'fechado' ? 'fechada' : '') + '"><big>' + C.pad(d) + '</big><span><b>' + h(x.nome) + '</b><small>' + h(sub) + '</small></span></div>';
-    }).join('') + '</div>' : '<p style="margin:0;color:#AEB6C2;font-size:14px">Nenhum feriado nacional nem data principal neste mês. A escala sai só com os dias normais.</p>';
+    }).join('') + '</div>' : '<p style="margin:0;color:#AEB6C2;font-size:14px">Nenhuma data marcada neste mês.</p>';
     var regs = S.reg === 'sim' ? '<div style="display:flex;flex-direction:column;gap:10px">' + S.regs.map(function (r, i) {
       var okDia = r.dia >= 1 && r.dia <= nDias();
       return '<div class="linhareg"><label class="campo">Dia<input id="rg-d-' + i + '" type="number" min="1" max="' + nDias() + '" value="' + h(r.dia || '') + '" data-reg="' + i + '" data-campo="dia" class="' + (okDia ? '' : 'erro') + '"></label>' +
         '<label class="campo">Nome do feriado<input id="rg-n-' + i + '" type="text" value="' + h(r.nome || '') + '" placeholder="Ex.: Aniversário da cidade" data-reg="' + i + '" data-campo="nome" class="' + (String(r.nome || '').trim() ? '' : 'erro') + '"></label>' +
-        '<label class="campo">A loja<select data-reg="' + i + '" data-campo="loja"><option value="dom"' + (r.loja === 'dom' ? ' selected' : '') + '>Abre com horário de domingo</option><option value="normal"' + (r.loja === 'normal' ? ' selected' : '') + '>Abre no horário normal</option><option value="fechada"' + (r.loja === 'fechada' ? ' selected' : '') + '>Fica fechada</option></select></label>' +
+        '<label class="campo">A loja<select data-reg="' + i + '" data-campo="loja"><option value="dom"' + (r.loja === 'dom' ? ' selected' : '') + '>Horário de domingo</option><option value="normal"' + (r.loja === 'normal' ? ' selected' : '') + '>Horário normal</option><option value="fechada"' + (r.loja === 'fechada' ? ' selected' : '') + '>Loja fechada</option></select></label>' +
         '<button type="button" class="x" data-rmreg="' + i + '" aria-label="Remover feriado">×</button></div>';
-    }).join('') + '<div><button type="button" class="addc" data-addreg>' + PLUS + 'Adicionar outro feriado</button></div><p style="margin:0;font-size:13px;color:#5B6472">Quem trabalhar no feriado regional também ganha folga compensatória (FC).</p></div>' : '';
-    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 1 · Loja</span><h1>A loja e o mês da escala</h1><p class="lead">Comece pelo nome da loja e pelo mês. Os feriados nacionais e as datas principais do varejo já entram marcados.</p></div>' +
-      '<div class="grade2"><label class="campo" style="grid-column:span 2">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja" class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
+    }).join('') + '<div><button type="button" class="addc" data-addreg>' + PLUS + 'Adicionar outro feriado</button></div><p class="obs">Quem trabalhar no feriado ganha folga compensatória (FC).</p></div>' : '';
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 1 · Loja</span><h1>A loja e o mês da escala</h1><p class="lead">Os feriados nacionais já vêm marcados.</p></div>' +
+      '<div class="grade3"><label class="campo">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja" class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
       '<label class="campo">Mês<select data-f="mes">' + MESES.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (+S.mes === i + 1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
       '<label class="campo">Ano<select data-f="ano">' + anos.map(function (a) { return '<option' + (+S.ano === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label></div>' +
       '<div style="display:flex;flex-direction:column;gap:10px"><b style="font-size:14px">Tipo de loja</b><div class="tiles">' +
-      '<button type="button" class="tile' + (rua() ? '' : ' sel') + '" data-tipo="shop" aria-pressed="' + !rua() + '"><b>Shopping</b><span>Abre todo dia. Sábado sem folga, domingo em revezamento e feriado com horário de domingo.</span></button>' +
-      '<button type="button" class="tile' + (rua() ? ' sel' : '') + '" data-tipo="rua" aria-pressed="' + rua() + '"><b>Loja de rua</b><span>Domingo e feriado fechados por padrão. Se a sua região abre, você muda na escala.</span></button></div></div>' +
-      '<div class="escuro"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Datas de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + ' que já vêm marcadas na escala</b><span style="font-size:13px;color:#AEB6C2">feriados nacionais e datas principais do varejo</span></div>' + datas + '</div>' +
-      '<div class="card' + (S.reg ? '' : ' alerta') + '"><h3>A sua cidade ou o seu estado tem feriado em ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '?</h3><p>Feriado municipal ou estadual, além dos nacionais. Ex.: 20/01, São Sebastião, no Rio de Janeiro. É obrigatório responder.</p>' +
+      '<button type="button" class="tile' + (rua() ? '' : ' sel') + '" data-tipo="shop" aria-pressed="' + !rua() + '"><b>Shopping</b><span>Abre todo dia. Domingo em revezamento.</span></button>' +
+      '<button type="button" class="tile' + (rua() ? ' sel' : '') + '" data-tipo="rua" aria-pressed="' + rua() + '"><b>Loja de rua</b><span>Domingo aberto ou fechado, você escolhe.</span></button></div></div>' +
+      '<div class="escuro"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Datas já marcadas em ' + MESES[S.mes - 1].toLowerCase() + '</b></div>' + datas + '</div>' +
+      '<div class="card' + (S.reg ? '' : ' alerta') + '"><h3>Tem feriado da cidade ou do estado em ' + MESES[S.mes - 1].toLowerCase() + '?</h3>' +
       '<div class="tiles" style="max-width:420px" role="radiogroup"><button type="button" role="radio" aria-checked="' + (S.reg === 'nao') + '" class="tile' + (S.reg === 'nao' ? ' sel' : '') + '" data-reg-r="nao" style="padding:12px 16px"><b style="font-size:15px">Não tem</b></button>' +
       '<button type="button" role="radio" aria-checked="' + (S.reg === 'sim') + '" class="tile' + (S.reg === 'sim' ? ' sel' : '') + '" data-reg-r="sim" style="padding:12px 16px"><b style="font-size:15px">Sim, tem feriado</b></button></div>' + regs + '</div>' + rodape(0);
-    return moldura(0, 'Comece sempre pela loja e pelo mês. Os feriados nacionais já vêm marcados. <b>Feriado da sua cidade ou do seu estado</b> (ex.: 20/01, São Sebastião, no Rio de Janeiro) você informa logo abaixo.', corpo);
+    return moldura(0, 'Os feriados nacionais já vêm marcados. Informe só o <b>feriado da cidade ou do estado</b>.', corpo);
   }
 
   /* ---------- etapa 2 ---------- */
   function telaEquipe() {
     var res = [['Pessoas', S.equipe.length, '#AEB6C2']].concat(CARGOS.map(function (c, i) { return [c.plural, contar(i), c.cor]; }));
-    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 2 · Equipe</span><h1>Quem trabalha na loja</h1><p class="lead">Coloque o nome e o cargo de cada pessoa. Para tirar alguém, clique no × da linha.</p></div>' +
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 2 · Equipe</span><h1>Quem trabalha na loja</h1><p class="lead">Nome e cargo de cada pessoa.</p></div>' +
       '<div class="resumo">' + res.map(function (r) { return '<div class="' + (r[1] ? '' : 'zero') + '" style="border-color:' + r[2] + '"><b>' + r[1] + '</b><span>' + r[0] + '</span></div>'; }).join('') + '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="font-size:14px;margin-right:4px">Adicionar:</b>' +
-      CARGOS.map(function (c, i) { return '<button type="button" class="addc" data-add="' + i + '" style="border-left:4px solid ' + c.cor + '">' + PLUS + c.nome + '</button>'; }).join('') + '</div>' +
+      '<div class="adds"><b>Adicionar</b>' +
+      CARGOS.map(function (c, i) { return '<button type="button" class="addc" data-add="' + i + '" style="border-left:4px solid ' + c.cor + '">' + PLUS + ['Gerente', 'Subgerente', 'Vendedor', 'Caixa', 'Auxiliar'][i] + '</button>'; }).join('') + '</div>' +
       (S.msg ? '<span class="msg ' + (S.msgOk ? 'ok' : 'ruim') + '" role="status">' + h(S.msg) + '</span>' : '') +
       (S.equipe.length ? '<div>' + S.equipe.map(function (p) {
         return '<div class="pessoa"><span class="cg" style="--c:' + CARGOS[p.cargo].cor + '"><input id="nm-' + p.id + '" class="inp' + (String(p.nome).trim() ? '' : ' erro') + '" style="flex:1" type="text" value="' + h(p.nome) + '" placeholder="Digite o nome" aria-label="Nome" data-nome="' + p.id + '"></span>' +
           '<select class="inp" aria-label="Cargo" data-cargo="' + p.id + '">' + CARGOS.map(function (c, i) { return '<option value="' + i + '"' + (p.cargo === i ? ' selected' : '') + '>' + c.nome + '</option>'; }).join('') + '</select>' +
           '<button type="button" class="x" data-rm="' + p.id + '" aria-label="Remover ' + h(p.nome || 'pessoa') + '">×</button></div>';
       }).join('') + '</div><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="btn peq" style="cursor:pointer">' + ICO_UP + 'Importar mais pessoas<input type="file" accept=".csv,.txt" data-importar class="sr"></label><button type="button" class="btn peq" data-modelo>' + ICO_DL + 'Baixar modelo</button></div>'
-        : '<div class="vazio"><h2>O quadro da loja está vazio</h2><span style="color:#3A4458;max-width:540px">Importe a lista da equipe pela planilha modelo, ou use os botões acima para adicionar uma pessoa por vez, começando pelo <b>gerente</b>.</span>' +
+        : '<div class="vazio"><h2>O quadro da loja está vazio</h2><span style="color:#3A4458">Importe a planilha ou adicione uma pessoa por vez.</span>' +
         '<span style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px"><label class="btn cta press" style="cursor:pointer">' + ICO_UP + 'Importar quadro<input type="file" accept=".csv,.txt" data-importar class="sr"></label><button type="button" class="btn press" data-modelo>' + ICO_DL + 'Baixar modelo</button></span></div>') +
-      '<p class="nota"><span aria-hidden="true">🔒</span><span><b>Os nomes ficam só neste computador.</b> Eles não vão para o site: aparecem apenas na escala e no Excel do mural.</span></p>' + rodape(1);
-    return moldura(1, 'Comece pelo <b>gerente</b>. Sem subgerente, o 1º vendedor da lista vira o <b>vendedor responsável</b> e segue as regras da liderança: nunca folga junto com o gerente.', corpo);
+      '<p class="nota"><span aria-hidden="true">🔒</span><span>Os nomes ficam só neste computador.</span></p>' + rodape(1);
+    return moldura(1, 'Comece pelo <b>gerente</b>. Sem subgerente, o 1º vendedor da lista faz esse papel.', corpo);
   }
 
   /* ---------- etapa 3 ---------- */
@@ -1235,38 +1266,38 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       var chip = c.off ? '<span class="chip neutro">Loja fechada</span>' : lg ? '<span class="chip ruim">Turno passa de 8h</span>' : done ? '<span class="chip ok">Completo</span>' : '<span class="chip ruim">Falta preencher</span>';
       return '<th class="col"><b>' + c.nome + '</b>' + chip + '</th>';
     }).join('') + '</tr>' +
-      '<tr class="acoes-col"><th></th>' + cols.map(function (c) { return '<th>' + (c.k === 'sab' ? '<button type="button" class="mini" data-copiar>Copiar de segunda a sexta</button>' : '') + '</th>'; }).join('') + '</tr>';
+      '<tr class="acoes-col"><th></th>' + cols.map(function (c) { return '<th>' + (c.k === 'sab' ? '<button type="button" class="mini" data-copiar>Copiar de seg–sex</button>' : '') + '</th>'; }).join('') + '</tr>';
     var body = rows.map(function (r) {
       return '<tr><td class="rot" style="--c:' + r[3] + '"><b>' + r[1] + '</b><small>' + r[2] + '</small></td>' + cols.map(function (c) {
         if (c.off) return '<td class="off"><span style="font-size:13px;color:#8A93A0">fechada</span></td>';
         var v = S.h[c.k][r[0]], lg = r[0] !== 'abre' && horasTrab(v) > 8;
-        var hrs = r[0] !== 'abre' && v[0] && v[1] ? '<small style="display:block;margin-top:4px;font-size:12px;color:' + (lg ? '#A80850' : '#5B6472') + '">' + fmtH(horasTrab(v)) + 'h trabalhadas</small>' : '';
+        var hrs = r[0] !== 'abre' && v[0] && v[1] ? '<small class="hrs' + (lg ? ' ruim' : '') + '">' + hDur(horasTrab(v)) + ' trabalhadas</small>' : '';
         return '<td><div class="par"><input id="t-' + c.k + '-' + r[0] + '-0" type="time" aria-label="' + r[1] + ' ' + c.nome + ' entrada" value="' + v[0] + '" data-h="' + c.k + '|' + r[0] + '|0" class="' + (!v[0] || lg ? 'erro' : '') + '"><span>às</span><input id="t-' + c.k + '-' + r[0] + '-1" type="time" aria-label="' + r[1] + ' ' + c.nome + ' saída" value="' + v[1] + '" data-h="' + c.k + '|' + r[0] + '|1" class="' + (!v[1] || lg ? 'erro' : '') + '"></div>' + hrs + '</td>';
       }).join('') + '</tr>';
     }).join('');
-    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 3 · Turnos</span><h1>Horários da loja e dos turnos</h1><p class="lead">Preencha o horário da loja e de cada turno nos três tipos de dia. ' + (rua() ? 'Se a loja fecha aos domingos e feriados, marque a caixa abaixo.' : 'O domingo e o feriado seguem o horário do seu shopping.') + '</p></div>' +
-      '<div class="barra"><b style="font-size:14px">Turnos desta loja</b><span style="font-size:14px">Manhã · Noite</span>' +
-      '<label class="chk' + (S.usaI ? ' on' : '') + '"><input type="checkbox" data-usai' + (S.usaI ? ' checked' : '') + '>Usar também o Intermediário</label>' +
-      '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Intervalo<select data-f="intervalo" style="height:40px">' + [60, 90, 120].map(function (m) { return '<option value="' + m + '"' + (+S.intervalo === m ? ' selected' : '') + '>' + (m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas') + '</option>'; }).join('') + '</select></label>' +
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 3 · Turnos</span><h1>Horários da loja e dos turnos</h1><p class="lead">O horário da rede já vem preenchido. Mude só se a sua loja for diferente.</p></div>' +
+      '<div class="barra">' +
+      '<label class="chk' + (S.usaI ? ' on' : '') + '"><input type="checkbox" data-usai' + (S.usaI ? ' checked' : '') + '>Turno intermediário</label>' +
+      '<label class="campo linha">Almoço<select data-f="intervalo">' + [60, 90, 120].map(function (m) { return '<option value="' + m + '"' + (+S.intervalo === m ? ' selected' : '') + '>' + (m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas') + '</option>'; }).join('') + '</select></label>' +
       
-      (rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Loja fechada aos domingos e feriados</label>' : '') + '</div>' +
+      (rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Fecha domingo e feriado</label>' : '') + '</div>' +
       '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + quadroHorario(false) + rodape(2);
-    return moldura(2, '<b>O que diz a regra</b><br>• Horário da rede: <b>8h trabalhadas + 1h de almoço</b>, 9h na loja. Já vem preenchido.<br>• Limite de <b>42 horas</b> por semana. Veja a simulação abaixo da tabela.<br>• Turno acima de 6 horas tem intervalo de 1 a 2 horas; de 4 a 6 horas, 15 minutos (CLT).<br>• Entre a saída de um dia e a entrada do outro, pelo menos 11 horas (CLT).', corpo);
+    return moldura(2, '• <b>8h trabalhadas</b> + 1h de almoço<br>• Até <b>42h</b> por semana<br>• <b>11h</b> de descanso entre um dia e outro', corpo);
   }
 
   /* ---------- etapa 4 ---------- */
   function telaFolgas() {
     var t = somaSemana(), ds = diasSemana();
-    var stp = function (i) { return '<div class="stp"><button type="button" data-pct="' + i + '|-5" aria-label="Menos 5%">−</button><input id="pc-' + i + '" type="number" min="0" max="100" step="5" value="' + (+S.pct[i] || 0) + '" data-pctv="' + i + '" aria-label="Percentual de ' + DOW_LONGO[i] + '"><b>%</b><button type="button" data-pct="' + i + '|5" aria-label="Mais 5%">+</button></div>'; };
-    var dom = !rua() ? '<div class="card"><h3>Domingo · conta separada</h3><p>Com <b>33%</b>, 1 em cada 3 pessoas folga em cada domingo. Assim cada pessoa folga 1 domingo a cada 3 semanas, como pede a Portaria, sem tirar gente demais num dia forte.</p>' + stp(0) +
-      ((+S.pct[0]) !== 33 ? '<span class="msg ruim">' + ((+S.pct[0]) < 33 ? 'Abaixo de 33%, alguém pode passar 3 domingos seguidos sem folga.' : 'Acima de 33%, a loja fica com menos gente no domingo.') + '</span>' : '<span class="msg ok">33% · 1 domingo de folga a cada 3 semanas.</span>') + '</div>' : '';
-    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 4 · Folgas</span><h1>Em que dias a equipe pode folgar</h1><p class="lead">Diga quanto da folga da semana cai em cada dia. Dias fracos recebem mais folga; dias fortes, menos.</p></div>' + dom +
-      '<div class="card"><h3>' + (rua() ? 'Segunda a sábado' : 'Segunda a sexta') + ' · precisa somar 100%</h3>' +
-      (rua() ? '' : '<p>Sábado é dia forte: nas lojas de shopping ninguém folga no sábado.</p>') +
+    var stp = function (i) { return '<div class="stp"><button type="button" data-pct="' + i + '|-5" aria-label="Menos 5%">−</button><span class="v"><input id="pc-' + i + '" type="number" min="0" max="100" step="5" value="' + (+S.pct[i] || 0) + '" data-pctv="' + i + '" aria-label="Percentual de ' + DOW_LONGO[i] + '">%</span><button type="button" data-pct="' + i + '|5" aria-label="Mais 5%">+</button></div>'; };
+    var dom = !rua() ? '<div class="card"><h3>Domingo</h3><p>Com 33%, cada pessoa folga 1 domingo a cada 3 semanas.</p>' + stp(0) +
+      ((+S.pct[0]) !== 33 ? '<span class="msg ruim">' + ((+S.pct[0]) < 33 ? 'Abaixo de 33%, alguém pode passar 3 domingos seguidos sem folga.' : 'Acima de 33%, a loja fica com menos gente no domingo.') + '</span>' : '') + '</div>' : '';
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 4 · Folgas</span><h1>Em que dias a equipe pode folgar</h1><p class="lead">Dia fraco recebe mais folga; dia forte, menos.</p></div>' + dom +
+      '<div class="card"><h3>' + (rua() ? 'Segunda a sábado' : 'Segunda a sexta') + ' · soma 100%</h3>' +
+      (rua() ? '' : '<p>No shopping, ninguém folga no sábado.</p>') +
       '<div class="dias">' + ds.map(function (i) { return '<div class="dia"><b>' + DOW_LONGO[i] + '</b>' + stp(i) + '</div>'; }).join('') + '</div>' +
       '<div class="medidor ' + (t === 100 ? 'ok' : t > 100 ? 'passou' : '') + '"><div style="width:' + Math.min(100, t) + '%"></div></div>' +
       '<b class="msg ' + (t === 100 ? 'ok' : 'ruim') + '">' + (t === 100 ? 'Fechou 100%.' : t < 100 ? 'Soma ' + t + '% · faltam ' + (100 - t) + '%' : 'Soma ' + t + '% · passou ' + (t - 100) + '%') + '</b></div>' + rodape(3);
-    return moldura(3, 'A <b>folga fixa</b> de cada pessoa cai de segunda a sexta, sempre no mesmo dia. A <b>2ª folga</b> vai para o domingo do revezamento ou para um dia de menos movimento, seguindo estes pesos.', corpo);
+    return moldura(3, 'A <b>folga fixa</b> cai sempre no mesmo dia. A <b>2ª folga</b> segue estes pesos.', corpo);
   }
 
   /* ---------- etapa 5: escala ---------- */
@@ -1284,7 +1315,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var ferr = '<div class="ferr"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" role="group" aria-label="Visualização"><button type="button" data-view="mes" aria-pressed="' + (e.view === 'mes') + '">Mês</button><button type="button" data-view="semana" aria-pressed="' + (e.view === 'semana') + '">Semana</button></div>' +
       (e.view === 'semana' ? '<select class="inp" style="height:38px" data-semana aria-label="Semana">' + semanas.map(function (w, i) { return '<option value="' + i + '"' + (i === e.sem ? ' selected' : '') + '>Semana ' + (i + 1) + ' · ' + C.fmt(w) + ' a ' + C.fmt(w + 6) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
       '<button type="button" class="btn peq" data-desfazer' + (e.hist.length ? '' : ' disabled') + '>↶ Desfazer</button></div>';
-    var ajuda = '<p class="ajuste ajuda-esc"><b>Como ajustar:</b> clique no dia de uma pessoa para trocar a folga. Para mudar o turno, use o seletor <b>Turno</b>. Clique no dia do cabeçalho para mudar o horário do dia (normal, horário de domingo ou loja fechada). Errou? Use <b>Desfazer</b>.</p>';
+    var ajuda = '<p class="ajuste ajuda-esc">Clique num dia para trocar a folga. Clique na data do topo para mudar o horário do dia.</p>';
     /* cabeçalho */
     var th = dias.map(function (d) {
       if (!R.inM(d)) return '<th class="d" aria-hidden="true"></th>';

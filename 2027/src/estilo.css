@@ -229,22 +229,62 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 @media (max-width:980px){.moldura{flex-direction:column}.lado{position:static;flex-basis:auto;width:100%}.passos{grid-template-columns:1fr 1fr}.mural,.cards{grid-template-columns:1fr}.resumo{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:1fr 1fr}.palco{padding:28px 20px}.linhareg{grid-template-columns:70px 1fr}}
 @media print{.top,.faixa,.lado,.acoes,.ferr,.ajuda-esc,.kpis,.btn-ajuda,.pe{display:none!important}.moldura{padding:0}.palco{padding:0}body{background:#fff}}
 
-/* horário padrão da rede (etapa 3 e Ajuda) */
-.horpad{border:1px solid var(--linha);border-left:4px solid var(--pink);background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5}
-.horpad .t{font-size:16px;color:#0C1524}
-.horpad p{margin:0}
-.horpad .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.horpad .grade>div{display:flex;flex-direction:column;gap:6px}
-.horpad small{color:var(--cinza);font-size:13px}
-.horpad table{border-collapse:collapse;width:100%;max-width:340px}
-.horpad th,.horpad td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--linha);font-size:14px}
-.horpad th{font-size:12px;color:var(--cinza);text-transform:uppercase;letter-spacing:1px}
-.horpad .obs{color:var(--cinza);font-size:13px}
-.horpad .sim{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--linha);padding-top:14px}
-.horpad .sim .cab{line-height:1.6}
-.horpad .sim table{max-width:none}
-.horpad .sim tr.f td{color:var(--cinza);font-style:italic}
-.horpad .sim tr.tot td{font-weight:700;border-bottom:none}
-.horpad .sim .res{padding:10px 12px;background:#EEF6E6}
-.horpad .sim .res.ruim{background:#FBEAF1;color:#A80850}
-.horpad .sim .grade>div:only-child{max-width:560px}
+
+/* ===== ajustes de alinhamento ===== */
+.grade3{display:grid;grid-template-columns:1fr 180px 120px;gap:16px}
+.campo.linha{flex-direction:row;align-items:center;gap:8px;font-weight:600}
+.campo.linha select{height:40px}
+.obs{margin:0;font-size:13px;color:var(--cinza)}
+.adds{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adds b{font-size:14px;margin-right:6px}
+.adds .addc{height:38px;padding:0 12px;font-size:13px;gap:6px}
+.linhareg{grid-template-columns:80px 1fr 200px 40px}
+/* etapa 3 */
+.tturnos{table-layout:fixed}
+.tturnos tr>:first-child{width:140px}
+.par{gap:4px}
+.par span{font-size:12px;color:var(--cinza)}
+.par input{padding:0 6px;font-size:15px}
+.par input::-webkit-calendar-picker-indicator{display:none}
+.tturnos .hrs{display:block;margin-top:4px;font-size:12px;color:var(--cinza)}
+.tturnos .hrs.ruim{color:#A80850;font-weight:700}
+.barra{gap:12px 20px;padding:14px 16px}
+/* etapa 4 */
+.dias{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.dia{padding:12px;gap:8px}
+.stp{display:grid;grid-template-columns:32px 1fr 32px;gap:4px;align-items:stretch}
+.stp button{width:auto;height:40px}
+.stp .v{display:flex;align-items:center;justify-content:center;border:1px solid #C4C9D1;height:40px;font-weight:700;font-size:15px;min-width:0}
+.stp .v input{width:100%;min-width:0;border:0;height:38px;padding:0;text-align:right;font-size:16px;-moz-appearance:textfield}
+.stp .v input::-webkit-inner-spin-button,.stp .v input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.card .stp{max-width:180px}
+/* horário padrão da rede */
+.horpad{border:1px solid var(--linha);border-top:3px solid var(--pink);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.horpad .cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.horpad .cab .t{font-size:16px;color:#0C1524}
+.horpad .cab span{font-size:13px;color:var(--cinza)}
+.horpad .sim{display:flex;flex-direction:column;gap:8px}
+.horpad .sim .cab b{font-size:14px}
+.horpad .rola{overflow-x:auto}
+.horpad table{border-collapse:collapse;width:100%;min-width:520px;table-layout:fixed}
+.horpad th,.horpad td{border:1px solid var(--linha);padding:6px 4px;text-align:center;font-size:13px;line-height:1.25}
+.horpad tr:first-child th{font-size:12px;color:var(--cinza);font-weight:600;border:0;padding-bottom:4px}
+.horpad tr>th:first-child{width:84px;text-align:left;border-left:0;font-size:13px}
+.horpad tr:first-child th:last-child,.horpad td.tot{width:60px}
+.horpad td small{display:block;color:var(--cinza);font-size:12px}
+.horpad td.FF{background:#DCE3F0;color:#324673;font-weight:700}
+.horpad td.FG{background:#DDEEF4;color:#2C6A80;font-weight:700}
+.horpad td.X{background:#F4F5F7;color:#8A93A0}
+.horpad td.tot{font-weight:700}
+.horpad .res{margin:0;font-size:13px;padding:8px 10px;background:#EEF6E6;color:#2F5A12}
+.horpad .res.ruim{background:#FBEAF1;color:#A80850;font-weight:700}
+@media (max-width:760px){
+  .grade3{grid-template-columns:1fr 1fr}.grade3>:first-child{grid-column:1/-1}
+  .linhareg{grid-template-columns:70px 1fr 40px}.linhareg>:nth-child(3){grid-column:1/3}
+  .tturnos{table-layout:auto;min-width:640px}
+}
+@media (max-width:900px){.moldura{align-items:stretch}.palco{min-width:0;width:100%}}
+@media (max-width:600px){
+  .pessoa{grid-template-columns:minmax(0,1fr) 118px 32px;gap:6px}.pessoa .x{width:32px}.pessoa select{min-width:0;width:100%}.pessoa .cg{min-width:0}
+  .rodape{flex-wrap:wrap;gap:12px}.rodape .meio{display:none}.rodape .dir{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+}

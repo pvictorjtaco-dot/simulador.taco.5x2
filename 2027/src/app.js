@@ -23,13 +23,15 @@
     return {
       tela: 'capa', loja: '', ano: 2027, mes: 1, tipo: 'shop', reg: null, regs: [],
       equipe: [], usaI: true, intervalo: 60, jornada: 40,
-      h: { sem: vazioH(), sab: vazioH(), dom: vazioH() }, domFechado: true,
+      h: { sem: vazioH(), sab: vazioH(), dom: vazioH() }, domFechado: false,
       pct: { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20, 6: 0, 0: 33 },
       esc: null, msg: '', msgOk: true, aba: 'regras', volta: 'capa'
     };
   }
   var S;
   try { S = Object.assign(padrao(), JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) { S = padrao(); }
+  /* a caixa "Loja fechada aos domingos" passou a vir desmarcada: zera a marcação antiga, que vinha do padrão */
+  if (!S.dom2) { S.domFechado = false; S.dom2 = true; }
   S.msg = '';
   function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
@@ -323,9 +325,9 @@
     var head = '<tr><th></th>' + cols.map(function (c) {
       var done = c.off || rows.every(function (r) { return S.h[c.k][r[0]][0] && S.h[c.k][r[0]][1]; }), lg = !c.off && done && longo(c.k);
       var chip = c.off ? '<span class="chip neutro">Loja fechada</span>' : lg ? '<span class="chip ruim">Turno passa de 8h</span>' : done ? '<span class="chip ok">Completo</span>' : '<span class="chip ruim">Falta preencher</span>';
-      var extra = c.k === 'sab' ? '<button type="button" class="mini" data-copiar>Copiar de segunda a sexta</button>' : c.k === 'dom' && rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '" style="padding:6px 10px;font-size:12px"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Loja fechada aos domingos e feriados</label>' : '';
-      return '<th><div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:15px;color:#0C1524">' + c.nome + '</b>' + chip + extra + '</div></th>';
-    }).join('') + '</tr>';
+      return '<th class="col"><b>' + c.nome + '</b>' + chip + '</th>';
+    }).join('') + '</tr>' +
+      '<tr class="acoes-col"><th></th>' + cols.map(function (c) { return '<th>' + (c.k === 'sab' ? '<button type="button" class="mini" data-copiar>Copiar de segunda a sexta</button>' : '') + '</th>'; }).join('') + '</tr>';
     var body = rows.map(function (r) {
       return '<tr><td class="rot" style="--c:' + r[3] + '"><b>' + r[1] + '</b><small>' + r[2] + '</small></td>' + cols.map(function (c) {
         if (c.off) return '<td class="off"><span style="font-size:13px;color:#8A93A0">fechada</span></td>';
@@ -334,11 +336,12 @@
         return '<td><div class="par"><input id="t-' + c.k + '-' + r[0] + '-0" type="time" aria-label="' + r[1] + ' ' + c.nome + ' entrada" value="' + v[0] + '" data-h="' + c.k + '|' + r[0] + '|0" class="' + (!v[0] || lg ? 'erro' : '') + '"><span>às</span><input id="t-' + c.k + '-' + r[0] + '-1" type="time" aria-label="' + r[1] + ' ' + c.nome + ' saída" value="' + v[1] + '" data-h="' + c.k + '|' + r[0] + '|1" class="' + (!v[1] || lg ? 'erro' : '') + '"></div>' + hrs + '</td>';
       }).join('') + '</tr>';
     }).join('');
-    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 3 · Turnos</span><h1>Horários da loja e dos turnos</h1><p class="lead">Preencha o horário da loja e de cada turno nos três tipos de dia. O domingo e o feriado seguem o horário do seu shopping.</p></div>' +
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 3 · Turnos</span><h1>Horários da loja e dos turnos</h1><p class="lead">Preencha o horário da loja e de cada turno nos três tipos de dia. ' + (rua() ? 'Se a loja fecha aos domingos e feriados, marque a caixa abaixo.' : 'O domingo e o feriado seguem o horário do seu shopping.') + '</p></div>' +
       '<div class="barra"><b style="font-size:14px">Turnos desta loja</b><span style="font-size:14px">Manhã · Noite</span>' +
       '<label class="chk' + (S.usaI ? ' on' : '') + '"><input type="checkbox" data-usai' + (S.usaI ? ' checked' : '') + '>Usar também o Intermediário</label>' +
       '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Intervalo<select data-f="intervalo" style="height:40px">' + [60, 90, 120].map(function (m) { return '<option value="' + m + '"' + (+S.intervalo === m ? ' selected' : '') + '>' + (m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas') + '</option>'; }).join('') + '</select></label>' +
-      '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Jornada semanal<select data-f="jornada" style="height:40px"><option value="40"' + (+S.jornada === 40 ? ' selected' : '') + '>40 horas</option><option value="42"' + (+S.jornada === 42 ? ' selected' : '') + '>42 horas</option></select></label></div>' +
+      '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Jornada semanal<select data-f="jornada" style="height:40px"><option value="40"' + (+S.jornada === 40 ? ' selected' : '') + '>40 horas</option><option value="42"' + (+S.jornada === 42 ? ' selected' : '') + '>42 horas</option></select></label>' +
+      (rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Loja fechada aos domingos e feriados</label>' : '') + '</div>' +
       '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + rodape(2);
     return moldura(2, '<b>O que diz a regra</b><br>• Até <b>40 horas</b> por semana (42 h quando a loja estiver nessa fase), pela Portaria MTE 2.041/2026.<br>• Turno acima de 6 horas tem intervalo de 1 a 2 horas; de 4 a 6 horas, 15 minutos (CLT).<br>• Entre a saída de um dia e a entrada do outro, pelo menos 11 horas (CLT).', corpo);
   }

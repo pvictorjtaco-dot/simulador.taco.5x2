@@ -108,7 +108,10 @@ h1,h2,h3{font-family:var(--tit);font-weight:300;margin:0;line-height:1.08}
 .chk.on{border:2px solid var(--pink);padding:9px 13px}
 .chk input{width:18px;height:18px;accent-color:var(--pink)}
 .tturnos{width:100%;border-collapse:collapse}
-.tturnos th{text-align:left;font-size:14px;padding:10px 8px;vertical-align:bottom}
+.tturnos th{text-align:left;font-size:14px;padding:10px 8px;vertical-align:top}
+.tturnos th.col b{display:block;font-size:15px;color:#0C1524;margin-bottom:6px}
+.tturnos th.col .chip{display:block}
+.tturnos tr.acoes-col th{padding:0 8px 8px;height:24px}
 .tturnos td{padding:8px;border-top:1px solid var(--linha);vertical-align:middle}
 .tturnos .rot b{display:block;font-size:15px}.tturnos .rot small{color:var(--cinza);font-size:12px}
 .tturnos .rot{border-left:4px solid var(--c);padding-left:12px}

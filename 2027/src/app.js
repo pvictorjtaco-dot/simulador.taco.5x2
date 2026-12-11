@@ -450,12 +450,15 @@
   }
 
   /* =========================== desenho e eventos =========================== */
-  var raiz = document.getElementById('app');
+  var raiz = document.getElementById('app'), ultimaTela = null;
   function render() {
     var a = document.activeElement, fid = a && a.id, sel = null;
     try { sel = a && a.selectionStart; } catch (er) { sel = null; }
     var t = S.tela;
     var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, ajuda: telaAjuda }[t] || telaCapa;
+    /* anima só quando muda de tela: digitar ou clicar na mesma tela não balança nem pisca */
+    raiz.className = t !== ultimaTela ? 'anima' : '';
+    ultimaTela = t;
     raiz.innerHTML = T();
     document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { n.focus(); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }

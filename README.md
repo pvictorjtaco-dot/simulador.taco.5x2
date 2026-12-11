@@ -2,7 +2,7 @@
 
 Monta a escala mensal de folgas e turnos das lojas Taco (shopping e rua), seguindo a Portaria MTE nº 2.041/2026 e as regras da rede. Funciona só no navegador: nomes e escalas nunca saem do computador da loja.
 
-**Link:** https://pvictorjtaco-dot.github.io/simulador-escala-taco/
+**Link:** https://pvictorjtaco-dot.github.io/simulador.taco.5x2/
 Abrir no Chrome ou no Edge do computador.
 
 **Versão:** 1.1 · 09/12/2026 (ver [CHANGELOG.md](CHANGELOG.md))

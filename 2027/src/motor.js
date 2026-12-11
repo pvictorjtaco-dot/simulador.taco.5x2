@@ -59,6 +59,14 @@
         grupos[c.grupo].push(p); people.push(p);
       }
     });
+    /* loja sem subgerente: o 1º vendedor da lista é o vendedor responsável (VR) e entra na liderança,
+       com as mesmas regras (nunca folga junto com o gerente) */
+    var vr = null;
+    if (!(E.counts.sub > 0) && grupos.lid.length && grupos.ven.length) {
+      vr = grupos.ven.shift(); vr.grupo = 'lid'; vr.vr = true; vr.cargoNome = 'Vendedor responsável (VR)';
+      grupos.lid.push(vr);
+      ['lid', 'ven'].forEach(function (g) { grupos[g].forEach(function (p, i) { p.gi = i; }); });
+    }
 
     var startMon = first - ((dowOf(first) + 6) % 7);
     var rest = {}, kind = {}, carry = {}, sunW = {}, lastRest = {}, load = {}, pend = {};
@@ -388,7 +396,7 @@
     });
     for (var d4 = first; d4 <= last; d4++) {
       var cv4 = cover[d4]; if (!cv4) continue;
-      if (grupos.lid.length && cv4.lid === 0) alerts.push({ tipo: 'Liderança', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': nenhum gerente ou subgerente na loja.' });
+      if (grupos.lid.length && cv4.lid === 0) alerts.push({ tipo: 'Liderança', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ' + (vr ? 'nem o gerente nem o vendedor responsável na loja.' : 'nenhum gerente ou subgerente na loja.') });
       if (cv4.tot > 0 && cv4.A === 0) alerts.push({ tipo: 'Turno', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ninguém escalado no turno da manhã.' });
       if (cv4.tot > 0 && cv4.F === 0) alerts.push({ tipo: 'Turno', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ninguém escalado no turno da noite.' });
       if (grupos.cx.length && cv4.cx === 0) alerts.push({ tipo: 'Caixa', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': nenhum operador de caixa na loja.' });

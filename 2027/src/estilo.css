@@ -240,3 +240,11 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 .horpad th,.horpad td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--linha);font-size:14px}
 .horpad th{font-size:12px;color:var(--cinza);text-transform:uppercase;letter-spacing:1px}
 .horpad .obs{color:var(--cinza);font-size:13px}
+.horpad .sim{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--linha);padding-top:14px}
+.horpad .sim .cab{line-height:1.6}
+.horpad .sim table{max-width:none}
+.horpad .sim tr.f td{color:var(--cinza);font-style:italic}
+.horpad .sim tr.tot td{font-weight:700;border-bottom:none}
+.horpad .sim .res{padding:10px 12px;background:#EEF6E6}
+.horpad .sim .res.ruim{background:#FBEAF1;color:#A80850}
+.horpad .sim .grade>div:only-child{max-width:560px}

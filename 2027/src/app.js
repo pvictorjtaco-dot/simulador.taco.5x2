@@ -19,27 +19,22 @@
   var ANOS = [2027, 2028];
 
   function vazioH() { return { abre: ['', ''], M: ['', ''], I: ['', ''], N: ['', ''] }; }
-  /* horário padrão da rede (treinamento): 8h trabalhadas + 1h de almoço = 9h na loja.
-     Seg a sáb: loja 10h às 22h; manhã entra 30 min antes de abrir e noite sai 30 min depois de fechar.
-     Domingo e feriado: loja 13h às 21h; os dois turnos ficam iguais. O intermediário é sugestão do simulador. */
-  function horarioPadrao() {
-    var semana = { abre: ['10:00', '22:00'], M: ['09:30', '18:30'], I: ['11:30', '20:30'], N: ['13:30', '22:30'] };
+  /* horário padrão da rede: 8h trabalhadas + 1h de almoço = 9h na loja; limite de 42h por semana.
+     Shopping: seg a sáb 10h às 22h, domingo e feriado 13h às 21h. Rua: seg a sáb 9h às 18h.
+     A manhã entra 30 min antes de a loja abrir e a noite sai 30 min depois de ela fechar.
+     O intermediário é sugestão do simulador. */
+  var LIMITE = 42;
+  function horarioPadrao(tipo) {
+    var semana = tipo === 'rua'
+      ? { abre: ['09:00', '18:00'], M: ['08:30', '17:30'], I: ['09:00', '18:00'], N: ['09:30', '18:30'] }
+      : { abre: ['10:00', '22:00'], M: ['09:30', '18:30'], I: ['11:30', '20:30'], N: ['13:30', '22:30'] };
     return { sem: JSON.parse(JSON.stringify(semana)), sab: JSON.parse(JSON.stringify(semana)), dom: { abre: ['13:00', '21:00'], M: ['12:30', '21:30'], I: ['12:30', '21:30'], N: ['12:30', '21:30'] } };
   }
-  var HORARIO_PADRAO = '<div class="horpad"><b class="t">Horário padrão da rede</b>' +
-    '<p>O mesmo todos os dias, inclusive domingo: <b>8h trabalhadas + 1h de almoço = 9h na loja</b>. Na semana são 5 dias trabalhados e 2 folgas.</p>' +
-    '<p><b>Limite semanal: 42h.</b> Com 8h por dia, a semana fecha em 40h, abaixo do limite. Para usar as 42h por igual, são 8h24 por dia.</p>' +
-    '<div class="grade"><div><b>Segunda a sábado</b><small>Shopping das 10h às 22h. A manhã entra 30 min antes de a loja abrir e a noite sai 30 min depois de ela fechar.</small>' +
-    '<table><tr><th>Turno</th><th>Entrada</th><th>Saída</th></tr><tr><td>Manhã</td><td>9h30</td><td>18h30</td></tr><tr><td>Noite</td><td>13h30</td><td>22h30</td></tr></table></div>' +
-    '<div><b>Domingo</b><small>Shopping das 13h às 21h. O treinamento deu só o horário do shopping; os turnos seguem a mesma regra dos 30 min e das 9h na loja.</small>' +
-    '<table><tr><th>Turno</th><th>Entrada</th><th>Saída</th></tr><tr><td>Manhã</td><td>12h30</td><td>21h30</td></tr><tr><td>Noite</td><td>12h30</td><td>21h30</td></tr></table></div></div>' +
-    '<p>Com a loja aberta só 8h no domingo, a jornada de 9h cobre o dia inteiro e os dois turnos ficam iguais: no domingo não há divisão entre manhã e noite.</p>' +
-    '<p class="obs">Esses horários já vêm preenchidos na etapa 3, para shopping e para loja de rua. O intermediário (11h30 às 20h30 de segunda a sábado) é sugestão do simulador. Se a sua loja tem outro horário, é só trocar.</p></div>';
   function padrao() {
     return {
       tela: 'capa', loja: '', ano: 2027, mes: 1, tipo: 'shop', reg: null, regs: [],
-      equipe: [], usaI: true, intervalo: 60, jornada: 42,
-      h: horarioPadrao(), domFechado: false,
+      equipe: [], usaI: true, intervalo: 60, jornada: LIMITE,
+      h: horarioPadrao('shop'), domFechado: false,
       pct: { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20, 6: 0, 0: 33 },
       esc: null, msg: '', msgOk: true, aba: 'regras', volta: 'capa'
     };
@@ -49,7 +44,10 @@
   /* a caixa "Loja fechada aos domingos" passou a vir desmarcada: zera a marcação antiga, que vinha do padrão */
   if (!S.dom2) { S.domFechado = false; S.dom2 = true; }
   /* quem abriu antes do horário padrão: o tipo de dia que estava todo em branco recebe o horário da rede */
-  if (!S.hpad) { var hp = horarioPadrao(); ['sem', 'sab', 'dom'].forEach(function (k) { var x = S.h[k]; if (!x || ['abre', 'M', 'I', 'N'].every(function (t) { return !x[t] || (!x[t][0] && !x[t][1]); })) S.h[k] = hp[k]; }); if (+S.jornada === 40) S.jornada = 42; S.hpad = true; }
+  if (!S.hpad) { var hp = horarioPadrao(S.tipo); ['sem', 'sab', 'dom'].forEach(function (k) { var x = S.h[k]; if (!x || ['abre', 'M', 'I', 'N'].every(function (t) { return !x[t] || (!x[t][0] && !x[t][1]); })) S.h[k] = hp[k]; }); if (+S.jornada === 40) S.jornada = 42; S.hpad = true; }
+  /* loja de rua que ficou com o horário do shopping: passa para o horário padrão da rua */
+  if (!S.hrua) { if (S.tipo === 'rua' && JSON.stringify(S.h) === JSON.stringify(horarioPadrao('shop'))) S.h = horarioPadrao('rua'); S.hrua = true; }
+  S.jornada = LIMITE; /* limite semanal fixo de 42h */
   S.msg = '';
   function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
@@ -63,6 +61,53 @@
     var span = b - a; if (span <= 0) span += 1440;
     var desc = span > 360 ? (+S.intervalo || 0) : span > 240 ? 15 : 0;
     return Math.max(0, span - desc) / 60;
+  }
+  /* ---------- simulação da semana de um vendedor, a partir dos horários preenchidos ---------- */
+  function hTxt(t) { if (!t) return '—'; var p = t.split(':'); return (+p[0]) + 'h' + (p[1] !== '00' ? p[1] : ''); }
+  function hDur(x) { var m = Math.round(x * 60), hh = Math.floor(m / 60), mm = m % 60; return hh + 'h' + (mm ? String(mm).padStart(2, '0') : ''); }
+  function intervaloTxt(par) { var a = min(par[0]), b = min(par[1]); if (a == null || b == null) return ''; var s = b - a; if (s <= 0) s += 1440; return s > 360 ? (+S.intervalo === 60 ? '1h' : +S.intervalo === 90 ? '1h30' : '2h') : s > 240 ? '15 min' : '—'; }
+  function simulacao(tipo, hh, domFechado) {
+    var ehRua = tipo === 'rua', domAb = !ehRua || !domFechado;
+    var NOMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    var fixa = ehRua ? 3 : 2, varia = ehRua ? 5 : 4;
+    function hor(k) { return hh[k].M; }
+    function func() {
+      var s = hh.sem.abre, b = hh.sab.abre, d = hh.dom.abre, t = [];
+      if (s[0] === b[0] && s[1] === b[1]) t.push('segunda a sábado das ' + hTxt(s[0]) + ' às ' + hTxt(s[1]));
+      else t.push('segunda a sexta das ' + hTxt(s[0]) + ' às ' + hTxt(s[1]), 'sábado das ' + hTxt(b[0]) + ' às ' + hTxt(b[1]));
+      t.push(domAb ? 'domingo das ' + hTxt(d[0]) + ' às ' + hTxt(d[1]) : 'domingo fechado');
+      return t.join(', ');
+    }
+    function semana(tit, folgaDom) {
+      var tot = 0, dias = [];
+      var linhas = NOMES.map(function (nm, i) {
+        var k = i === 0 ? 'dom' : i === 6 ? 'sab' : 'sem', txt = null;
+        if (i === 0 && !domAb) txt = 'Loja fechada';
+        else if (i === fixa) txt = 'Folga fixa';
+        else if (i === 0 && folgaDom) txt = 'Folga variável';
+        else if (i === varia && !folgaDom && domAb) txt = 'Folga variável';
+        if (txt) { dias.push(0); return '<tr class="f"><td>' + nm + '</td><td colspan="4">' + txt + '</td></tr>'; }
+        var v = hor(k), x = horasTrab(v); tot += x; dias.push(1);
+        return '<tr><td>' + nm + '</td><td>' + hTxt(v[0]) + '</td><td>' + hTxt(v[1]) + '</td><td>' + intervaloTxt(v) + '</td><td>' + hDur(x) + '</td></tr>';
+      }).join('');
+      return { tot: tot, dias: dias, html: '<div><b>' + tit + '</b><table><tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Horas</th></tr>' + linhas + '<tr class="tot"><td>Total</td><td></td><td></td><td></td><td>' + hDur(tot) + '</td></tr></table></div>' };
+    }
+    var sems = domAb ? [semana('Semana A (trabalha no domingo)', false), semana('Semana B (folga no domingo)', true)] : [semana('Semana', false)];
+    var seq = [], run = 0, maior = 0; sems.concat(sems).forEach(function (w) { seq = seq.concat(w.dias); });
+    seq.forEach(function (d) { run = d ? run + 1 : 0; if (run > maior) maior = run; });
+    var pior = Math.max.apply(null, sems.map(function (w) { return w.tot; }));
+    var totTxt = sems.map(function (w) { return hDur(w.tot); }).filter(function (v, i, l) { return l.indexOf(v) === i; }).join(' e ');
+    var folga = LIMITE - pior, ok = folga >= -0.001 && maior <= 6;
+    var res = totTxt + ' por semana, ' + (folga >= -0.001 ? hDur(folga) + ' abaixo do limite de ' + LIMITE + 'h' : hDur(-folga) + ' acima do limite de ' + LIMITE + 'h') + '. ' +
+      (ok ? 'Nenhuma regra quebrada: no máximo ' + maior + ' dias seguidos de trabalho' + (domAb ? ' e domingos alternados' : '') + '.' : (maior > 6 ? 'Passa de 6 dias seguidos de trabalho. ' : '') + 'Revise os horários.');
+    return '<div class="sim"><p class="cab"><b>Vendedor de loja de ' + (ehRua ? 'rua' : 'shopping') + '</b><br>Funcionamento: ' + func() + '<br>Folga fixa: ' + NOMES[fixa].toLowerCase() + (domAb ? '' : ' · Folga variável: domingo (loja fechada)') + ' · Turno: manhã · Jornada: ' + hDur(horasTrab(hh.sem.M)) + ' trabalhadas mais ' + intervaloTxt(hh.sem.M) + ' de intervalo</p>' +
+      '<div class="grade">' + sems.map(function (w) { return w.html; }).join('') + '</div><p class="res ' + (ok ? 'bom' : 'ruim') + '"><b>Resultado:</b> ' + res + '</p></div>';
+  }
+  function quadroHorario(ajuda) {
+    var topo = '<div class="horpad"><b class="t">Horário padrão da rede</b><p>O mesmo todos os dias, inclusive domingo: <b>8h trabalhadas + 1h de almoço = 9h na loja</b>. Na semana são 5 dias trabalhados e 2 folgas. <b>Limite semanal: ' + LIMITE + 'h.</b> A manhã entra 30 min antes de a loja abrir e a noite sai 30 min depois de ela fechar.</p>';
+    if (ajuda) return topo + '<p>Shopping: segunda a sábado das 10h às 22h, domingo e feriado das 13h às 21h. Loja de rua: segunda a sábado das 9h às 18h. Esses horários já vêm preenchidos na etapa 3; se a sua loja é diferente, é só trocar. Exemplos:</p>' +
+      simulacao('shop', horarioPadrao('shop'), false) + simulacao('rua', horarioPadrao('rua'), true) + '</div>';
+    return topo + '<p class="obs">Simulação com os horários preenchidos acima. Mude um horário e a simulação muda junto.</p>' + simulacao(S.tipo, S.h, S.domFechado) + '</div>';
   }
   function fmtH(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
   function uid() { return 'p' + Math.random().toString(36).slice(2, 9); }
@@ -358,10 +403,10 @@
       '<div class="barra"><b style="font-size:14px">Turnos desta loja</b><span style="font-size:14px">Manhã · Noite</span>' +
       '<label class="chk' + (S.usaI ? ' on' : '') + '"><input type="checkbox" data-usai' + (S.usaI ? ' checked' : '') + '>Usar também o Intermediário</label>' +
       '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Intervalo<select data-f="intervalo" style="height:40px">' + [60, 90, 120].map(function (m) { return '<option value="' + m + '"' + (+S.intervalo === m ? ' selected' : '') + '>' + (m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas') + '</option>'; }).join('') + '</select></label>' +
-      '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Jornada semanal<select data-f="jornada" style="height:40px"><option value="40"' + (+S.jornada === 40 ? ' selected' : '') + '>40 horas</option><option value="42"' + (+S.jornada === 42 ? ' selected' : '') + '>42 horas</option></select></label>' +
+      
       (rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Loja fechada aos domingos e feriados</label>' : '') + '</div>' +
-      '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + HORARIO_PADRAO + rodape(2);
-    return moldura(2, '<b>O que diz a regra</b><br>• Horário da rede: <b>8h trabalhadas + 1h de almoço</b>, 9h na loja. Já vem preenchido; veja abaixo da tabela.<br>• Limite de <b>42 horas</b> por semana; com 8h por dia a semana fecha em 40h.<br>• Turno acima de 6 horas tem intervalo de 1 a 2 horas; de 4 a 6 horas, 15 minutos (CLT).<br>• Entre a saída de um dia e a entrada do outro, pelo menos 11 horas (CLT).', corpo);
+      '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + quadroHorario(false) + rodape(2);
+    return moldura(2, '<b>O que diz a regra</b><br>• Horário da rede: <b>8h trabalhadas + 1h de almoço</b>, 9h na loja. Já vem preenchido.<br>• Limite de <b>42 horas</b> por semana. Veja a simulação abaixo da tabela.<br>• Turno acima de 6 horas tem intervalo de 1 a 2 horas; de 4 a 6 horas, 15 minutos (CLT).<br>• Entre a saída de um dia e a entrada do outro, pelo menos 11 horas (CLT).', corpo);
   }
 
   /* ---------- etapa 4 ---------- */
@@ -390,7 +435,7 @@
     var menor = null; abertos.forEach(function (d) { if (!menor || R.cover[d].tot < R.cover[menor].tot) menor = d; });
     var nAl = R.alerts.length;
     var kpis = '<div class="kpis"><div><b>' + R.people.length + '</b><span>pessoas na equipe</span></div><div><b>' + (menor ? R.cover[menor].tot : '–') + '</b><span>menor equipe no dia' + (menor ? ' (' + DOWS[C.dowOf(menor)].toLowerCase() + ' ' + C.fmt(menor) + ')' : '') + '</span></div>' +
-      '<div class="' + (nAl ? 'ruim' : 'bom') + '"><b>' + nAl + '</b><span>' + (nAl ? 'pontos de atenção · veja abaixo da escala' : 'escala dentro das regras') + '</span></div><div><b>' + S.jornada + 'h</b><span>jornada semanal</span></div></div>';
+      '<div class="' + (nAl ? 'ruim' : 'bom') + '"><b>' + nAl + '</b><span>' + (nAl ? 'pontos de atenção · veja abaixo da escala' : 'escala dentro das regras') + '</span></div><div><b>' + S.jornada + 'h</b><span>limite de horas por semana</span></div></div>';
     var ferr = '<div class="ferr"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" role="group" aria-label="Visualização"><button type="button" data-view="mes" aria-pressed="' + (e.view === 'mes') + '">Mês</button><button type="button" data-view="semana" aria-pressed="' + (e.view === 'semana') + '">Semana</button></div>' +
       (e.view === 'semana' ? '<select class="inp" style="height:38px" data-semana aria-label="Semana">' + semanas.map(function (w, i) { return '<option value="' + i + '"' + (i === e.sem ? ' selected' : '') + '>Semana ' + (i + 1) + ' · ' + C.fmt(w) + ' a ' + C.fmt(w + 6) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
       '<button type="button" class="btn peq" data-desfazer' + (e.hist.length ? '' : ' disabled') + '>↶ Desfazer</button></div>';
@@ -461,7 +506,7 @@
     var abas = [['regras', 'Regras da Portaria'], ['empresa', 'Direcionamentos da empresa'], ['faq', 'Dúvidas frequentes'], ['legenda', 'Legenda detalhada']];
     var cont = '';
     if (aba === 'regras') cont = '<p class="lead">O simulador segue a <b>Portaria MTE nº 2.041/2026</b> e a CLT. Quando uma regra não é cumprida, a escala avisa em Pontos de atenção.</p><ul class="cards">' + A.regras.map(function (r) { return '<li><b>' + h(r[0]) + '</b><span>' + h(r[1]) + '</span><small>' + h(r[2]) + '</small></li>'; }).join('') + '</ul>';
-    if (aba === 'empresa') cont = '<p class="lead">Regras da rede Taco que o simulador já aplica sozinho.</p>' + HORARIO_PADRAO + '<ul class="cards">' + A.empresa.map(function (r) { return '<li style="border-color:#D20A64"><b>' + h(r[0]) + '</b><span>' + h(r[1]) + '</span></li>'; }).join('') + '</ul>';
+    if (aba === 'empresa') cont = '<p class="lead">Regras da rede Taco que o simulador já aplica sozinho.</p>' + quadroHorario(true) + '<ul class="cards">' + A.empresa.map(function (r) { return '<li style="border-color:#D20A64"><b>' + h(r[0]) + '</b><span>' + h(r[1]) + '</span></li>'; }).join('') + '</ul>';
     if (aba === 'faq') cont = A.faq.map(function (r) { return '<details><summary>' + h(r[0]) + '</summary><p>' + h(r[1]) + '</p></details>'; }).join('');
     if (aba === 'legenda') cont = '<p class="lead">O que cada sigla e cada cor quer dizer na escala e no Excel do mural.</p><ul class="cards">' + A.leg.map(function (r) { return '<li style="border-color:' + r[4] + '"><b><span class="chip" style="background:' + r[3] + ';color:' + r[4] + ';border:1px solid ' + r[5] + ';margin-right:8px">' + h(r[0]) + '</span>' + h(r[1]) + '</b><span>' + h(r[2]) + '</span></li>'; }).join('') +
       A.dias.map(function (r) { return '<li style="border-color:' + r[0] + '"><b><span class="chip" style="background:' + r[0] + ';margin-right:8px">&nbsp;</span>' + h(r[1]) + '</b><span>' + h(r[2]) + '</span></li>'; }).join('') + '</ul>';
@@ -534,7 +579,7 @@
       if (cur === 3) { var dmod = S.esc ? S.esc.dmod : {}; novaEscala(); S.esc.dmod = {}; void dmod; }
       ir(ETAPAS[cur + 1][0]); return;
     }
-    if (ds.tipo) { S.tipo = ds.tipo; render(); return; }
+    if (ds.tipo) { if (JSON.stringify(S.h) === JSON.stringify(horarioPadrao(S.tipo))) S.h = horarioPadrao(ds.tipo); S.tipo = ds.tipo; render(); return; }
     if (ds.regR) { S.reg = ds.regR; if (S.reg === 'sim' && !S.regs.length) S.regs.push({ dia: '', nome: '', loja: 'dom' }); render(); return; }
     if ('addreg' in ds) { S.regs.push({ dia: '', nome: '', loja: 'dom' }); render(); return; }
     if (ds.rmreg != null) { S.regs.splice(+ds.rmreg, 1); if (!S.regs.length) S.reg = null; render(); return; }

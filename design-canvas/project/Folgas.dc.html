@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Etapa 4 · Folgas da semana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wdth,wght@75..100,300..800&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Zurich Condensed';src:url(/_blob/008c5a27e9c0783bf2af2ca2623d493f) format('woff2');font-weight:300}
+@font-face{font-family:'Zurich Condensed';src:url(/_blob/b77eeabf548866db62e11219c7aeab23) format('woff2');font-weight:400}
+@font-face{font-family:'Zurich Condensed';src:url(/_blob/4c6e37d8b79e70a6b32097edbc0720bc) format('woff2');font-weight:700}
+body{margin:0;background:#F4F5F7}
+a{color:#0C1524}a:hover{color:#324673}
+input,select,button{font:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.press{transition:transform .15s ease,background-color .2s ease,border-color .2s ease,color .2s ease}
+.press:hover{transform:translateY(-2px)}.press:active{transform:translateY(1px)}
+.cta:hover{background:#A80850 !important}.ghost:hover{background:#0C1524 !important;color:#FFFFFF !important}
+.pop{animation:pop .3s cubic-bezier(.2,.7,.2,1) both}@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.rm{opacity:.35;transition:opacity .2s ease,background-color .2s ease}.prow:hover .rm{opacity:1}.rm:hover{background:#FBEAF1 !important;color:#A80850 !important}
+.nm{transition:border-color .2s ease}.nm:hover{border-color:#C4C9D1 !important}.nm:focus{outline:none;border-color:#D20A64 !important;background:#FFFFFF !important}
+.tile{transition:border-color .2s ease,background-color .2s ease,transform .2s ease}.tile:hover{border-color:#0C1524 !important}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="font-family: 'Open Sans', system-ui, sans-serif; color: #0C1524; background: #F4F5F7; min-height: 1080px; display: flex; flex-direction: column">
+  <header style="background: #0C1524; color: #FFFFFF; padding: 0 40px; min-height: 84px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 20px">
+      <a href="Capa.dc.html" aria-label="Início"><img src="/_blob/4a628756caa65193b87c3a4fadac6465" alt="TACO" style="height: 30px; width: auto; display: block"></a>
+      <span style="width: 1px; height: 30px; background: #3A4458"></span>
+      <span style="font-family: 'Zurich Condensed', 'Open Sans', sans-serif; font-size: 26px; font-weight: 300; letter-spacing: 0.5px">Simulador de Escala 5x2</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 24px">
+      <span style="font-size: 13px; color: #AEB6C2">Pátio Paulista · maio de 2027</span>
+      <a href="Ajuda.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid #3A4458; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none"><span aria-hidden="true" style="width: 18px; height: 18px; border: 1.5px solid #FFFFFF; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">?</span>Ajuda</a>
+      <img src="/_blob/805c33fc197f6fe80e26f715c69453be" alt="Todo mundo. Todo dia." style="height: 52px; width: auto; display: block">
+    </div>
+  </header>
+  <div class="grow" style="display: flex; height: 8px"><div style="flex: 1; background: #324673"></div><div style="flex: 1; background: #6EAAC0"></div><div style="flex: 1; background: #D20A64"></div><div style="flex: 1; background: #F57D32"></div><div style="flex: 1; background: #FFCD28"></div></div>
+  <div style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 40px 24px 64px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+    <aside class="rise" style="flex: 1 1 240px; max-width: 300px; display: flex; flex-direction: column; gap: 24px">
+      <nav aria-label="Etapas">
+        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+          <li style="position: relative; display: flex; gap: 14px; align-items: center; min-height: 66px"><span style="width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; background: #0C1524"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square"></path></svg></span><span style="position: absolute; left: 17px; top: 52px; width: 2px; height: 28px; background: #0C1524"></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600; color: #0C1524">Loja</b><span style="font-size: 13px; color: #5B6472">Loja, mês e tipo</span></span></li>
+          <li style="position: relative; display: flex; gap: 14px; align-items: center; min-height: 66px"><span style="width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; background: #0C1524"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square"></path></svg></span><span style="position: absolute; left: 17px; top: 52px; width: 2px; height: 28px; background: #0C1524"></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600; color: #0C1524">Equipe</b><span style="font-size: 13px; color: #5B6472">Pessoas por cargo</span></span></li>
+          <li style="position: relative; display: flex; gap: 14px; align-items: center; min-height: 66px"><span style="width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; background: #0C1524"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square"></path></svg></span><span style="position: absolute; left: 17px; top: 52px; width: 2px; height: 28px; background: #0C1524"></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600; color: #0C1524">Turnos</b><span style="font-size: 13px; color: #5B6472">Horários da loja e turnos</span></span></li>
+          <li style="position: relative; display: flex; gap: 14px; align-items: center; min-height: 66px"><span style="width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; background: #D20A64; color: #FFFFFF; font-family: 'Zurich Condensed', sans-serif; font-size: 20px; font-weight: 700">4</span><span style="position: absolute; left: 17px; top: 52px; width: 2px; height: 28px; background: #D8D8D8"></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 700; color: #0C1524">Folgas</b><span style="font-size: 13px; color: #5B6472">Peso de folga de cada dia</span></span></li>
+          <li style="position: relative; display: flex; gap: 14px; align-items: center; min-height: 66px"><span style="width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid #C4C9D1; color: #5B6472; font-family: 'Zurich Condensed', sans-serif; font-size: 20px">5</span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600; color: #5B6472">Escala</b><span style="font-size: 13px; color: #5B6472">Conferir e ajustar</span></span></li>
+        </ol>
+      </nav>
+      <div style="border-top: 4px solid #FFCD28; background: #FFFFFF; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <b style="font-size: 14px">Dica</b>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3A4458"><b>Por que 33% no domingo?</b> Com 1 em cada 3 pessoas de folga a cada domingo, cada um folga 1 domingo a cada 3 semanas. É o que garante que ninguém passe 3 domingos seguidos sem folga, sem tirar gente demais num dia forte.</p>
+        <a href="Ajuda.dc.html" style="font-size: 13px; font-weight: 600">Regras e dúvidas frequentes</a>
+      </div>
+    </aside>
+    <main class="rise" style="animation-delay: .08s; flex: 999 1 600px; min-width: 0; background: #FFFFFF; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #D20A64">ETAPA 4 DE 5</p>
+        <h1 style="margin: 0; font-family: 'Zurich Condensed', 'Open Sans', sans-serif; font-size: 46px; line-height: 48px; font-weight: 300">Em que dias a equipe pode folgar mais?</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 26px; color: #3A4458; max-width: 680px">São duas contas separadas. O <b>domingo</b> diz quantos folgam em cada domingo. Os <b>dias da semana</b> dividem as outras folgas e precisam somar 100%.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: stretch">
+        <section aria-label="Domingo" style="border-top: 4px solid #F57D32; background: #F4F5F7; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <b style="font-size: 15px">Domingo</b>
+          <b style="font-family: 'Zurich Condensed', sans-serif; font-size: 64px; line-height: 60px; font-weight: 300">{{dom}}%</b>
+          <span style="font-size: 13px; color: #3A4458">da equipe folga em cada domingo</span>
+          <input type="range" min="20" max="50" step="1" value="{{dom}}" onInput="{{setDom}}" aria-label="Domingo: % da equipe de folga" style="width: 100%; accent-color: #F57D32; height: 28px">
+          <span style="{{domAvisoStyle}}">{{domAviso}}</span>
+        </section>
+
+        <section aria-label="Dias da semana" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end">
+            <sc-for list="{{dias}}" as="d" hint-placeholder-count="6">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+                <b style="font-family: 'Zurich Condensed', sans-serif; font-size: 30px; font-weight: 300; line-height: 30px; color: {{d.txt}}">{{d.v}}%</b>
+                <div style="width: 100%; height: 180px; background: #F4F5F7; display: flex; align-items: flex-end">
+                  <div style="width: 100%; height: {{d.h}}; background: {{d.cor}}; transition: height .3s cubic-bezier(.2,.7,.2,1)"></div>
+                </div>
+                <input type="range" min="0" max="50" step="5" value="{{d.v}}" onInput="{{d.set}}" disabled="{{d.off}}" aria-label="{{d.nome}}: peso de folga" style="width: 100%; accent-color: #D20A64; height: 28px">
+                <b style="font-size: 15px; color: {{d.txt}}">{{d.nome}}</b>
+                <span style="font-size: 12px; color: #5B6472; height: 16px">{{d.nota}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px; background: #0C1524; color: #FFFFFF; padding: 16px 20px">
+            <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+              <span style="font-size: 14px">Segunda a sexta somam <b style="font-family: 'Zurich Condensed', sans-serif; font-size: 34px; font-weight: 300">{{soma}}%</b> de 100%</span>
+              <b style="font-size: 14px; color: {{somaCor}}">{{somaTxt}}</b>
+            </div>
+            <div style="height: 10px; background: #2A3447; position: relative; overflow: hidden"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{somaW}}; background: {{somaBar}}; transition: width .3s ease, background-color .3s ease"></div></div>
+          </div>
+        </section>
+      </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #E3E5E9; padding-top: 24px; margin-top: 8px">
+          <a class="press ghost" href="Turnos.dc.html" style="display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border: 1px solid #0C1524; color: #0C1524; background: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M15 9H4M8 4.5L3.5 9 8 13.5" stroke="currentColor" stroke-width="2"></path></svg>Voltar</a>
+          <span style="font-size: 13px; color: #5B6472">Etapa 4 de 5</span>
+          <span style="display: flex; align-items: center; gap: 14px">
+            <sc-if value="{{bloqueado}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #A80850; max-width: 260px; text-align: right">{{bloqueio}}</span></sc-if>
+            <sc-if value="{{liberado}}" hint-placeholder-val="{{ true }}"><a class="press cta" href="Escala.dc.html" style="display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 28px; background: #D20A64; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none">Gerar a escala<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h11M10 4.5L14.5 9 10 13.5" stroke="currentColor" stroke-width="2"></path></svg></a></sc-if>
+            <sc-if value="{{bloqueado}}" hint-placeholder-val="{{ false }}"><span aria-disabled="true" style="display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 28px; background: #E3E5E9; color: #8A93A0; font-size: 16px; font-weight: 700; cursor: not-allowed">Gerar a escala<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h11M10 4.5L14.5 9 10 13.5" stroke="currentColor" stroke-width="2"></path></svg></span></sc-if>
+          </span>
+        </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { dom: 33, v: [20, 25, 15, 10, 30] }; }
+  renderVals() {
+    const S = this.state, v = S.v, soma = v.reduce((a, b) => a + b, 0);
+    const N = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'], cores = ['#324673', '#6EAAC0', '#324673', '#6EAAC0', '#D20A64'];
+    const dom = S.dom;
+    return {
+      dom, setDom: (e) => this.setState({ dom: Number(e.target.value) }),
+      domAviso: dom < 33 ? 'Abaixo de 33%, alguém vai passar 3 domingos seguidos sem folga.' : dom > 33 ? 'Acima de 33%, a loja fica com menos gente no domingo.' : 'Recomendado: 1 domingo de folga a cada 3.',
+      domAvisoStyle: 'font-size: 12px; line-height: 18px; font-weight: 600; color: ' + (dom === 33 ? '#3F6B12' : '#A80850'),
+      dias: N.map((nome, i) => ({ nome, v: v[i], h: (v[i] / 50 * 100) + '%', cor: cores[i], off: false, txt: '#0C1524', nota: '',
+        set: (e) => { const nv = v.slice(); nv[i] = Number(e.target.value); this.setState({ v: nv }); } }))
+        .concat([{ nome: 'Sáb', v: 0, h: '0%', cor: '#C4C9D1', off: true, txt: '#8A93A0', nota: 'shopping: sem folga', set: () => {} }]),
+      soma, somaW: Math.min(100, soma) + '%',
+      somaBar: soma === 100 ? '#A6CE39' : '#D20A64', somaCor: soma === 100 ? '#A6CE39' : '#FF7AB0',
+      somaTxt: soma === 100 ? 'Fechou 100%' : soma < 100 ? 'Faltam ' + (100 - soma) + '%' : 'Passou ' + (soma - 100) + '%',
+      liberado: soma === 100, bloqueado: soma !== 100,
+      bloqueio: soma < 100 ? 'A semana precisa somar 100%: faltam ' + (100 - soma) + '%.' : 'A semana precisa somar 100%: passou ' + (soma - 100) + '%.',
+    };
+  }
+}
+</script>
+</body>
+</html>

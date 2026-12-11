@@ -8,6 +8,7 @@ Simulador_Escala_5x2_Taco.html
 *.json
 !package.json
 !package-lock.json
+!design-canvas/project/canvas.json
 *.xlsx
 desktop.ini
 

@@ -301,6 +301,24 @@ details p{margin:8px 0 0;color:var(--cinza2)}
   .rodape{flex-wrap:wrap;gap:12px}.rodape .meio{display:none}.rodape .dir{flex-wrap:wrap;justify-content:flex-end;min-width:0}
 }
 
+/* etapa 4: régua de dias (proposta A aprovada) */
+.reg{display:grid;grid-template-columns:repeat(var(--n,5),1fr);border:1px solid var(--linha)}
+.reg.um{grid-template-columns:1fr;max-width:170px}
+.reg .d{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 6px 14px;border-left:1px solid var(--linha);min-width:0}
+.reg .d:first-child{border-left:0}
+.reg .d b{font-size:14px;color:#0C1524}
+.reg .n{display:flex;align-items:baseline;justify-content:center;cursor:text}
+.reg .n input{width:2.3em;border:0;border-bottom:1px dashed transparent;background:none;text-align:right;font-family:var(--tit);font-size:40px;font-weight:300;line-height:1;color:#0C1524;padding:0;-moz-appearance:textfield}
+.reg .n input:focus{outline:none;border-bottom-color:var(--pink)}
+.reg .n input::-webkit-inner-spin-button,.reg .n input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.reg .n small{font-size:18px;color:var(--cinza);margin-left:2px}
+.reg .d.zero .n input{color:#AEB6C2}
+.reg .bt{display:flex;gap:6px}
+.reg .bt button{width:34px;height:34px;border:1px solid #C4C9D1;background:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.reg .bt button:hover{background:var(--ink);color:#fff}
+@media (max-width:600px){.reg{grid-template-columns:repeat(3,1fr)}.reg .d:nth-child(4){border-left:0}.reg .d:nth-child(n+4){border-top:1px solid var(--linha)}}
+.reg .n input{field-sizing:content;width:auto;min-width:1ch}
+
 </style>
 </head>
 <body>
@@ -368,6 +386,14 @@ details p{margin:8px 0 0;color:var(--cinza2)}
         grupos[c.grupo].push(p); people.push(p);
       }
     });
+    /* loja sem subgerente: o 1º vendedor da lista é o vendedor responsável (VR) e entra na liderança,
+       com as mesmas regras (nunca folga junto com o gerente) */
+    var vr = null;
+    if (!(E.counts.sub > 0) && grupos.lid.length && grupos.ven.length) {
+      vr = grupos.ven.shift(); vr.grupo = 'lid'; vr.vr = true; vr.cargoNome = 'Vendedor responsável (VR)';
+      grupos.lid.push(vr);
+      ['lid', 'ven'].forEach(function (g) { grupos[g].forEach(function (p, i) { p.gi = i; }); });
+    }
 
     var startMon = first - ((dowOf(first) + 6) % 7);
     var rest = {}, kind = {}, carry = {}, sunW = {}, lastRest = {}, load = {}, pend = {};
@@ -697,7 +723,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
     });
     for (var d4 = first; d4 <= last; d4++) {
       var cv4 = cover[d4]; if (!cv4) continue;
-      if (grupos.lid.length && cv4.lid === 0) alerts.push({ tipo: 'Liderança', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': nenhum gerente ou subgerente na loja.' });
+      if (grupos.lid.length && cv4.lid === 0) alerts.push({ tipo: 'Liderança', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ' + (vr ? 'nem o gerente nem o vendedor responsável na loja.' : 'nenhum gerente ou subgerente na loja.') });
       if (cv4.tot > 0 && cv4.A === 0) alerts.push({ tipo: 'Turno', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ninguém escalado no turno da manhã.' });
       if (cv4.tot > 0 && cv4.F === 0) alerts.push({ tipo: 'Turno', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ninguém escalado no turno da noite.' });
       if (grupos.cx.length && cv4.cx === 0) alerts.push({ tipo: 'Caixa', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': nenhum operador de caixa na loja.' });
@@ -1288,13 +1314,14 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   /* ---------- etapa 4 ---------- */
   function telaFolgas() {
     var t = somaSemana(), ds = diasSemana();
+    var cel = function (i, nome) { var v = +S.pct[i] || 0; return '<div class="d' + (v ? '' : ' zero') + '">' + (nome ? '<b>' + nome + '</b>' : '') + '<label class="n"><input id="pc-' + i + '" type="number" min="0" max="100" step="5" value="' + v + '" data-pctv="' + i + '" aria-label="Percentual de ' + DOW_LONGO[i] + '"><small>%</small></label><span class="bt"><button type="button" data-pct="' + i + '|-5" aria-label="Menos 5% em ' + DOW_LONGO[i] + '">−</button><button type="button" data-pct="' + i + '|5" aria-label="Mais 5% em ' + DOW_LONGO[i] + '">+</button></span></div>'; };
     var stp = function (i) { return '<div class="stp"><button type="button" data-pct="' + i + '|-5" aria-label="Menos 5%">−</button><span class="v"><input id="pc-' + i + '" type="number" min="0" max="100" step="5" value="' + (+S.pct[i] || 0) + '" data-pctv="' + i + '" aria-label="Percentual de ' + DOW_LONGO[i] + '">%</span><button type="button" data-pct="' + i + '|5" aria-label="Mais 5%">+</button></div>'; };
-    var dom = !rua() ? '<div class="card"><h3>Domingo</h3><p>Com 33%, cada pessoa folga 1 domingo a cada 3 semanas.</p>' + stp(0) +
+    var dom = !rua() ? '<div class="card"><h3>Domingo</h3><p>Com 33%, cada pessoa folga 1 domingo a cada 3 semanas.</p><div class="reg um">' + cel(0, '') + '</div>' +
       ((+S.pct[0]) !== 33 ? '<span class="msg ruim">' + ((+S.pct[0]) < 33 ? 'Abaixo de 33%, alguém pode passar 3 domingos seguidos sem folga.' : 'Acima de 33%, a loja fica com menos gente no domingo.') + '</span>' : '') + '</div>' : '';
     var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 4 · Folgas</span><h1>Em que dias a equipe pode folgar</h1><p class="lead">Dia fraco recebe mais folga; dia forte, menos.</p></div>' + dom +
       '<div class="card"><h3>' + (rua() ? 'Segunda a sábado' : 'Segunda a sexta') + ' · soma 100%</h3>' +
       (rua() ? '' : '<p>No shopping, ninguém folga no sábado.</p>') +
-      '<div class="dias">' + ds.map(function (i) { return '<div class="dia"><b>' + DOW_LONGO[i] + '</b>' + stp(i) + '</div>'; }).join('') + '</div>' +
+      '<div class="reg" style="--n:' + ds.length + '">' + ds.map(function (i) { return cel(i, DOW_LONGO[i]); }).join('') + '</div>' +
       '<div class="medidor ' + (t === 100 ? 'ok' : t > 100 ? 'passou' : '') + '"><div style="width:' + Math.min(100, t) + '%"></div></div>' +
       '<b class="msg ' + (t === 100 ? 'ok' : 'ruim') + '">' + (t === 100 ? 'Fechou 100%.' : t < 100 ? 'Soma ' + t + '% · faltam ' + (100 - t) + '%' : 'Soma ' + t + '% · passou ' + (t - 100) + '%') + '</b></div>' + rodape(3);
     return moldura(3, 'A <b>folga fixa</b> cai sempre no mesmo dia. A <b>2ª folga</b> segue estes pesos.', corpo);

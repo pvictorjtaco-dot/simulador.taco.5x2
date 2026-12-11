@@ -373,8 +373,8 @@
           else if (folga) { dom++; sunRun = 0; }
           else { sunRun++; if (sunRun === 3) alerts.push({ tipo: 'Domingo', pid: p.id, d: d, txt: p.label + ': 3º domingo seguido trabalhando (' + fmt(d) + '). A folga de domingo deve vir ao menos 1 vez a cada 3 semanas.' }); }
         }
-        if (variavel && st(d) === 'P') alerts.push({ tipo: 'Pico', d: d, txt: p.label + ': folga em ' + fmt(d) + ', dia de pico sem folga liberada.' });
-        if (variavel && !rua && dowOf(d) === 6 && st(d) !== 'S' && st(d) !== 'L') alerts.push({ tipo: 'Sábado', d: d, txt: p.label + ': folga no sábado ' + fmt(d) + '.' });
+        if (variavel && st(d) === 'P') alerts.push({ tipo: 'Pico', pid: p.id, d: d, txt: p.label + ': folga em ' + fmt(d) + ', dia de pico sem folga liberada.' });
+        if (variavel && !rua && dowOf(d) === 6 && st(d) !== 'S' && st(d) !== 'L') alerts.push({ tipo: 'Sábado', pid: p.id, d: d, txt: p.label + ': folga no sábado ' + fmt(d) + '.' });
       }
       stat[p.id] = { folgas: folgas, dom: dom };
       /* semana completa no mês: 2 folgas no 5x2, 1 no 6x1 */
@@ -385,7 +385,7 @@
         if (tem < precisa) alerts.push({ tipo: 'Folgas', pid: p.id, d: wsx, txt: p.label + ': semana de ' + fmt(wsx) + ' a ' + fmt(wsx + 6) + ' com ' + tem + ' folga(s); o ' + (precisa === 2 ? '5x2' : '6x1') + ' exige ' + precisa + '.' });
       }
       semFC.forEach(function (x) { if (x.p === p) alerts.push({ tipo: 'Feriado', pid: p.id, d: x.h, txt: p.label + ': trabalha no feriado ' + fmt(x.h) + ' sem folga compensatória na semana. Dê a FC em outro dia ou o dia é pago em dobro.' }); });
-      if (pend[p.id]) alerts.push({ tipo: 'Compensação', d: last, txt: p.label + ': ' + pend[p.id] + ' folga(s) a compensar no início do mês seguinte.' });
+      if (pend[p.id]) alerts.push({ tipo: 'Compensação', pid: p.id, d: last, txt: p.label + ': ' + pend[p.id] + ' folga(s) a compensar no início do mês seguinte.' });
       /* jornada semanal (5x2): horas dos dias trabalhados no mês, de segunda a domingo; só alerta, nunca muda a escala */
       for (var wsh = startMon; wsh <= last; wsh += 7) {
         var hs = 0;

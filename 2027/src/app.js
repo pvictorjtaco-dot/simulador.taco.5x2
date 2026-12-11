@@ -431,6 +431,7 @@
     var ferr = '<div class="ferr"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" role="group" aria-label="Visualização"><button type="button" data-view="mes" aria-pressed="' + (e.view === 'mes') + '">Mês</button><button type="button" data-view="semana" aria-pressed="' + (e.view === 'semana') + '">Semana</button></div>' +
       (e.view === 'semana' ? '<select class="inp" style="height:38px" data-semana aria-label="Semana">' + semanas.map(function (w, i) { return '<option value="' + i + '"' + (i === e.sem ? ' selected' : '') + '>Semana ' + (i + 1) + ' · ' + C.fmt(w) + ' a ' + C.fmt(w + 6) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
       '<button type="button" class="btn peq" data-desfazer' + (e.hist.length ? '' : ' disabled') + '>↶ Desfazer</button></div>';
+    var AV = mapaAvisos(R);
     var ajuda = '<p class="ajuste ajuda-esc">Clique num dia para trocar a folga. Clique na data do topo para mudar o horário do dia.</p>';
     /* cabeçalho */
     var th = dias.map(function (d) {
@@ -439,7 +440,7 @@
       var cls = i.estado === 'fechado' ? 'fech' : i.dt ? (i.dt.tipo === 'nacional' ? 'fer' : i.dt.tipo === 'regional' ? 'reg' : i.dt.tipo === 'reduzido' ? 'reduz' : 'data') : (dw === 0 || i.estado === 'dom') ? 'dom' : '';
       var tip = (i.dt ? i.dt.nome + ' · ' + (i.dt.tipo === 'nacional' ? 'Feriado nacional' : i.dt.tipo === 'regional' ? 'Feriado regional' : i.dt.tipo === 'reduzido' ? 'Horário reduzido' : 'Data comemorativa') + ' · ' : '') +
         (i.estado === 'fechado' ? 'loja fechada' : i.estado === 'dom' ? 'horário de domingo' : 'horário normal') + (rua() && dw === 0 ? '' : ' · clique para mudar');
-      return '<th class="d ' + cls + '" title="' + h(tip) + '" tabindex="0" data-dia="' + dia + '" aria-label="' + h(DOW_LONGO[dw] + ' ' + dia + ': ' + tip) + '">' + DOWS[dw].charAt(0) + '<big>' + dia + '</big></th>';
+      return '<th class="d ' + cls + '" title="' + h(tip) + '" tabindex="0" data-dia="' + dia + '" aria-label="' + h(DOW_LONGO[dw] + ' ' + dia + ': ' + tip) + '">' + DOWS[dw].charAt(0) + '<big>' + dia + '</big>' + (AV.dia[d] ? '<button type="button" class="avd" data-avd="' + d + '" aria-label="Ponto de atenção no dia ' + dia + '"></button>' + (e.aviso === 'd:' + d ? balao('Ponto de atenção · ' + DOWS[dw].toLowerCase() + ' ' + C.fmt(d), AV.dia[d], R.days.indexOf(d) > R.days.length / 2) : '') : '') + '</th>';
     }).join('');
     var colsHoras = e.view === 'semana' ? 1 : semanas.length;
     var head = '<thead><tr><th class="nome">Colaborador</th>' + (rua() ? '' : '<th>Fixa</th>') + '<th>Turno</th>' + th + '<th style="text-align:left;padding-left:8px">Horas na semana<br><small style="font-weight:400">' + (e.view === 'semana' ? 'semana ' + (e.sem + 1) : semanas.map(function (w, i) { return 'S' + (i + 1); }).join(' · ')) + ' (máx. ' + S.jornada + 'h)</small></th></tr></thead>';
@@ -447,12 +448,11 @@
     var linhas = GRUPOS.map(function (g) {
       var L = R.grupos[g[0]]; if (!L.length) return '';
       return '<tr class="grupo"><td colspan="' + ncol + '" style="--c:' + g[2] + '">' + g[1] + '</td></tr>' + L.map(function (p) {
-        var er = R.erros[p.id] || [];
-        var tds = dias.map(function (d) {
+                var tds = dias.map(function (d) {
           if (!R.inM(d)) return '<td class="c vaz"></td>';
           var c = R.grid[p.id][d], dia = d - f + 1, man = !!e.ov[p.id + '|' + d];
-          var info = infoDia(dia), ruim = er.some(function (t) { return t.indexOf(C.fmt(d)) >= 0; });
-          var cl = 'c ' + (TURNO_UI[c] ? '' : c) + (man ? ' manual' : '') + (info.feriado && TURNO_UI[c] ? ' fdia' : '') + (ruim ? ' ruim' : '');
+          var info = infoDia(dia), ruim = !!(AV.cel[p.id] && AV.cel[p.id][d]);
+          var cl = 'c ' + (TURNO_UI[c] ? '' : c) + (man ? ' manual' : '') + (info.feriado && TURNO_UI[c] ? ' fdia' : '') + (ruim ? ' mk' : '');
           var aberto = e.pop && e.pop.pid === p.id && e.pop.d === d;
           var pop = aberto ? popover(R, p, d, c) : '';
           return '<td class="' + cl + '"' + (c === 'X' ? '' : ' tabindex="0" data-cel="' + p.id + '|' + d + '"') + ' aria-label="' + h(p.label + ', ' + DOW_LONGO[C.dowOf(d)] + ' ' + dia + ': ' + nomeCod(c)) + '">' + codUI(c) + pop + '</td>';
@@ -461,7 +461,8 @@
         var chips = hw.map(function (w) { var x = horasPessoa(R, p, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return w + i; })); return '<span class="' + (x > S.jornada + 0.01 ? 'alto' : '') + '" title="Semana de ' + C.fmt(w) + ' a ' + C.fmt(w + 6) + '">' + fmtH(x) + '</span>'; }).join('');
         var fixa = rua() ? '' : '<td><select aria-label="Folga fixa de ' + h(p.label) + '" data-fixa="' + p.id + '">' + ['', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex'].map(function (x, i) { return i ? '<option value="' + i + '"' + (R.fixo[p.id] === i ? ' selected' : '') + '>' + x + '</option>' : ''; }).join('') + '</select></td>';
         var turno = '<td><select aria-label="Turno de ' + h(p.label) + '" data-turno="' + p.id + '">' + ['M', 'I', 'N'].filter(function (t) { return t !== 'I' || S.usaI; }).map(function (t) { return '<option value="' + t + '"' + (TURNO_UI[R.turnoFixo[p.id]] === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></td>';
-        return '<tr class="' + (er.length ? 'prob' : '') + '" id="lin-' + p.id + '"><td class="nome"><b>' + h(p.label) + '</b><small>' + p.cargoNome + (er.length ? ' · ' + er.length + (er.length === 1 ? ' ponto de atenção' : ' pontos de atenção') : '') + '</small></td>' + fixa + turno + tds + '<td><div class="hw">' + chips + '</div></td></tr>';
+        var av = AV.pes[p.id] || [], idxP = R.people.indexOf(p);
+        return '<tr id="lin-' + p.id + '"><td class="nome"><b>' + h(p.label) + (av.length ? '<button type="button" class="avp" data-avp="' + p.id + '" aria-label="' + av.length + (av.length === 1 ? ' ponto de atenção' : ' pontos de atenção') + ' de ' + h(p.label) + '">!</button>' : '') + '</b><small>' + p.cargoNome + '</small>' + (av.length && e.aviso === 'p:' + p.id ? balao('Ponto de atenção · ' + p.label, av, false, idxP > R.people.length / 2) : '') + '</td>' + fixa + turno + tds + '<td><div class="hw">' + chips + '</div></td></tr>';
       }).join('');
     }).join('');
     var pre = rua() ? 1 : 2;
@@ -480,6 +481,39 @@
     var corpo = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">Etapa 5 · Escala</span><h1>Escala de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '</h1><p class="lead" style="margin:0">' + h(S.loja) + ' · ' + (rua() ? 'loja de rua' : 'shopping') + ' · semana de segunda a domingo</p></div></div>' +
       kpis + ferr + ajuda + tabela + leg + acoes + conf + alertas;
     return topo('Etapa 5 de 5 · Escala') + '<main class="moldura larga escala"><section class="palco rise" style="width:100%">' + corpo + '</section></main>';
+  }
+  /* pontos de atenção na própria tabela: avisos por pessoa, marcas por célula e avisos por dia */
+  function mapaAvisos(R) {
+    var pes = {}, cel = {}, dia = {}, grupoDias = { cx: [], lid: [] };
+    function marca(pid, d) { (cel[pid] = cel[pid] || {})[d] = 1; }
+    function tira(p, t) { return t.indexOf(p.label + ': ') === 0 ? t.slice(p.label.length + 2) : t; }
+    R.alerts.forEach(function (a) {
+      if (a.pid) {
+        var p = R.people.filter(function (x) { return x.id === a.pid; })[0]; if (!p) return;
+        var t = tira(p, a.txt); (pes[a.pid] = pes[a.pid] || []).push(t.charAt(0).toUpperCase() + t.slice(1));
+        if (['Jornada', 'Domingo', 'Feriado', 'Pico', 'Sábado'].indexOf(a.tipo) >= 0) marca(a.pid, a.d);
+        return;
+      }
+      (dia[a.d] = dia[a.d] || []).push(a.txt.replace(/^[^:]+: /, '').replace(/^./, function (x) { return x.toUpperCase(); }));
+      if (a.tipo === 'Caixa') grupoDias.cx.push(a.d);
+      if (a.tipo === 'Liderança') grupoDias.lid.push(a.d);
+    });
+    function lista(ds) { var t = ds.slice(0, 5).map(C.fmt).join(', '); return ds.length > 5 ? t + ' e mais ' + (ds.length - 5) + ' dias' : t; }
+    ['cx', 'lid'].forEach(function (g) {
+      var ds = grupoDias[g]; if (!ds.length) return;
+      R.grupos[g].forEach(function (p) {
+        ds.forEach(function (d) { if (TURNO_UI[R.grid[p.id][d]] == null) marca(p.id, d); });
+        var so = R.grupos[g].length === 1;
+        (pes[p.id] = pes[p.id] || []).push(g === 'cx'
+          ? (so ? 'Única pessoa no caixa. Nas folgas dela, a loja fica sem caixa: ' : 'Folga junto com o outro caixa; a loja fica sem caixa: ') + lista(ds) + '.'
+          : 'Folga junto com a outra liderança; a loja fica sem liderança: ' + lista(ds) + '.');
+      });
+    });
+    return { pes: pes, cel: cel, dia: dia };
+  }
+  function balao(tit, itens, dir, cima) {
+    return '<div class="bal' + (dir ? ' dir' : '') + (cima ? ' cima' : '') + '" role="dialog" aria-label="' + h(tit) + '"><button type="button" class="x" data-fechaaviso aria-label="Fechar">×</button><b>' + h(tit) + '</b>' +
+      (itens.length === 1 ? '<p>' + h(itens[0]) + '</p>' : '<ul>' + itens.map(function (t) { return '<li>' + h(t) + '</li>'; }).join('') + '</ul>') + '</div>';
   }
   function nomeCod(c) { return { A: 'trabalha, turno da manhã', I: 'trabalha, turno intermediário', F: 'trabalha, turno da noite', FF: 'folga fixa', FG: 'folga variável', FC: 'folga compensatória', FE: 'feriado na folga fixa', FD: 'domingo fechado', X: 'loja fechada' }[c] || c; }
   function popover(R, p, d, c) {
@@ -560,7 +594,7 @@
 
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button, [data-ir], th[data-dia], td[data-cel]');
-    if (!b) { if (S.esc && S.esc.pop && !ev.target.closest('.pop')) { S.esc.pop = null; render(); } return; }
+    if (!b) { if (S.esc && ((S.esc.pop && !ev.target.closest('.pop')) || (S.esc.aviso && !ev.target.closest('.bal')))) { S.esc.pop = null; S.esc.aviso = null; render(); } return; }
     var ds = b.dataset;
     if (ds.ir) { ev.preventDefault(); ir(ds.ir); return; }
     if ('ajuda' in ds) { ir('ajuda'); return; }
@@ -584,7 +618,10 @@
     var e = S.esc; if (!e) return;
     if (ds.view) { e.view = ds.view; e.pop = null; render(); return; }
     if ('desfazer' in ds) { desfazer(); render(); return; }
-    if (ds.cel) { var c = ds.cel.split('|'); e.pop = e.pop && e.pop.pid === c[0] && e.pop.d === +c[1] ? null : { pid: c[0], d: +c[1] }; render(); return; }
+    if (ds.avp) { e.aviso = e.aviso === 'p:' + ds.avp ? null : 'p:' + ds.avp; e.pop = null; render(); return; }
+    if (ds.avd) { e.aviso = e.aviso === 'd:' + ds.avd ? null : 'd:' + ds.avd; e.pop = null; render(); return; }
+    if ('fechaaviso' in ds) { e.aviso = null; render(); return; }
+    if (ds.cel) { e.aviso = null; var c = ds.cel.split('|'); e.pop = e.pop && e.pop.pid === c[0] && e.pop.d === +c[1] ? null : { pid: c[0], d: +c[1] }; render(); return; }
     if ('fechapop' in ds) { e.pop = null; render(); return; }
     if (ds.op) { var o = ds.op.split('|'); guardar(); e.ov[o[0] + '|' + o[1]] = o[2]; e.pop = null; render(); return; }
     if (ds.dia) { mudarDia(+ds.dia); return; }
@@ -605,7 +642,7 @@
     render();
   }
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && S.esc && S.esc.pop) { S.esc.pop = null; render(); return; }
+    if (ev.key === 'Escape' && S.esc && (S.esc.pop || S.esc.aviso)) { S.esc.pop = null; S.esc.aviso = null; render(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('th[data-dia], td[data-cel]')) { ev.preventDefault(); ev.target.click(); }
   });
   document.addEventListener('input', function (ev) {

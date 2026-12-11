@@ -241,6 +241,18 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 @media (max-width:980px){.moldura{flex-direction:column}.lado{position:static;flex-basis:auto;width:100%}.passos{grid-template-columns:1fr 1fr}.mural,.cards{grid-template-columns:1fr}.resumo{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:1fr 1fr}.palco{padding:28px 20px}.linhareg{grid-template-columns:70px 1fr}}
 @media print{.top,.faixa,.lado,.acoes,.ferr,.ajuda-esc,.kpis,.btn-ajuda,.pe{display:none!important}.moldura{padding:0}.palco{padding:0}body{background:#fff}}
 
+/* horário padrão da rede (etapa 3 e Ajuda) */
+.horpad{border:1px solid var(--linha);border-left:4px solid var(--pink);background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5}
+.horpad .t{font-size:16px;color:#0C1524}
+.horpad p{margin:0}
+.horpad .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.horpad .grade>div{display:flex;flex-direction:column;gap:6px}
+.horpad small{color:var(--cinza);font-size:13px}
+.horpad table{border-collapse:collapse;width:100%;max-width:340px}
+.horpad th,.horpad td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--linha);font-size:14px}
+.horpad th{font-size:12px;color:var(--cinza);text-transform:uppercase;letter-spacing:1px}
+.horpad .obs{color:var(--cinza);font-size:13px}
+
 </style>
 </head>
 <body>
@@ -844,11 +856,27 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   var ANOS = [2027, 2028];
 
   function vazioH() { return { abre: ['', ''], M: ['', ''], I: ['', ''], N: ['', ''] }; }
+  /* horário padrão da rede (treinamento): 8h trabalhadas + 1h de almoço = 9h na loja.
+     Seg a sáb: loja 10h às 22h; manhã entra 30 min antes de abrir e noite sai 30 min depois de fechar.
+     Domingo e feriado: loja 13h às 21h; os dois turnos ficam iguais. O intermediário é sugestão do simulador. */
+  function horarioPadrao() {
+    var semana = { abre: ['10:00', '22:00'], M: ['09:30', '18:30'], I: ['11:30', '20:30'], N: ['13:30', '22:30'] };
+    return { sem: JSON.parse(JSON.stringify(semana)), sab: JSON.parse(JSON.stringify(semana)), dom: { abre: ['13:00', '21:00'], M: ['12:30', '21:30'], I: ['12:30', '21:30'], N: ['12:30', '21:30'] } };
+  }
+  var HORARIO_PADRAO = '<div class="horpad"><b class="t">Horário padrão da rede</b>' +
+    '<p>O mesmo todos os dias, inclusive domingo: <b>8h trabalhadas + 1h de almoço = 9h na loja</b>. Na semana são 5 dias trabalhados e 2 folgas.</p>' +
+    '<p><b>Limite semanal: 42h.</b> Com 8h por dia, a semana fecha em 40h, abaixo do limite. Para usar as 42h por igual, são 8h24 por dia.</p>' +
+    '<div class="grade"><div><b>Segunda a sábado</b><small>Shopping das 10h às 22h. A manhã entra 30 min antes de a loja abrir e a noite sai 30 min depois de ela fechar.</small>' +
+    '<table><tr><th>Turno</th><th>Entrada</th><th>Saída</th></tr><tr><td>Manhã</td><td>9h30</td><td>18h30</td></tr><tr><td>Noite</td><td>13h30</td><td>22h30</td></tr></table></div>' +
+    '<div><b>Domingo</b><small>Shopping das 13h às 21h. O treinamento deu só o horário do shopping; os turnos seguem a mesma regra dos 30 min e das 9h na loja.</small>' +
+    '<table><tr><th>Turno</th><th>Entrada</th><th>Saída</th></tr><tr><td>Manhã</td><td>12h30</td><td>21h30</td></tr><tr><td>Noite</td><td>12h30</td><td>21h30</td></tr></table></div></div>' +
+    '<p>Com a loja aberta só 8h no domingo, a jornada de 9h cobre o dia inteiro e os dois turnos ficam iguais: no domingo não há divisão entre manhã e noite.</p>' +
+    '<p class="obs">Esses horários já vêm preenchidos na etapa 3, para shopping e para loja de rua. O intermediário (11h30 às 20h30 de segunda a sábado) é sugestão do simulador. Se a sua loja tem outro horário, é só trocar.</p></div>';
   function padrao() {
     return {
       tela: 'capa', loja: '', ano: 2027, mes: 1, tipo: 'shop', reg: null, regs: [],
-      equipe: [], usaI: true, intervalo: 60, jornada: 40,
-      h: { sem: vazioH(), sab: vazioH(), dom: vazioH() }, domFechado: false,
+      equipe: [], usaI: true, intervalo: 60, jornada: 42,
+      h: horarioPadrao(), domFechado: false,
       pct: { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20, 6: 0, 0: 33 },
       esc: null, msg: '', msgOk: true, aba: 'regras', volta: 'capa'
     };
@@ -857,6 +885,8 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   try { S = Object.assign(padrao(), JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) { S = padrao(); }
   /* a caixa "Loja fechada aos domingos" passou a vir desmarcada: zera a marcação antiga, que vinha do padrão */
   if (!S.dom2) { S.domFechado = false; S.dom2 = true; }
+  /* quem abriu antes do horário padrão: o tipo de dia que estava todo em branco recebe o horário da rede */
+  if (!S.hpad) { var hp = horarioPadrao(); ['sem', 'sab', 'dom'].forEach(function (k) { var x = S.h[k]; if (!x || ['abre', 'M', 'I', 'N'].every(function (t) { return !x[t] || (!x[t][0] && !x[t][1]); })) S.h[k] = hp[k]; }); if (+S.jornada === 40) S.jornada = 42; S.hpad = true; }
   S.msg = '';
   function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
@@ -1167,8 +1197,8 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Intervalo<select data-f="intervalo" style="height:40px">' + [60, 90, 120].map(function (m) { return '<option value="' + m + '"' + (+S.intervalo === m ? ' selected' : '') + '>' + (m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas') + '</option>'; }).join('') + '</select></label>' +
       '<label class="campo" style="flex-direction:row;align-items:center;gap:8px;font-weight:600">Jornada semanal<select data-f="jornada" style="height:40px"><option value="40"' + (+S.jornada === 40 ? ' selected' : '') + '>40 horas</option><option value="42"' + (+S.jornada === 42 ? ' selected' : '') + '>42 horas</option></select></label>' +
       (rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Loja fechada aos domingos e feriados</label>' : '') + '</div>' +
-      '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + rodape(2);
-    return moldura(2, '<b>O que diz a regra</b><br>• Até <b>40 horas</b> por semana (42 h quando a loja estiver nessa fase), pela Portaria MTE 2.041/2026.<br>• Turno acima de 6 horas tem intervalo de 1 a 2 horas; de 4 a 6 horas, 15 minutos (CLT).<br>• Entre a saída de um dia e a entrada do outro, pelo menos 11 horas (CLT).', corpo);
+      '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + HORARIO_PADRAO + rodape(2);
+    return moldura(2, '<b>O que diz a regra</b><br>• Horário da rede: <b>8h trabalhadas + 1h de almoço</b>, 9h na loja. Já vem preenchido; veja abaixo da tabela.<br>• Limite de <b>42 horas</b> por semana; com 8h por dia a semana fecha em 40h.<br>• Turno acima de 6 horas tem intervalo de 1 a 2 horas; de 4 a 6 horas, 15 minutos (CLT).<br>• Entre a saída de um dia e a entrada do outro, pelo menos 11 horas (CLT).', corpo);
   }
 
   /* ---------- etapa 4 ---------- */
@@ -1268,7 +1298,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var abas = [['regras', 'Regras da Portaria'], ['empresa', 'Direcionamentos da empresa'], ['faq', 'Dúvidas frequentes'], ['legenda', 'Legenda detalhada']];
     var cont = '';
     if (aba === 'regras') cont = '<p class="lead">O simulador segue a <b>Portaria MTE nº 2.041/2026</b> e a CLT. Quando uma regra não é cumprida, a escala avisa em Pontos de atenção.</p><ul class="cards">' + A.regras.map(function (r) { return '<li><b>' + h(r[0]) + '</b><span>' + h(r[1]) + '</span><small>' + h(r[2]) + '</small></li>'; }).join('') + '</ul>';
-    if (aba === 'empresa') cont = '<p class="lead">Regras da rede Taco que o simulador já aplica sozinho.</p><ul class="cards">' + A.empresa.map(function (r) { return '<li style="border-color:#D20A64"><b>' + h(r[0]) + '</b><span>' + h(r[1]) + '</span></li>'; }).join('') + '</ul>';
+    if (aba === 'empresa') cont = '<p class="lead">Regras da rede Taco que o simulador já aplica sozinho.</p>' + HORARIO_PADRAO + '<ul class="cards">' + A.empresa.map(function (r) { return '<li style="border-color:#D20A64"><b>' + h(r[0]) + '</b><span>' + h(r[1]) + '</span></li>'; }).join('') + '</ul>';
     if (aba === 'faq') cont = A.faq.map(function (r) { return '<details><summary>' + h(r[0]) + '</summary><p>' + h(r[1]) + '</p></details>'; }).join('');
     if (aba === 'legenda') cont = '<p class="lead">O que cada sigla e cada cor quer dizer na escala e no Excel do mural.</p><ul class="cards">' + A.leg.map(function (r) { return '<li style="border-color:' + r[4] + '"><b><span class="chip" style="background:' + r[3] + ';color:' + r[4] + ';border:1px solid ' + r[5] + ';margin-right:8px">' + h(r[0]) + '</span>' + h(r[1]) + '</b><span>' + h(r[2]) + '</span></li>'; }).join('') +
       A.dias.map(function (r) { return '<li style="border-color:' + r[0] + '"><b><span class="chip" style="background:' + r[0] + ';margin-right:8px">&nbsp;</span>' + h(r[1]) + '</b><span>' + h(r[2]) + '</span></li>'; }).join('') + '</ul>';

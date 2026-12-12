@@ -406,14 +406,15 @@
     var t = somaSemana(), ds = diasSemana();
     var cel = function (i, nome) { var v = +S.pct[i] || 0; return '<div class="d' + (v ? '' : ' zero') + '">' + (nome ? '<b>' + nome + '</b>' : '') + '<label class="n"><input id="pc-' + i + '" type="number" min="0" max="100" step="5" value="' + v + '" data-pctv="' + i + '" aria-label="Percentual de ' + DOW_LONGO[i] + '"><small>%</small></label><span class="bt"><button type="button" data-pct="' + i + '|-5" aria-label="Menos 5% em ' + DOW_LONGO[i] + '">−</button><button type="button" data-pct="' + i + '|5" aria-label="Mais 5% em ' + DOW_LONGO[i] + '">+</button></span></div>'; };
     var stp = function (i) { return '<div class="stp"><button type="button" data-pct="' + i + '|-5" aria-label="Menos 5%">−</button><span class="v"><input id="pc-' + i + '" type="number" min="0" max="100" step="5" value="' + (+S.pct[i] || 0) + '" data-pctv="' + i + '" aria-label="Percentual de ' + DOW_LONGO[i] + '">%</span><button type="button" data-pct="' + i + '|5" aria-label="Mais 5%">+</button></div>'; };
-    var dom = !rua() ? '<div class="card"><h3>Domingo</h3><p>Com 33%, cada pessoa folga 1 domingo a cada 3 semanas.</p><div class="reg um">' + cel(0, '') + '</div>' +
-      ((+S.pct[0]) !== 33 ? '<span class="msg ruim">' + ((+S.pct[0]) < 33 ? 'Abaixo de 33%, alguém pode passar 3 domingos seguidos sem folga.' : 'Acima de 33%, a loja fica com menos gente no domingo.') + '</span>' : '') + '</div>' : '';
-    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 4 · Folgas</span><h1>Em que dias a equipe pode folgar</h1><p class="lead">Dia fraco recebe mais folga; dia forte, menos.</p></div>' + dom +
-      '<div class="card"><h3>' + (rua() ? 'Segunda a sábado' : 'Segunda a sexta') + ' · soma 100%</h3>' +
-      (rua() ? '' : '<p>No shopping, ninguém folga no sábado.</p>') +
-      '<div class="reg" style="--n:' + ds.length + '">' + ds.map(function (i) { return cel(i, DOW_LONGO[i]); }).join('') + '</div>' +
+    var temDom = !rua(), d0 = +S.pct[0];
+    var colDom = temDom ? cel(0, 'Domingo').replace('<div class="d', '<div class="d dom').replace(/<\/div>$/, '<small class="k">1 domingo de folga a cada ' + (d0 > 0 ? Math.round(100 / d0) : '–') + ' semanas</small></div>') : '';
+    var avisoDom = temDom && d0 !== 33 ? '<span class="msg ruim">' + (d0 < 33 ? 'Domingo abaixo de 33%: alguém pode passar 3 domingos seguidos sem folga.' : 'Domingo acima de 33%: a loja fica com menos gente no domingo.') + '</span>' : '';
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 4 · Folgas</span><h1>Em que dias a equipe pode folgar</h1><p class="lead">Dia fraco recebe mais folga; dia forte, menos.</p></div>' +
+      '<div class="card"><h3>Peso de folga por dia</h3>' +
+      '<div class="leg">' + (temDom ? '<span>Domingo: % da equipe de folga em cada domingo.</span>' : '') + '<span>' + (rua() ? 'Segunda a sábado somam 100%.' : 'Segunda a sexta somam 100%. No shopping, ninguém folga no sábado.') + '</span></div>' +
+      '<div class="reg" style="--n:' + (ds.length + (temDom ? 1 : 0)) + '">' + colDom + ds.map(function (i) { return cel(i, DOW_LONGO[i]); }).join('') + '</div>' +
       '<div class="medidor ' + (t === 100 ? 'ok' : t > 100 ? 'passou' : '') + '"><div style="width:' + Math.min(100, t) + '%"></div></div>' +
-      '<b class="msg ' + (t === 100 ? 'ok' : 'ruim') + '">' + (t === 100 ? 'Fechou 100%.' : t < 100 ? 'Soma ' + t + '% · faltam ' + (100 - t) + '%' : 'Soma ' + t + '% · passou ' + (t - 100) + '%') + '</b></div>' + rodape(3);
+      '<b class="msg ' + (t === 100 ? 'ok' : 'ruim') + '">' + (t === 100 ? 'Fechou 100%.' : t < 100 ? 'Soma ' + t + '% · faltam ' + (100 - t) + '%' : 'Soma ' + t + '% · passou ' + (t - 100) + '%') + '</b>' + avisoDom + '</div>' + rodape(3);
     return moldura(3, 'A <b>folga fixa</b> cai sempre no mesmo dia. A <b>2ª folga</b> segue estes pesos.', corpo);
   }
 

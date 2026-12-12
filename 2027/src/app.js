@@ -16,7 +16,7 @@
   var ETAPAS = [['loja', 'Loja', 'Loja, mês e tipo'], ['equipe', 'Equipe', 'Pessoas por cargo'], ['turnos', 'Turnos', 'Horários da loja e turnos'], ['folgas', 'Folgas', 'Peso de folga de cada dia'], ['escala', 'Escala', 'Conferir e ajustar']];
   var MESES = C.MESES, DOWS = C.DOWS;
   var DOW_LONGO = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-  var ANOS = [2027, 2028];
+  var ANOS = [2026, 2027, 2028, 2029, 2030];
 
   function vazioH() { return { abre: ['', ''], M: ['', ''], I: ['', ''], N: ['', ''] }; }
   /* horário padrão da rede: 8h trabalhadas + 1h de almoço = 9h na loja; limite de 42h por semana.

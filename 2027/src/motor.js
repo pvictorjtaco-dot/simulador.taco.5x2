@@ -43,10 +43,9 @@
     var last = first + nDays - 1;
     function inM(d) { return d >= first && d <= last; }
     var rua = E.tipo === 'rua';
-    /* limite de dias seguidos de trabalho por data: 6 no 6x1, 5 no 5x2 até 31/12/2026, 6 a partir de 01/01/2027 */
-    var ANO2027 = dn(2027, 1, 1);
+    /* limite de 6 dias seguidos de trabalho; a regra de 2027 vale para qualquer ano escolhido (2026 a 2030) */
     var horas = E.horas || {}, jornada = E.jornada === 42 ? 42 : 40;
-    function limiteSeguidos(d) { return d < vig ? 6 : (d < ANO2027 ? 5 : 6); }
+    function limiteSeguidos(d) { return 6; }
     function st(d) { if (!inM(d)) return 'N'; if (rua && dowOf(d) === 0) return 'X'; return stMap[d - first + 1] || 'N'; }
 
     var people = [], grupos = { lid: [], ven: [], cx: [], aux: [] };

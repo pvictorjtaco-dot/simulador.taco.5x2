@@ -397,10 +397,9 @@ details p{margin:8px 0 0;color:var(--cinza2)}
     var last = first + nDays - 1;
     function inM(d) { return d >= first && d <= last; }
     var rua = E.tipo === 'rua';
-    /* limite de dias seguidos de trabalho por data: 6 no 6x1, 5 no 5x2 até 31/12/2026, 6 a partir de 01/01/2027 */
-    var ANO2027 = dn(2027, 1, 1);
+    /* limite de 6 dias seguidos de trabalho; a regra de 2027 vale para qualquer ano escolhido (2026 a 2030) */
     var horas = E.horas || {}, jornada = E.jornada === 42 ? 42 : 40;
-    function limiteSeguidos(d) { return d < vig ? 6 : (d < ANO2027 ? 5 : 6); }
+    function limiteSeguidos(d) { return 6; }
     function st(d) { if (!inM(d)) return 'N'; if (rua && dowOf(d) === 0) return 'X'; return stMap[d - first + 1] || 'N'; }
 
     var people = [], grupos = { lid: [], ven: [], cx: [], aux: [] };
@@ -954,7 +953,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   var ETAPAS = [['loja', 'Loja', 'Loja, mês e tipo'], ['equipe', 'Equipe', 'Pessoas por cargo'], ['turnos', 'Turnos', 'Horários da loja e turnos'], ['folgas', 'Folgas', 'Peso de folga de cada dia'], ['escala', 'Escala', 'Conferir e ajustar']];
   var MESES = C.MESES, DOWS = C.DOWS;
   var DOW_LONGO = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-  var ANOS = [2027, 2028];
+  var ANOS = [2026, 2027, 2028, 2029, 2030];
 
   function vazioH() { return { abre: ['', ''], M: ['', ''], I: ['', ''], N: ['', ''] }; }
   /* horário padrão da rede: 8h trabalhadas + 1h de almoço = 9h na loja; limite de 42h por semana.

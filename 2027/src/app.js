@@ -19,11 +19,11 @@
   var ANOS = [2027, 2028];
 
   function vazioH() { return { abre: ['', ''], M: ['', ''], I: ['', ''], N: ['', ''] }; }
-  /* horário padrão da rede: 8h trabalhadas + 1h de almoço = 9h na loja; limite de 40h por semana.
+  /* horário padrão da rede: 8h trabalhadas + 1h de almoço = 9h na loja; limite de 42h por semana.
      Shopping: seg a sáb 10h às 22h, domingo e feriado 13h às 21h. Rua: seg a sáb 9h às 18h.
      A manhã entra 30 min antes de a loja abrir e a noite sai 30 min depois de ela fechar.
      O intermediário é sugestão do simulador. */
-  var LIMITE = 40;
+  var LIMITE = 42;
   function horarioPadrao(tipo) {
     var semana = tipo === 'rua'
       ? { abre: ['09:00', '18:00'], M: ['08:30', '17:30'], I: ['09:00', '18:00'], N: ['09:30', '18:30'] }
@@ -47,7 +47,7 @@
   if (!S.hpad) { var hp = horarioPadrao(S.tipo); ['sem', 'sab', 'dom'].forEach(function (k) { var x = S.h[k]; if (!x || ['abre', 'M', 'I', 'N'].every(function (t) { return !x[t] || (!x[t][0] && !x[t][1]); })) S.h[k] = hp[k]; }); if (+S.jornada === 40) S.jornada = 42; S.hpad = true; }
   /* loja de rua que ficou com o horário do shopping: passa para o horário padrão da rua */
   if (!S.hrua) { if (S.tipo === 'rua' && JSON.stringify(S.h) === JSON.stringify(horarioPadrao('shop'))) S.h = horarioPadrao('rua'); S.hrua = true; }
-  S.jornada = LIMITE; /* limite semanal fixo de 40h */
+  S.jornada = LIMITE; /* limite semanal fixo de 42h */
   S.msg = '';
   function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
@@ -398,7 +398,7 @@
       
       (rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Fecha domingo e feriado</label>' : '') + '</div>' +
       '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + quadroHorario(false) + rodape(2);
-    return moldura(2, '• <b>8h trabalhadas</b> + 1h de almoço<br>• Até <b>40h</b> por semana<br>• <b>11h</b> de descanso entre um dia e outro', corpo);
+    return moldura(2, '• <b>8h trabalhadas</b> + 1h de almoço<br>• Até <b>42h</b> por semana<br>• <b>11h</b> de descanso entre um dia e outro', corpo);
   }
 
   /* ---------- etapa 4 ---------- */

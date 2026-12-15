@@ -383,7 +383,19 @@
         for (var dx = wsx; dx <= wsx + 6; dx++) { var cx = grid[p.id][dx]; if (cx === 'FG' || cx === 'FC' || cx === 'FF' || cx === 'FE' || cx === 'FD') tem++; }
         if (tem < precisa) alerts.push({ tipo: 'Folgas', pid: p.id, d: wsx, txt: p.label + ': semana de ' + fmt(wsx) + ' a ' + fmt(wsx + 6) + ' com ' + tem + ' folga(s); o ' + (precisa === 2 ? '5x2' : '6x1') + ' exige ' + precisa + '.' });
       }
-      semFC.forEach(function (x) { if (x.p === p) alerts.push({ tipo: 'Feriado', pid: p.id, d: x.h, txt: p.label + ': trabalha no feriado ' + fmt(x.h) + ' sem folga compensatória na semana. Dê a FC em outro dia ou o dia é pago em dobro.' }); });
+      /* 11h entre a saída de um dia e a entrada do dia seguinte (CLT, art. 66) */
+      if (E.janela) for (var dj = first; dj < last; dj++) {
+        if (!trab(grid[p.id][dj]) || !trab(grid[p.id][dj + 1])) continue;
+        var ja = E.janela(grid[p.id][dj], dj), jb = E.janela(grid[p.id][dj + 1], dj + 1);
+        if (ja && jb && 1440 - ja[1] + jb[0] < 660) alerts.push({ tipo: 'Descanso', pid: p.id, d: dj + 1, txt: p.label + ': menos de 11h de descanso entre ' + fmt(dj) + ' e ' + fmt(dj + 1) + '.' });
+      }
+      /* a FC dada à mão na semana do feriado ou nos 6 dias seguintes resolve o aviso */
+      function fcResolvida(h) {
+        if (!trab(grid[p.id][h])) return true;
+        for (var q = h - ((dowOf(h) + 6) % 7); q <= h + 6; q++) if (inM(q) && grid[p.id][q] === 'FC' && ov[p.id + '|' + q] === 'FC') return true;
+        return false;
+      }
+      semFC.forEach(function (x) { if (x.p === p && !fcResolvida(x.h)) alerts.push({ tipo: 'Feriado', pid: p.id, d: x.h, txt: p.label + ': trabalha no feriado ' + fmt(x.h) + ' sem folga compensatória na semana. Dê a FC em outro dia ou o dia é pago em dobro.' }); });
       if (pend[p.id]) alerts.push({ tipo: 'Compensação', pid: p.id, d: last, txt: p.label + ': ' + pend[p.id] + ' folga(s) a compensar no início do mês seguinte.' });
       /* jornada semanal (5x2): horas dos dias trabalhados no mês, de segunda a domingo; só alerta, nunca muda a escala */
       for (var wsh = startMon; wsh <= last; wsh += 7) {

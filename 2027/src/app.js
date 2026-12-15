@@ -250,7 +250,9 @@
   function somaSemana() { return diasSemana().reduce(function (a, i) { return a + (+S.pct[i] || 0); }, 0); }
 
   /* ---------- escala ---------- */
-  function novaEscala() { S.esc = { fixos: {}, tfix: {}, ov: {}, dmod: {}, hist: [], view: 'mes', sem: 0, pop: null, confirma: false, xmsg: '' }; }
+  /* dados que montam a escala: se nada mudou desde a última, voltar e avançar mantém os ajustes feitos à mão */
+  function assinatura() { return JSON.stringify([S.ano, S.mes, S.tipo, S.reg, S.regs, S.equipe.map(function (p) { return [p.id, p.cargo]; }), S.usaI, S.intervalo, S.h, S.domFechado, S.pct]); }
+  function novaEscala() { S.esc = { base: assinatura(), fixos: {}, tfix: {}, ov: {}, dmod: {}, hist: [], view: 'mes', sem: 0, pop: null, confirma: false, xmsg: '' }; }
   function nomes() {
     var out = {}, cnt = {};
     S.equipe.forEach(function (p) { var k = CARGOS[p.cargo].k; cnt[k] = (cnt[k] || 0) + 1; out[k + cnt[k]] = String(p.nome).trim() || CARGOS[p.cargo].nome; });
@@ -475,12 +477,13 @@
     var alertas = nAl ? '<section aria-label="Pontos de atenção" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:28px">Pontos de atenção</h2><ul class="alertas">' + R.alerts.map(function (a) { return '<li><b>' + h(a.tipo) + '</b><span>' + h(a.txt) + '</span></li>'; }).join('') + '</ul></section>' : '<div class="ok-geral">Escala dentro das regras: nenhum ponto de atenção.</div>';
     var conf = e.confirma ? '<div class="confirma" role="alertdialog" aria-label="Voltar para o início"><div><b style="font-size:16px">Voltar para o início do simulador?</b><p>Você volta para a etapa 1 com os dados que já preencheu. Ao gerar de novo, a escala é refeita e os ajustes feitos à mão nesta tela se perdem. Se quiser guardar a versão atual, baixe o Excel antes.</p></div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn peq" style="background:transparent;color:#fff" data-confirma="nao">Continuar na escala</button><button type="button" class="btn cta peq" data-confirma="sim">Sim, voltar ao início</button></div></div>' : '';
-    var acoes = '<div class="acoes"><div class="g"><button type="button" class="btn peq" data-editar title="Volta para a etapa 1 para mudar loja, equipe, horários ou folgas. Pede confirmação.">Editar dados</button>' +
+    var volta = '<button type="button" class="btn peq volta" data-ir="folgas" title="Volta para a etapa 4. Se você não mudar nada, a escala continua como está.">' + ARROW_L + 'Voltar</button>';
+    var acoes = '<div class="acoes"><div class="g">' + volta + '<button type="button" class="btn peq" data-editar title="Volta para a etapa 1 para mudar loja, equipe, horários ou folgas. Pede confirmação.">Editar dados</button>' +
       '<button type="button" class="btn peq" data-refazer title="Apaga os ajustes feitos à mão e monta a escala de novo com os mesmos dados.">Refazer escala</button>' +
       '<button type="button" class="btn peq" data-restaurar title="Desfaz as mudanças feitas nos dias do cabeçalho (feriado, horário de domingos e feriados, loja fechada).">Restaurar datas do mês</button>' +
       '<button type="button" class="btn peq" data-imprimir>Imprimir</button></div>' +
       '<div class="g" style="align-items:center">' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button></div></div>';
-    var corpo = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">Etapa 5 · Escala</span><h1>Escala de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '</h1><p class="lead" style="margin:0">' + h(S.loja) + ' · ' + (rua() ? 'loja de rua' : 'shopping') + ' · semana de segunda a domingo</p></div></div>' +
+    var corpo = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">Etapa 5 · Escala</span><h1>Escala de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '</h1><p class="lead" style="margin:0">' + h(S.loja) + ' · ' + (rua() ? 'loja de rua' : 'shopping') + ' · semana de segunda a domingo</p></div>' + volta + '</div>' +
       kpis + ferr + ajuda + tabela + leg + acoes + conf + alertas;
     return topo('Etapa 5 de 5 · Escala') + '<main class="moldura larga escala"><section class="palco rise" style="width:100%">' + corpo + '</section></main>';
   }
@@ -604,7 +607,7 @@
     if (ds.aba) { S.aba = ds.aba; render(); return; }
     if (ds.avancar != null) {
       var cur = +ds.avancar; if (trava(ETAPAS[cur][0])) return;
-      if (cur === 3) { var dmod = S.esc ? S.esc.dmod : {}; novaEscala(); S.esc.dmod = {}; void dmod; }
+      if (cur === 3 && !(S.esc && S.esc.base === assinatura())) novaEscala();
       ir(ETAPAS[cur + 1][0]); return;
     }
     if (ds.tipo) { if (JSON.stringify(S.h) === JSON.stringify(horarioPadrao(S.tipo))) S.h = horarioPadrao(ds.tipo); S.tipo = ds.tipo; render(); return; }

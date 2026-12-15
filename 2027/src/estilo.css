@@ -224,7 +224,7 @@ summary{cursor:pointer;font-weight:700}
 details p{margin:8px 0 0;color:var(--cinza2)}
 
 @media (max-width:980px){.moldura{flex-direction:column}.lado{position:static;flex-basis:auto;width:100%}.passos{grid-template-columns:1fr 1fr}.mural,.cards{grid-template-columns:1fr}.resumo{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:1fr 1fr}.palco{padding:28px 20px}.linhareg{grid-template-columns:70px 1fr}}
-@media print{.top,.faixa,.lado,.acoes,.ferr,.ajuda-esc,.kpis,.btn-ajuda,.pe{display:none!important}.moldura{padding:0}.palco{padding:0}body{background:#fff}}
+@media print{.volta,.top,.faixa,.lado,.acoes,.ferr,.ajuda-esc,.kpis,.btn-ajuda,.pe{display:none!important}.moldura{padding:0}.palco{padding:0}body{background:#fff}}
 
 
 /* ===== ajustes de alinhamento ===== */

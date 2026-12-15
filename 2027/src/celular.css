@@ -68,7 +68,7 @@
   .tturnos tr.acoes-col th{height:0;padding:0 8px}.tturnos tr.acoes-col .mini{padding:4px 0 8px}
   .tturnos td{padding:6px 4px 6px 8px}.par input{height:38px;font-size:16px;text-align:center}
   .tturnos .hrs{margin-top:2px;font-size:11px}
-  .horpad .sim .simt{justify-content:flex-start;gap:6px}.sim .simt .seg button{height:30px;padding:0 10px;font-size:12px}
+  .sim .simt .seg button{height:30px;padding:0 10px;font-size:12px}
   .horpad table{min-width:0}.horpad th,.horpad td{font-size:10.5px;padding:4px 0}.horpad td small{font-size:10.5px}
   .horpad tr>th:first-child{width:46px;font-size:10.5px}.horpad tr:first-child th{font-size:10.5px}
   .horpad tr:first-child th:last-child,.horpad td.tot{width:34px}
@@ -149,5 +149,5 @@
   .capa-hero .boas{font-size:28px}
 }
 @media screen and (max-width:350px){
-  .legc h3:first-child + ul{grid-template-columns:1fr 1fr}.btn{padding:0 10px;gap:6px}.horpad .rola table{min-width:330px}.seg.cheio button{font-size:12px}
+  .legc h3:first-child + ul{grid-template-columns:1fr 1fr}.btn{padding:0 10px;gap:6px}.horpad .rola table{min-width:330px}.horpad .sim .simd{font-size:12px;letter-spacing:-.2px;white-space:nowrap}.seg.cheio button{font-size:12px}
 }

@@ -70,7 +70,7 @@
   function hDur(x) { var m = Math.round(x * 60), hh = Math.floor(m / 60), mm = m % 60; return hh + 'h' + (mm ? String(mm).padStart(2, '0') : ''); }
   function intervaloTxt(par) { var a = min(par[0]), b = min(par[1]); if (a == null || b == null) return ''; var s = b - a; if (s <= 0) s += 1440; return s > 360 ? (+S.intervalo === 60 ? '1h' : +S.intervalo === 90 ? '1h30' : '2h') : s > 240 ? '15 min' : '—'; }
   function simulacao(tipo, hh, domFechado, titulo) {
-    var T = S.simT === 'I' || S.simT === 'N' ? S.simT : 'M', NOMET = { M: 'manhã', I: 'intermediário', N: 'noite' };
+    var T = S.simT === 'I' || S.simT === 'N' ? S.simT : 'M', NOMET = { M: 'da manhã', I: 'do intermediário', N: 'da noite' };
     var ehRua = tipo === 'rua', domAb = !ehRua || !domFechado;
     var CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     var fixa = ehRua ? 3 : 2, varia = ehRua ? 5 : 4;
@@ -94,7 +94,7 @@
     var pior = Math.max.apply(null, sems.map(function (w) { return w.tot; })), folga = LIMITE - pior, ok = folga >= -0.001 && maior <= 6;
     var res = ok ? hDur(pior) + ' por semana · ' + (folga < 0.01 ? 'no limite de ' + LIMITE + 'h' : hDur(folga) + ' abaixo do limite') + ' · até ' + maior + ' dias seguidos'
       : (folga < -0.001 ? hDur(-folga) + ' acima do limite de ' + LIMITE + 'h' : 'Mais de 6 dias seguidos') + ' · revise os horários';
-    return '<div class="sim"><div class="cab"><b>' + (titulo || 'Exemplo') + '</b><span class="simt"><span class="seg" role="group" aria-label="Turno simulado">' + ['M', 'I', 'N'].map(function (t) { return '<button type="button" data-simt="' + t + '" aria-pressed="' + (t === T) + '">' + { M: 'Manhã', I: 'Intermediário', N: 'Noite' }[t] + '</button>'; }).join('') + '</span>vendedor da ' + NOMET[T] + ' · folga fixa ' + (ehRua ? 'quarta' : 'terça') + '</span></div>' +
+    return '<div class="sim"><div class="cab"><b>' + (titulo || 'Exemplo') + '</b><span class="simt"><span class="seg" role="group" aria-label="Turno simulado">' + ['M', 'I', 'N'].map(function (t) { return '<button type="button" data-simt="' + t + '" aria-pressed="' + (t === T) + '">' + { M: 'Manhã', I: 'Intermediário', N: 'Noite' }[t] + '</button>'; }).join('') + '</span><span class="simd">vendedor ' + NOMET[T] + ' · folga fixa ' + (ehRua ? 'quarta' : 'terça') + '</span></span></div>' +
       '<div class="rola"><table><tr><th></th>' + CURTO.map(function (d) { return '<th>' + d + '</th>'; }).join('') + '<th>Total</th></tr>' + sems.map(function (w) { return w.html; }).join('') + '</table></div>' +
       '<p class="res ' + (ok ? 'bom' : 'ruim') + '">' + res + '</p></div>';
   }

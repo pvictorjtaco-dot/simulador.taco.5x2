@@ -1,9 +1,9 @@
 -- Níveis de acesso (decisão do Paulo em 15/12/2026):
 --   gerente     monta e vê só a escala da própria loja
---   supervisor  vê as escalas de todas as lojas, não grava
---   comercial   vê as escalas de todas as lojas, não grava
---   admin       vê tudo e cuida dos acessos, não grava escala
--- Gravar continua só por salvar_escala, que exige papel de gerente (001_base.sql).
+--   supervisor  vê as escalas de todas as lojas, e grava
+--   comercial   vê as escalas de todas as lojas, e grava
+--   admin       vê tudo, cuida dos acessos e grava
+-- Quem grava: ver 003_rede_monta.sql.
 alter table public.acessos drop constraint acessos_papel_check;
 alter table public.acessos add constraint acessos_papel_check check (papel in ('gerente', 'admin', 'supervisor', 'comercial'));
 

@@ -662,7 +662,7 @@
       if (!x) { atual.appendChild(y.cloneNode(true)); continue; }
       if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || (x.nodeType === 1 && x.id !== y.id)) { atual.replaceChild(y.cloneNode(true), x); continue; }
       if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
-      if (x.nodeType !== 1) continue;
+      if (x.nodeType !== 1 || x.nodeName === 'CANVAS') continue;
       var at = y.attributes, j;
       for (j = 0; j < at.length; j++) if (x.getAttribute(at[j].name) !== at[j].value) x.setAttribute(at[j].name, at[j].value);
       for (j = x.attributes.length - 1; j >= 0; j--) if (!y.hasAttribute(x.attributes[j].name) && !(x.nodeName === 'DETAILS' && x.attributes[j].name === 'open')) x.removeAttribute(x.attributes[j].name);
@@ -688,6 +688,7 @@
     ultimaTela = qual;
     if (nova) raiz.innerHTML = T() + barraNuvem();
     else { var tpl = document.createElement('div'); tpl.innerHTML = T() + barraNuvem(); ajustar(raiz, tpl); }
+    if (nova && t === 'capa' && !N.perfil) window.moverPano(raiz.querySelector('.pano'));
     document.title = (t === 'capa' ? (N.perfil ? '' : 'Entrar · ') : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { senha: 'Senha', escalas: 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();

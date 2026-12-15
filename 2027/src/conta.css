@@ -10,7 +10,7 @@
 .pe-login{display:flex;justify-content:center;gap:24px}.pe-login .mini:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
 /* explicação, depois de entrar */
 .boasv{max-width:1080px;margin:0 auto;padding:56px 32px;display:flex;flex-direction:column;gap:30px}.boasv h1{font-size:52px;margin-top:8px}.boasv .lead{font-size:18px;margin:10px 0 0}.boasv .msg{margin:0}
-.comecar{height:56px!important;padding:0 32px!important;font-size:17px!important}
+.inicio{display:flex;flex-wrap:wrap;gap:12px}.comecar{height:56px!important;padding:0 32px!important;font-size:17px!important}
 .conta{max-width:960px;margin:0 auto;padding:40px 32px 64px}.conta.estreita{max-width:520px}
 .conta .palco{gap:24px}.conta.estreita .palco h1{font-size:38px}
 .conta .mini{align-self:flex-start;font-size:13px}.conta .g{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -49,3 +49,4 @@
   .linha-nova .btn{flex:1 1 100%}.top .dir{gap:8px!important}.top .st-nuvem{max-width:92px;white-space:normal;line-height:1.15;text-align:right;font-size:11px}
 }
 @media print{.barra-nuvem{display:none}}
+@media screen and (max-width:360px){.top .dir{gap:5px!important}.top .btn-ajuda{padding-left:7px!important;padding-right:7px!important}}

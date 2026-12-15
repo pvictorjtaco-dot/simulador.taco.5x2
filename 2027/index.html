@@ -353,7 +353,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 .pe-login{display:flex;justify-content:center;gap:24px}.pe-login .mini:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
 /* explicação, depois de entrar */
 .boasv{max-width:1080px;margin:0 auto;padding:56px 32px;display:flex;flex-direction:column;gap:30px}.boasv h1{font-size:52px;margin-top:8px}.boasv .lead{font-size:18px;margin:10px 0 0}.boasv .msg{margin:0}
-.comecar{height:56px!important;padding:0 32px!important;font-size:17px!important}
+.inicio{display:flex;flex-wrap:wrap;gap:12px}.comecar{height:56px!important;padding:0 32px!important;font-size:17px!important}
 .conta{max-width:960px;margin:0 auto;padding:40px 32px 64px}.conta.estreita{max-width:520px}
 .conta .palco{gap:24px}.conta.estreita .palco h1{font-size:38px}
 .conta .mini{align-self:flex-start;font-size:13px}.conta .g{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -392,6 +392,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
   .linha-nova .btn{flex:1 1 100%}.top .dir{gap:8px!important}.top .st-nuvem{max-width:92px;white-space:normal;line-height:1.15;text-align:right;font-size:11px}
 }
 @media print{.barra-nuvem{display:none}}
+@media screen and (max-width:360px){.top .dir{gap:5px!important}.top .btn-ajuda{padding-left:7px!important;padding-right:7px!important}}
 
 /* ===== escala concluída (todas as telas) ===== */
 .capa-hero.fim{min-height:100vh;min-height:100svh}
@@ -1815,9 +1816,9 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     if (!N.perfil) return telaEntrar();
     var passos = [['Loja', 'Mês e tipo da loja.', '#324673'], ['Equipe', 'Nome e cargo de cada pessoa.', '#6EAAC0'], ['Turnos', 'Horário da loja e dos turnos.', '#D20A64'], ['Folgas', 'Dias com mais e menos folga.', '#F57D32'], ['Escala', 'Ajuste e baixe para o mural.', '#FFCD28']];
     var adm = N.admin(), con = N.rede();
-    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : con ? cargoConsulta() : 'Bem-vindo') + '</span><h1>' + (adm ? 'Simulador de Escala 5x2' : con ? 'Escalas das lojas' : h(N.perfil.loja)) + '</h1><p class="lead">' + (con ? 'Escolha a loja e monte a escala do mês em 5 passos, ou abra uma escala já salva para conferir e ajustar.' : 'Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.') + '</p></div>' + recado() +
+    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : con ? cargoConsulta() : 'Bem-vindo') + '</span><h1>' + (con ? 'Escalas das lojas' : h(N.perfil.loja)) + '</h1><p class="lead">' + (con ? 'Escolha a loja e monte a escala do mês em 5 passos, ou abra uma escala já salva para conferir e ajustar.' : 'Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.') + '</p></div>' + recado() +
       '<ol class="passos">' + passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol>' +
-      '<div><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (adm ? 'Acessos das lojas' : con ? 'Escolher a loja' : 'Começar') + ARROW_R + '</button></div>' +
+      '<div class="inicio"><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (con ? 'Montar escala' : 'Começar') + ARROW_R + '</button>' + (adm ? '<button type="button" class="btn comecar" data-ir="acessos">Acessos das lojas</button>' : '') + '</div>' +
       ('<p class="obs">Tudo fica salvo sozinho. Você pode parar e continuar depois, em outro computador ou no celular.</p>') + '</main>';
   }
 
@@ -2188,9 +2189,9 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       F.aberta = { ano: ano, mes: mes }; F.ocupado = false; fixaBase();
     }, function (e) { F.ocupado = false; F.erro = e.message; throw e; });
   }
-  /* depois de entrar: todos veem a explicação; o administrador vai direto aos acessos */
-  function aposEntrar() { return N.admin() || N.perfil.trocar ? destino() : 'capa'; }
-  function destino() { return N.perfil.trocar ? 'senha' : N.admin() ? 'acessos' : N.rede() ? 'lojas' : 'escalas'; }
+  /* depois de entrar: todos veem a explicação */
+  function aposEntrar() { return N.perfil.trocar ? 'senha' : 'capa'; }
+  function destino() { return N.perfil.trocar ? 'senha' : N.rede() ? 'lojas' : 'escalas'; }
   /* nenhuma etapa abre sem loja e mês escolhidos ou sem login, quando ele for obrigatório */
   function desvio(t) {
     if (t === 'ajuda') return t;
@@ -2209,7 +2210,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     if (!N.perfil) return '<button type="button" class="btn-ajuda" data-ir="capa">Entrar</button>';
     if (S.tela === 'capa') return '<button type="button" class="btn-ajuda" data-sair>Sair</button>';
     return '<span class="st-nuvem" id="st-nuvem" role="status" data-e="' + N.estado + '">' + estadoTxt() + '</span>' +
-      (N.perfil.trocar ? '' : '<button type="button" class="btn-ajuda" data-ir="' + (N.rede() ? 'lojas' : 'escalas') + '">' + (N.rede() ? 'Lojas' : 'Minhas escalas') + '</button>' + (N.admin() && CONTAS.indexOf(S.tela) >= 0 ? '<button type="button" class="btn-ajuda" data-ir="acessos">Acessos</button>' : ''));
+      (N.perfil.trocar ? '' : '<button type="button" class="btn-ajuda" data-ir="' + (N.rede() ? 'lojas' : 'escalas') + '">' + (N.rede() ? 'Montar escala' : 'Minhas escalas') + '</button>' + (N.admin() && CONTAS.indexOf(S.tela) >= 0 ? '<button type="button" class="btn-ajuda" data-ir="acessos">Acessos</button>' : ''));
   }
   function barraNuvem() {
     if (N.conflito) return '<div class="barra-nuvem" role="alertdialog" aria-label="Escala alterada por outra pessoa"><p><b>A escala de ' + MESES[N.conflito.mes - 1].toLowerCase() + ' foi alterada por outra pessoa ou em outro aparelho.</b> Qual versão vale?</p><button type="button" class="btn peq" data-conflito="la">Usar a outra</button><button type="button" class="btn peq" data-conflito="aqui">Manter a desta tela</button></div>';

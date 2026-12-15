@@ -324,9 +324,9 @@
     if (!N.perfil) return telaEntrar();
     var passos = [['Loja', 'Mês e tipo da loja.', '#324673'], ['Equipe', 'Nome e cargo de cada pessoa.', '#6EAAC0'], ['Turnos', 'Horário da loja e dos turnos.', '#D20A64'], ['Folgas', 'Dias com mais e menos folga.', '#F57D32'], ['Escala', 'Ajuste e baixe para o mural.', '#FFCD28']];
     var adm = N.admin(), con = N.rede();
-    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : con ? cargoConsulta() : 'Bem-vindo') + '</span><h1>' + (adm ? 'Simulador de Escala 5x2' : con ? 'Escalas das lojas' : h(N.perfil.loja)) + '</h1><p class="lead">' + (con ? 'Escolha a loja e monte a escala do mês em 5 passos, ou abra uma escala já salva para conferir e ajustar.' : 'Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.') + '</p></div>' + recado() +
+    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : con ? cargoConsulta() : 'Bem-vindo') + '</span><h1>' + (con ? 'Escalas das lojas' : h(N.perfil.loja)) + '</h1><p class="lead">' + (con ? 'Escolha a loja e monte a escala do mês em 5 passos, ou abra uma escala já salva para conferir e ajustar.' : 'Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.') + '</p></div>' + recado() +
       '<ol class="passos">' + passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol>' +
-      '<div><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (adm ? 'Acessos das lojas' : con ? 'Escolher a loja' : 'Começar') + ARROW_R + '</button></div>' +
+      '<div class="inicio"><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (con ? 'Montar escala' : 'Começar') + ARROW_R + '</button>' + (adm ? '<button type="button" class="btn comecar" data-ir="acessos">Acessos das lojas</button>' : '') + '</div>' +
       ('<p class="obs">Tudo fica salvo sozinho. Você pode parar e continuar depois, em outro computador ou no celular.</p>') + '</main>';
   }
 

@@ -44,9 +44,9 @@
       F.aberta = { ano: ano, mes: mes }; F.ocupado = false; fixaBase();
     }, function (e) { F.ocupado = false; F.erro = e.message; throw e; });
   }
-  /* depois de entrar: todos veem a explicação; o administrador vai direto aos acessos */
-  function aposEntrar() { return N.admin() || N.perfil.trocar ? destino() : 'capa'; }
-  function destino() { return N.perfil.trocar ? 'senha' : N.admin() ? 'acessos' : N.rede() ? 'lojas' : 'escalas'; }
+  /* depois de entrar: todos veem a explicação */
+  function aposEntrar() { return N.perfil.trocar ? 'senha' : 'capa'; }
+  function destino() { return N.perfil.trocar ? 'senha' : N.rede() ? 'lojas' : 'escalas'; }
   /* nenhuma etapa abre sem loja e mês escolhidos ou sem login, quando ele for obrigatório */
   function desvio(t) {
     if (t === 'ajuda') return t;
@@ -65,7 +65,7 @@
     if (!N.perfil) return '<button type="button" class="btn-ajuda" data-ir="capa">Entrar</button>';
     if (S.tela === 'capa') return '<button type="button" class="btn-ajuda" data-sair>Sair</button>';
     return '<span class="st-nuvem" id="st-nuvem" role="status" data-e="' + N.estado + '">' + estadoTxt() + '</span>' +
-      (N.perfil.trocar ? '' : '<button type="button" class="btn-ajuda" data-ir="' + (N.rede() ? 'lojas' : 'escalas') + '">' + (N.rede() ? 'Lojas' : 'Minhas escalas') + '</button>' + (N.admin() && CONTAS.indexOf(S.tela) >= 0 ? '<button type="button" class="btn-ajuda" data-ir="acessos">Acessos</button>' : ''));
+      (N.perfil.trocar ? '' : '<button type="button" class="btn-ajuda" data-ir="' + (N.rede() ? 'lojas' : 'escalas') + '">' + (N.rede() ? 'Montar escala' : 'Minhas escalas') + '</button>' + (N.admin() && CONTAS.indexOf(S.tela) >= 0 ? '<button type="button" class="btn-ajuda" data-ir="acessos">Acessos</button>' : ''));
   }
   function barraNuvem() {
     if (N.conflito) return '<div class="barra-nuvem" role="alertdialog" aria-label="Escala alterada por outra pessoa"><p><b>A escala de ' + MESES[N.conflito.mes - 1].toLowerCase() + ' foi alterada por outra pessoa ou em outro aparelho.</b> Qual versão vale?</p><button type="button" class="btn peq" data-conflito="la">Usar a outra</button><button type="button" class="btn peq" data-conflito="aqui">Manter a desta tela</button></div>';

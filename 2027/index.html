@@ -2142,7 +2142,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   }
   function telaSenha() {
     var pri = N.perfil.trocar;
-    return moldConta(pri ? 'Crie a sua senha' : 'Trocar a senha', pri ? 'Primeiro acesso' : 'Sua conta', '<form class="fconta" data-form="senha"><input type="email" autocomplete="username" value="' + h(N.perfil.email) + '" readonly hidden>' +
+    return moldConta(pri ? 'Crie a senha da loja' : 'Trocar a senha', pri ? 'Primeiro acesso' : 'Sua conta', '<form class="fconta" data-form="senha"><input type="email" autocomplete="username" value="' + h(N.perfil.email) + '" readonly hidden>' +
       '<label class="campo">' + (pri ? 'Senha provisória que você recebeu' : 'Senha atual') + '<input id="c-atual" type="password" autocomplete="current-password" required></label>' +
       '<label class="campo">Nova senha (8 caracteres ou mais)<input id="c-nova" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>' +
       '<label class="campo">Repita a nova senha<input id="c-rep" type="password" autocomplete="new-password" required></label>' + recado() + enviarBt('Salvar a senha', 'Salvando…') + '</form><button type="button" class="mini" data-sair>Sair</button>', true);
@@ -2157,24 +2157,24 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var lista = N.lista.length ? '<ul class="escs">' + N.lista.map(function (x) {
       return '<li><span><b>' + MESES[x.mes - 1] + ' de ' + x.ano + '</b><small>Salva em ' + quando(x.atualizada_em) + '</small></span><span class="tag ' + (x.concluida ? 'ok' : '') + '">' + (x.concluida ? 'Concluída' : 'Em montagem') + '</span><button type="button" class="btn peq" data-abrir="' + x.ano + '|' + x.mes + '"' + (F.ocupado ? ' disabled' : '') + '>Abrir</button></li>';
     }).join('') + '</ul>' : '';
-    return moldConta(h(N.perfil.loja), 'Minhas escalas', recado() + lista + nova + '<p class="obs">Tudo o que você monta fica salvo e abre em qualquer computador ou celular. Só a gerência desta loja vê os nomes.</p><div class="g conta-pe"><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
+    return moldConta(h(N.perfil.loja), 'Minhas escalas', recado() + lista + nova + '<p class="obs">Tudo o que você monta fica salvo e abre em qualquer computador ou celular. Só quem tem a senha desta loja vê os nomes.</p><div class="g conta-pe"><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
   }
 
   /* ---------- administrador ---------- */
-  function mensagem(x) { return 'Olá! Seu acesso ao Simulador de Escala 5x2 da Taco está pronto.\n\nLoja: ' + x.loja + '\nEndereço: ' + location.href.split(/[?#]/)[0] + '#entrar\nE-mail: ' + x.email + '\nSenha provisória: ' + x.senha + '\n\nNo primeiro acesso o sistema pede para você criar a sua senha.'; }
+  function mensagem(x) { return 'Olá! O acesso da loja ao Simulador de Escala 5x2 da Taco está pronto.\n\nLoja: ' + x.loja + '\nEndereço: ' + location.href.split(/[?#]/)[0] + '#entrar\nE-mail: ' + x.email + '\nSenha provisória: ' + x.senha + '\n\nNo primeiro acesso o sistema pede para criar a senha da loja. Passe essa senha só para quem monta a escala.'; }
   function plural(n, um, muitos) { return n + ' ' + (n === 1 ? um : muitos); }
   function cartaoImportar() {
     var p = F.previa;
     if (p) {
       var bons = p.filter(function (x) { return !x.erro; }), ruins = p.length - bons.length, com = bons.filter(function (x) { return x.email; }).length;
-      return '<div class="card"><h3>Conferir a tabela</h3><p><b>' + plural(bons.length, 'loja lida', 'lojas lidas') + '</b>, ' + (com ? com + ' com e-mail de gerente' : 'nenhuma com e-mail de gerente') + (ruins ? '. <b class="msg ruim">' + plural(ruins, 'linha com erro fica', 'linhas com erro ficam') + ' de fora</b>' : '') + '.</p>' +
+      return '<div class="card"><h3>Conferir a tabela</h3><p><b>' + plural(bons.length, 'loja lida', 'lojas lidas') + '</b>, ' + (com ? com + ' com e-mail' : 'nenhuma com e-mail') + (ruins ? '. <b class="msg ruim">' + plural(ruins, 'linha com erro fica', 'linhas com erro ficam') + ' de fora</b>' : '') + '.</p>' +
         '<ul class="previa">' + p.map(function (x) { return '<li' + (x.erro ? ' class="ruim"' : '') + '><b>' + h(x.loja || '(sem nome)') + '</b><span>' + h(x.erro || x.email || 'sem e-mail: só cadastra a loja') + '</span></li>'; }).join('') + '</ul>' + recado() +
         '<div class="g"><button type="button" class="btn cta" data-importa="sim"' + (F.ocupado || !bons.length ? ' disabled' : '') + '>' + (F.ocupado ? h(F.passo || 'Importando…') : 'Importar') + '</button><button type="button" class="btn" data-importa="nao"' + (F.ocupado ? ' disabled' : '') + '>Cancelar</button></div></div>';
     }
-    return '<div class="card"><h3>Importar a tabela de lojas</h3><p>Uma linha por loja, com o nome e o e-mail do gerente. Aceita Excel (.xlsx) e CSV. Quem já tem acesso não muda.</p>' + recado() +
+    return '<div class="card"><h3>Importar a tabela de lojas</h3><p>Uma linha por loja, com o nome e o e-mail da loja. Aceita Excel (.xlsx) e CSV. Quem já tem acesso não muda.</p>' + recado() +
       '<div class="g"><label class="btn cta arq">' + ICO_UP + 'Escolher a tabela<input type="file" accept=".xlsx,.csv,.txt" data-tabela class="sr"></label>' +
       '<button type="button" class="btn" data-planilha>' + ICO_DL + 'Baixar a lista para preencher</button></div>' +
-      '<details class="mais"><summary>Ou colar do Excel</summary><label class="campo"><span class="sr">Tabela colada</span><textarea id="c-cola" rows="5" data-c="cola" placeholder="002 - NITEROI; gerente@exemplo.com.br">' + h(F.cola) + '</textarea></label><button type="button" class="btn peq" data-colar>Ler a tabela</button></details></div>';
+      '<details class="mais"><summary>Ou colar do Excel</summary><label class="campo"><span class="sr">Tabela colada</span><textarea id="c-cola" rows="5" data-c="cola" placeholder="002 - NITEROI; loja002@exemplo.com.br">' + h(F.cola) + '</textarea></label><button type="button" class="btn peq" data-colar>Ler a tabela</button></details></div>';
   }
   function telaAcessos() {
     var temSenha = F.novos.some(function (x) { return x.senha; });
@@ -2185,7 +2185,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var com = (L || []).filter(function (a) { return a.id; }).length;
     var tab = !L ? '<p class="obs">Carregando as lojas…</p>' : !L.length ? '<p class="obs">Nenhuma loja cadastrada ainda. Importe a tabela acima.</p>' : '<ul class="escs acs">' + V.map(function (a) {
       var tag = !a.id ? ['', 'Sem acesso'] : !a.ativo ? ['ruim', 'Desligado'] : a.trocar ? ['', 'Falta o 1º acesso'] : ['ok', 'Ativo'], cf = F.confirma && F.confirma.id === a.id ? F.confirma.acao : '';
-      var bt = !a.id ? '' : cf ? '<span class="obs">' + (cf === 'nova_senha' ? 'A senha atual deixa de valer.' : 'A pessoa perde o acesso na hora.') + '</span><button type="button" class="btn peq cta" data-acesso="' + cf + '|' + a.id + '|sim">' + (cf === 'nova_senha' ? 'Gerar senha' : 'Desligar') + '</button><button type="button" class="btn peq" data-acesso="cancela|' + a.id + '">Cancelar</button>'
+      var bt = !a.id ? '' : cf ? '<span class="obs">' + (cf === 'nova_senha' ? 'A senha atual deixa de valer.' : 'A loja perde o acesso na hora.') + '</span><button type="button" class="btn peq cta" data-acesso="' + cf + '|' + a.id + '|sim">' + (cf === 'nova_senha' ? 'Gerar senha' : 'Desligar') + '</button><button type="button" class="btn peq" data-acesso="cancela|' + a.id + '">Cancelar</button>'
         : a.ativo ? '<button type="button" class="btn peq" data-acesso="nova_senha|' + a.id + '">Nova senha</button><button type="button" class="btn peq" data-acesso="desligar|' + a.id + '">Desligar</button>' : '<button type="button" class="btn peq" data-acesso="ligar|' + a.id + '|sim">Ligar de novo</button>';
       return '<li><span><b>' + h(a.loja) + '</b>' + (a.email ? '<small>' + h(a.email) + '</small>' : '') + '<small>' + (a.ult ? 'Última escala: ' + MESES[a.ult.mes - 1].toLowerCase() + ' de ' + a.ult.ano + (a.ult.concluida ? ', concluída' : ', em montagem') : 'Nenhuma escala salva') + '</small></span><span class="tag ' + tag[0] + '">' + tag[1] + '</span><span class="g">' + bt + '</span></li>';
     }).join('') + (V.length ? '' : '<li><span>Nenhuma loja com esse nome.</span></li>') + '</ul>';
@@ -2225,7 +2225,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   }
   function baixarLista() {
     var q = function (t) { t = String(t); if (/^[=+@-]/.test(t)) t = "'" + t; return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    baixar(new Blob(['﻿Loja;E-mail do gerente\r\n' + (F.lista || []).map(function (a) { return q(a.loja) + ';' + q(a.email); }).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), 'Lojas e gerentes.csv');
+    baixar(new Blob(['﻿Loja;E-mail da loja\r\n' + (F.lista || []).map(function (a) { return q(a.loja) + ';' + q(a.email); }).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), 'Lojas e e-mails.csv');
   }
   function copiar(x) {
     var t = mensagem(x), feito = function () { x.copiada = true; render(); };

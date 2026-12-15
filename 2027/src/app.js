@@ -319,22 +319,15 @@
   }
 
   /* ---------- capa ---------- */
+  /* quem não entrou vê o login; quem entrou vê a explicação */
   function telaCapa() {
-    var passos = [['Loja', 'Nome, mês e tipo da loja.', '#324673'], ['Equipe', 'Nome e cargo de cada pessoa.', '#6EAAC0'], ['Turnos', 'Horário da loja e dos turnos.', '#D20A64'], ['Folgas', 'Dias com mais e menos folga.', '#F57D32'], ['Escala', 'Ajuste e baixe para o mural.', '#FFCD28']];
-    var ex = [['Ana P.', 'M M FF M FG M M'], ['Bruno C.', 'N FG N FF N N N'], ['Camila F.', 'I I I FF I FC FG'], ['Diego M.', 'M FF M M M FG M'], ['Elaine T.', 'N N FG N FF N N']];
-    var cls = { FF: 'background:#DCE3F0;color:#324673', FG: 'background:#DDEEF4;color:#2C6A80', FC: 'background:#FDE6D6;color:#A9500F' };
-    var folha = '<div class="folha" aria-label="Exemplo da folha do mural"><b style="font-size:13px">Escala · Semana 2 · maio de 2027</b><table><tr><td></td>' + ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>' +
-      ex.map(function (r) { return '<tr><td class="n">' + r[0] + '</td>' + r[1].split(' ').map(function (c) { return '<td style="' + (cls[c] || 'background:#F4F5F7') + '">' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' +
-      '<p style="margin:8px 0 0;color:#5B6472">M manhã · I intermediário · N noite · FF folga fixa · FG folga variável · FC compensatória</p></div>';
-    return '<header class="capa-hero"><div class="in rise"><img src="logo-taco-branco.png" alt="TACO"><span class="olho">Simulador de escala · versão 2027</span><span class="olho" style="letter-spacing:3px">Bem-vindo ao simulador</span>' +
-      '<h1>Escala 5x2 da sua loja</h1><p>Monte, ajuste e baixe a escala do mês pronta para o mural.</p>' +
-      '<button type="button" class="btn cta press" data-ir="' + entrada() + '" style="margin-top:10px;height:56px;padding:0 32px;font-size:17px">Acessar o simulador' + ARROW_R + '</button>' + (N.perfil ? '<button type="button" class="mini" data-ir="' + destino() + '">' + (N.perfil.trocar ? 'Criar a minha senha' : N.admin() ? 'Acessos das lojas' : h(N.perfil.loja)) + '</button>' : '<button type="button" class="mini" data-ir="entrar">Entrar com o acesso da loja</button>') + '</div></header>' +
-      '<div class="faixa" aria-hidden="true"><div style="background:#324673"></div><div style="background:#6EAAC0"></div><div style="background:#D20A64"></div><div style="background:#F57D32"></div><div style="background:#FFCD28"></div></div>' +
-      '<section class="capa-sec"><span class="olho">Como funciona</span><h2>Preencha, avance, ajuste. Pronto.</h2><ol class="passos">' +
-      passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol></section>' +
-      '<section class="capa-sec mural" style="padding-top:0"><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start"><h2>Uma escala pronta para o mural da loja</h2><p class="lead">Um Excel com o mês e cada semana, com legenda. É imprimir e colar.</p>' +
-      '<button type="button" class="btn cta press" data-ir="' + entrada() + '">Montar a escala' + ARROW_R + '</button></div>' + folha + '</section>' +
-      '<footer class="pe"><span>Simulador de Escala 5x2 · versão 2027</span><span>Dúvidas sobre as regras? Fale com o seu supervisor.</span></footer>';
+    if (!N.perfil) return telaEntrar();
+    var passos = [['Loja', 'Mês e tipo da loja.', '#324673'], ['Equipe', 'Nome e cargo de cada pessoa.', '#6EAAC0'], ['Turnos', 'Horário da loja e dos turnos.', '#D20A64'], ['Folgas', 'Dias com mais e menos folga.', '#F57D32'], ['Escala', 'Ajuste e baixe para o mural.', '#FFCD28']];
+    var adm = N.admin();
+    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : 'Bem-vindo') + '</span><h1>' + (adm ? 'Simulador de Escala 5x2' : h(N.perfil.loja)) + '</h1><p class="lead">Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.</p></div>' + recado() +
+      '<ol class="passos">' + passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol>' +
+      '<div><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (adm ? 'Acessos das lojas' : 'Começar') + ARROW_R + '</button></div>' +
+      (adm ? '' : '<p class="obs">Tudo fica salvo sozinho. Você pode parar e continuar depois, em outro computador ou no celular.</p>') + '</main>';
   }
 
   /* ---------- etapa 1 ---------- */
@@ -689,13 +682,13 @@
     var a = document.activeElement, fid = a && a.id, sel = null;
     try { sel = a && a.selectionStart; } catch (er) { sel = null; }
     var t = S.tela;
-    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda, entrar: telaEntrar, senha: telaSenha, escalas: telaEscalas, acessos: telaAcessos }[t] || telaCapa;
+    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda, senha: telaSenha, escalas: telaEscalas, acessos: telaAcessos }[t] || telaCapa;
     /* tela nova: desenha inteira; mesma tela: atualiza só o que mudou (não pisca) */
-    var nova = t !== ultimaTela;
-    ultimaTela = t;
+    var qual = t + (N.perfil ? '+' : ''), nova = qual !== ultimaTela;
+    ultimaTela = qual;
     if (nova) raiz.innerHTML = T() + barraNuvem();
     else { var tpl = document.createElement('div'); tpl.innerHTML = T() + barraNuvem(); ajustar(raiz, tpl); }
-    document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { entrar: 'Entrar', senha: 'Senha', escalas: 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
+    document.title = (t === 'capa' ? (N.perfil ? '' : 'Entrar · ') : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { senha: 'Senha', escalas: 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();
   }

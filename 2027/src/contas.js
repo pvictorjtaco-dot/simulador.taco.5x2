@@ -4,7 +4,7 @@
   /* quando todas as lojas tiverem acesso, trocar para true: ninguém entra no simulador sem login */
   var LOGIN_OBRIGATORIO = false;
   var F = { email: '', cola: '', erro: '', ok: '', ocupado: false, passo: '', lista: null, previa: null, novos: [], confirma: null, aberta: null, base: '', ano: null, mes: null, busca: '' };
-  var CONTAS = ['entrar', 'senha', 'escalas', 'acessos'];
+  var CONTAS = ['senha', 'escalas', 'acessos'];
   var FORA = ['tela', 'msg', 'msgOk', 'aba', 'volta', 'simT', 'abaT', 'fimDe'], FORA_ESC = ['view', 'sem', 'pop', 'sheet', 'aviso', 'confirma', 'xmsg', 'hist', 'ok'];
 
   function conteudo() {
@@ -44,15 +44,16 @@
       F.aberta = { ano: ano, mes: mes }; F.ocupado = false; fixaBase();
     }, function (e) { F.ocupado = false; F.erro = e.message; throw e; });
   }
+  /* depois de entrar: a loja vê a explicação; o administrador vai direto aos acessos */
+  function aposEntrar() { return N.gerente() ? 'capa' : destino(); }
   function destino() { return N.perfil.trocar ? 'senha' : N.admin() ? 'acessos' : 'escalas'; }
-  /* para onde vai quem clica em "Acessar o simulador" */
-  function entrada() { return N.perfil ? (N.admin() ? 'loja' : destino()) : LOGIN_OBRIGATORIO ? 'entrar' : 'loja'; }
   /* nenhuma etapa abre sem mês escolhido (gerente) ou sem login, quando ele for obrigatório */
   function desvio(t) {
-    if (t === 'capa' || t === 'ajuda') return t;
-    if (!N.perfil) return CONTAS.indexOf(t) >= 0 || LOGIN_OBRIGATORIO ? 'entrar' : t;
+    if (t === 'ajuda') return t;
+    if (!N.perfil) return t === 'entrar' || CONTAS.indexOf(t) >= 0 || LOGIN_OBRIGATORIO ? 'capa' : t;
     if (N.perfil.trocar) return 'senha';
-    if (t === 'entrar') return destino();
+    if (t === 'entrar') return aposEntrar();
+    if (t === 'capa') return t;
     if (t === 'acessos') return N.admin() ? t : destino();
     if (t === 'escalas') return N.gerente() ? t : destino();
     if (t === 'senha') return t;
@@ -60,7 +61,8 @@
   }
   function estadoTxt() { return { salvando: 'Salvando…', salvo: 'Salvo', fora: 'Sem internet: guardado neste aparelho', conflito: 'Não salvo' }[N.estado] || ''; }
   function topoConta() {
-    if (!N.perfil) return '<button type="button" class="btn-ajuda" data-ir="entrar">Entrar</button>';
+    if (!N.perfil) return '<button type="button" class="btn-ajuda" data-ir="capa">Entrar</button>';
+    if (S.tela === 'capa') return '<button type="button" class="btn-ajuda" data-sair>Sair</button>';
     return '<span class="st-nuvem" id="st-nuvem" role="status" data-e="' + N.estado + '">' + estadoTxt() + '</span>' +
       (N.perfil.trocar ? '' : '<button type="button" class="btn-ajuda" data-ir="' + destino() + '">' + (N.admin() ? 'Acessos' : 'Minhas escalas') + '</button>');
   }
@@ -75,9 +77,11 @@
   function recado() { return '<div role="status">' + (F.erro ? '<p class="msg ruim">' + h(F.erro) + '</p>' : F.ok ? '<p class="msg ok">' + h(F.ok) + '</p>' : '') + '</div>'; }
   function enviarBt(txt, andando) { return '<button type="submit" class="btn cta"' + (F.ocupado ? ' disabled' : '') + '>' + (F.ocupado ? andando : txt) + '</button>'; }
   function telaEntrar() {
-    return moldConta('Entrar', 'Acesso da loja', '<form class="fconta" data-form="entrar"><label class="campo">E-mail<input id="c-email" type="email" autocomplete="username" autocapitalize="none" required value="' + h(F.email) + '" data-c="email"></label>' +
+    return '<main class="capa-login"><div class="meio"><img src="logo-taco-branco.png" alt="TACO"><h1>Escala 5x2 da sua loja</h1><div class="cx rise">' +
+      '<form class="fconta" data-form="entrar"><label class="campo">E-mail da loja<input id="c-email" type="email" autocomplete="username" autocapitalize="none" required value="' + h(F.email) + '" data-c="email"></label>' +
       '<label class="campo">Senha<input id="c-senha" type="password" autocomplete="current-password" required></label>' + recado() + enviarBt('Entrar', 'Entrando…') + '</form>' +
-      '<p class="obs">Esqueceu a senha? Peça uma nova a quem cadastrou o seu acesso.</p>' + (LOGIN_OBRIGATORIO ? '' : '<button type="button" class="mini" data-ir="loja">Usar sem entrar (nada fica salvo no sistema)</button>'), true);
+      '<p class="obs">Esqueceu a senha? Peça uma nova a quem cadastrou a loja.</p><div class="pe-login">' + (LOGIN_OBRIGATORIO ? '' : '<button type="button" class="mini" data-ir="loja">Usar sem entrar</button>') + '<button type="button" class="mini" data-ajuda>Ajuda</button></div></div></div>' +
+      '<div class="faixa" aria-hidden="true"><div style="background:#324673"></div><div style="background:#6EAAC0"></div><div style="background:#D20A64"></div><div style="background:#F57D32"></div><div style="background:#FFCD28"></div></div></main>';
   }
   function telaSenha() {
     var pri = N.perfil.trocar;
@@ -176,11 +180,11 @@
   document.addEventListener('submit', function (ev) {
     var f = ev.target.dataset.form; if (!f) return; ev.preventDefault(); if (F.ocupado) return;
     var v = function (id) { return document.getElementById(id).value; };
-    if (f === 'entrar') { var em = v('c-email'), se = v('c-senha'); F.email = em; ocupa(function () { return N.entrar(em, se); }, function () { ir(destino()); }); }
+    if (f === 'entrar') { var em = v('c-email'), se = v('c-senha'); F.email = em; ocupa(function () { return N.entrar(em, se); }, function () { ir(aposEntrar()); }); }
     if (f === 'senha') {
       var at = v('c-atual'), nv = v('c-nova');
       if (nv !== v('c-rep')) { F.erro = 'As duas senhas novas não são iguais.'; F.ok = ''; render(); return; }
-      ocupa(function () { return N.trocarSenha(at, nv); }, function () { ir(destino()); F.ok = 'Senha salva.'; render(); });
+      ocupa(function () { return N.trocarSenha(at, nv); }, function () { ir(aposEntrar()); F.ok = 'Senha salva.'; render(); });
     }
     if (f === 'nova') abrirEIr(F.ano, F.mes);
   });
@@ -226,4 +230,4 @@
   function trocaMesNuvem(ano, mes) { abrirMes(ano, mes).then(function () { render(); }, function () { render(); window.alert('Não deu para abrir este mês: ' + F.erro); }); }
 
   N.aoMudar = function (tudo) { if (tudo) { render(); return; } var el = document.getElementById('st-nuvem'); if (el) { el.textContent = estadoTxt(); el.setAttribute('data-e', N.estado); } };
-  N.aoCair = function (msg) { limpaConta(); F.erro = msg || ''; S.tela = msg ? 'entrar' : 'capa'; history.replaceState(null, '', '#' + S.tela); render(); window.scrollTo(0, 0); };
+  N.aoCair = function (msg) { limpaConta(); F.erro = msg || ''; S.tela = 'capa'; history.replaceState(null, '', '#' + S.tela); render(); window.scrollTo(0, 0); };

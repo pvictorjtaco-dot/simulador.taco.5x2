@@ -348,6 +348,44 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 .card .leg{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#5B6472;margin:-4px 0 4px;flex-wrap:wrap}
 @media (max-width:600px){.reg .d.dom + .d{border-left:1px solid var(--linha)}}
 
+/* login, minhas escalas e acessos */
+.st-nuvem{font-size:12px;color:#AEB6C2;white-space:nowrap}.st-nuvem[data-e=fora],.st-nuvem[data-e=conflito]{color:#FFCD28}
+.capa-hero .mini{font-size:14px}
+.conta{max-width:960px;margin:0 auto;padding:40px 32px 64px}.conta.estreita{max-width:520px}
+.conta .palco{gap:24px}.conta.estreita .palco h1{font-size:38px}
+.conta .mini{align-self:flex-start;font-size:13px}.conta .g{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.conta .mini:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+.conta-pe{border-top:1px solid var(--linha);padding-top:18px;gap:22px!important}
+.fconta{display:flex;flex-direction:column;gap:16px}.conta .msg{margin:0}
+.campo input[readonly]{background:var(--fundo);color:var(--cinza2)}
+.campo textarea{border:1px solid #C4C9D1;padding:10px 12px;font:inherit;font-weight:400;resize:vertical;width:100%}
+.campo textarea:focus{outline:none;border-color:var(--pink)}
+.linha-nova{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.linha-nova .campo{flex:1 1 140px}
+.escs{list-style:none;margin:0;padding:0;border-top:1px solid var(--linha)}
+.escs li{display:grid;grid-template-columns:1fr 150px 96px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
+.escs.acs li{grid-template-columns:1fr 140px 250px}.escs.acs li .g{justify-content:flex-end;gap:8px}
+.escs b{display:block}.escs small{display:block;font-size:13px;color:var(--cinza);overflow-wrap:anywhere}
+.tag{justify-self:start;font-size:12px;font-weight:600;padding:3px 10px;background:var(--fundo);color:var(--cinza2)}
+.tag.ok{background:#EEF6E6;color:#2F5A12}.tag.ruim{background:#FBEAF1;color:#A80850}
+.cabe-acs{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}.cabe-acs .campo{flex:0 1 280px}
+.arq{cursor:pointer;position:relative}.arq:focus-within{outline:3px solid var(--azul2);outline-offset:2px}
+.conta .mais summary{font-size:14px;font-weight:600;cursor:pointer}.conta .mais .campo{margin:10px 0}
+.previa,.novos ul{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;border:1px solid var(--linha)}
+.previa li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:8px 12px;font-size:13px;border-bottom:1px solid var(--linha)}
+.previa li span{color:var(--cinza)}.previa li.ruim{background:#FBEAF1}.previa li.ruim span{color:#A80850}
+.novos{border:2px solid var(--azul)}.novos ul{max-height:none}
+.novos li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 12px;border-bottom:1px solid var(--linha)}.novos li>span:first-child{flex:1 1 200px}
+.novos small{display:block;color:var(--cinza);overflow-wrap:anywhere}.novos code{font-family:Consolas,monospace;font-size:15px;background:var(--fundo);padding:4px 8px}
+.barra-nuvem{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--ink);color:#fff;border-top:4px solid var(--ama);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}
+.barra-nuvem p{margin:0;font-size:14px}.barra-nuvem .btn{border-color:#fff}
+@media screen and (max-width:640px){
+  .conta{padding:0}.conta .palco{padding:20px 16px 32px}.conta.estreita .palco h1{font-size:30px}
+  .escs li{grid-template-columns:1fr auto}.escs li .btn{grid-column:auto}.escs:not(.acs) li .tag{order:3}
+  .escs.acs li{grid-template-columns:1fr auto}.escs.acs li .g{grid-column:1/-1;justify-content:flex-start}.escs.acs li .g:empty{display:none}
+  .linha-nova .btn{flex:1 1 100%}.top .dir{gap:8px!important}.top .st-nuvem{max-width:92px;white-space:normal;line-height:1.15;text-align:right;font-size:11px}
+}
+@media print{.barra-nuvem{display:none}}
+
 /* ===== escala concluída (todas as telas) ===== */
 .capa-hero.fim{min-height:100vh;min-height:100svh}
 .fim .in{gap:16px;max-width:640px}
@@ -1101,7 +1139,264 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 
 </script>
 <script>
-window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa trabalha 5 dias e folga 2 em cada semana.","Portaria MTE 2.041/2026, art. 4º"],["No máximo 6 dias seguidos","Ninguém trabalha 7 dias seguidos, nem na virada de uma semana para outra.","OJ 410 do TST"],["Domingo de folga a cada 3 semanas","No comércio, cada pessoa folga pelo menos 1 domingo a cada 3 semanas.","Portaria MTE 2.041/2026, art. 5º, § 4º"],["Jornada de até 40 horas por semana","42 horas no período em que a loja estiver nessa fase. Com 5 dias de trabalho, são 8 horas por dia.","Portaria MTE 2.041/2026, art. 10"],["Feriado na folga fixa","Se a loja fecha no feriado e ele cai no dia da folga fixa, esse dia conta como a folga da semana (FE).","Portaria MTE 2.041/2026, art. 12, § 3º"],["Loja aberta no feriado","Quem trabalha no feriado recebe a folga compensatória (FC) na mesma semana ou o dia pago em dobro. O simulador marca a FC além das 2 folgas da semana.","Portaria MTE 2.041/2026, art. 5º, § 6º"],["Folga compensatória","A FC por trabalhar no feriado vale conforme a convenção ou o acordo coletivo da região.","Portaria MTE 2.041/2026, art. 4º, § 3º"],["Intervalo","Turno acima de 6 horas tem intervalo de 1 a 2 horas.","CLT, art. 71"],["Descanso entre um dia e outro","Entre a saída de um dia e a entrada do dia seguinte, pelo menos 11 horas.","CLT, art. 66"]],"empresa":[["Sábado sem folga no shopping","Sábado é o dia mais forte da semana. Nas lojas de shopping ninguém folga no sábado."],["Liderança nunca folga junta","Gerente e subgerente não folgam no mesmo dia. Sem subgerente, o 1º vendedor da lista é o vendedor responsável e segue a mesma regra."],["Folga fixa no mesmo dia","Cada pessoa tem 1 folga fixa por semana, de segunda a sexta, no mesmo dia da semana o mês inteiro."],["Turno fixo no mês","Cada pessoa fica no mesmo turno (manhã, intermediário ou noite) o mês todo."],["Nunca o grupo inteiro de folga","O simulador evita deixar todos os caixas ou todos os auxiliares de folga no mesmo dia."],["Dezembro e janeiro","24 e 31/12 com horário reduzido; 25/12 e 1/1 com a loja fechada. O simulador já monta assim."],["Datas comemorativas","Dia das Mães, Black Friday e outras datas aparecem marcadas na escala só para lembrar. Elas não mudam as folgas."]],"faq":[["Por que o botão Avançar está cinza?","Falta preencher algo na etapa. Ao lado do botão aparece o que falta."],["Como troco a folga de alguém?","Na escala, clique na célula da pessoa no dia. Abre uma caixa com as opções de folga e de trabalho."],["Como troco o turno de uma pessoa?","Na escala, use o seletor Turno, ao lado da folga fixa. Ele muda o turno da pessoa no mês inteiro."],["Entrou ou saiu alguém no meio do mês?","Clique em Editar dados, ajuste a equipe na etapa 2 e gere a escala de novo. As folgas da pessoa nova já entram distribuídas."],["A minha cidade tem feriado próprio. E agora?","Na etapa 1, responda se há feriado municipal ou estadual no mês e informe o dia. Ele entra como os feriados nacionais."],["Posso importar a equipe de uma planilha?","Sim. Na etapa 2, baixe o modelo, preencha nome e cargo e importe."],["O que é ponto de atenção?","É uma regra que não está sendo cumprida. O dia ganha uma marca laranja e o aviso aparece na lista abaixo da escala. A escala só pode ser concluída quando não houver nenhum. Em loja com 1 operador de caixa, os dias sem caixa aparecem só como aviso e não impedem de concluir."],["Os nomes da equipe vão para a internet?","Não. Os nomes ficam só neste computador e aparecem apenas na escala e no Excel do mural."],["Cliquei em Editar dados. Perdi tudo?","Os dados das etapas ficam guardados. Só os ajustes feitos à mão na escala se perdem, porque ela é refeita."],["A semana começa em que dia?","Na segunda-feira. A semana vai de segunda a domingo, como diz a Portaria MTE 2.041/2026 (art. 12, § 4º). As 2 folgas e o limite de horas são contados nessa semana."],["Os dados ficam salvos?","Ficam guardados neste navegador, neste computador. Se abrir em outro computador, começa do zero. Para guardar a escala, baixe o Excel."]],"leg":[["M","Manhã","Trabalha no turno da manhã.","#FFFFFF","#5B6472","#E3E5E9"],["I","Intermediário","Trabalha no turno do meio do dia.","#FFFFFF","#5B6472","#E3E5E9"],["N","Noite","Trabalha no turno da noite, até o fechamento.","#FFFFFF","#5B6472","#E3E5E9"],["FF","Folga fixa","A folga de toda semana, sempre no mesmo dia (segunda a sexta).","#DCE3F0","#324673","#DCE3F0"],["FG","Folga variável","A 2ª folga da semana: o domingo do revezamento ou um dia de menos movimento.","#DDEEF4","#2C6A80","#DDEEF4"],["FC","Folga compensatória","Folga dada por ter trabalhado no feriado.","#FDE6D6","#A9500F","#FDE6D6"],["FE","Feriado na folga fixa","A loja fechou no feriado e ele caiu no dia da folga fixa: conta como a folga da semana.","#E7F2D2","#4D6B12","#E7F2D2"],["X","Loja fechada","Ninguém trabalha neste dia.","#EEF0F3","#8A93A0","#EEF0F3"]],"dias":[["#FBD9E7","Feriado nacional ou regional","A loja abre com o horário de domingo e feriado."],["#FFF0B8","Data comemorativa","Só para lembrar. Não muda as folgas."],["#E6E1F5","Horário reduzido","A loja fecha mais cedo (24 e 31/12)."]]};
+/* Simulador de Escala 5x2 Taco 2027 | leitura da tabela de lojas (Excel .xlsx, CSV ou texto colado) */
+(function () {
+  'use strict';
+  function texto(buf) { try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('windows-1252').decode(buf); } }
+  function deTexto(t) {
+    return String(t).replace(/^﻿/, '').split(/\r?\n/).map(function (l) {
+      var sep = l.indexOf('\t') >= 0 ? '\t' : l.indexOf(';') >= 0 ? ';' : ',';
+      return l.split(sep).map(function (c) { return c.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"').trim(); });
+    });
+  }
+  /* .xlsx é um zip: lê o índice do fim do arquivo e abre só o que precisa */
+  function zip(buf) {
+    var v = new DataView(buf), n = buf.byteLength, p = n - 22, M = {};
+    while (p >= 0 && v.getUint32(p, true) !== 0x06054b50) p--;
+    if (p < 0) throw new Error('zip');
+    var q = v.getUint32(p + 16, true), tot = v.getUint16(p + 10, true), td = new TextDecoder();
+    for (var i = 0; i < tot; i++) {
+      var ln = v.getUint16(q + 28, true);
+      M[td.decode(new Uint8Array(buf, q + 46, ln))] = { m: v.getUint16(q + 10, true), c: v.getUint32(q + 20, true), o: v.getUint32(q + 42, true) };
+      q += 46 + ln + v.getUint16(q + 30, true) + v.getUint16(q + 32, true);
+    }
+    return function (nome) {
+      var f = M[nome]; if (!f) return Promise.resolve(null);
+      var ini = f.o + 30 + v.getUint16(f.o + 26, true) + v.getUint16(f.o + 28, true), dados = new Blob([new Uint8Array(buf, ini, f.c)]);
+      var s = f.m === 8 ? dados.stream().pipeThrough(new DecompressionStream('deflate-raw')) : dados.stream();
+      return new Response(s).text().then(function (x) { return new DOMParser().parseFromString(x, 'application/xml'); });
+    };
+  }
+  function tags(no, nome) { return Array.prototype.slice.call(no.getElementsByTagNameNS('*', nome)); }
+  function junta(no) { return tags(no, 't').filter(function (t) { return t.parentNode.localName !== 'rPh'; }).map(function (t) { return t.textContent; }).join(''); }
+  function deXlsx(buf) {
+    var abre = zip(buf);
+    return Promise.all([abre('xl/workbook.xml'), abre('xl/_rels/workbook.xml.rels'), abre('xl/sharedStrings.xml')]).then(function (r) {
+      var s = tags(r[0], 'sheet')[0], rid = s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      var alvo = tags(r[1], 'Relationship').filter(function (x) { return x.getAttribute('Id') === rid; })[0].getAttribute('Target');
+      var txt = r[2] ? tags(r[2], 'si').map(junta) : [];
+      return abre(alvo.charAt(0) === '/' ? alvo.slice(1) : 'xl/' + alvo).then(function (f) {
+        return tags(f, 'row').map(function (l) {
+          var out = [];
+          tags(l, 'c').forEach(function (c, i) {
+            var ref = (c.getAttribute('r') || '').replace(/\d+/g, ''), col = ref ? ref.split('').reduce(function (a, x) { return a * 26 + x.charCodeAt(0) - 64; }, 0) - 1 : i;
+            var t = c.getAttribute('t'), vv = tags(c, 'v')[0];
+            out[col] = (t === 'inlineStr' ? junta(c) : !vv ? '' : t === 's' ? txt[+vv.textContent] || '' : vv.textContent).trim();
+          });
+          for (var k = 0; k < out.length; k++) out[k] = out[k] || '';
+          return out;
+        });
+      });
+    });
+  }
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  /* "061- BUTANTÃ" e "061 - BUTANTÃ" são a mesma loja */
+  function nomeLoja(t) { var x = String(t).trim().replace(/\s+/g, ' '), m = x.match(/^(\d{1,4})\s*-\s*(.+)$/); return m ? ('00' + m[1]).slice(-Math.max(3, m[1].length)) + ' - ' + m[2] : x; }
+  /* acha sozinho qual coluna é o e-mail; o resto da linha é a loja (código e nome podem vir separados) */
+  function paraLojas(linhas) {
+    var vistos = {}, out = [];
+    linhas.forEach(function (l) {
+      var c = l.filter(function (x) { return x; }); if (!c.length) return;
+      var em = c.filter(function (x) { return x.indexOf('@') >= 0; })[0] || '', r = c.filter(function (x) { return x.indexOf('@') < 0; });
+      if (!em && /^(loja|lojas|c[oó]d|c[oó]digo|nome|filial)\b/i.test(r[0])) return; /* cabeçalho */
+      var nome = /^\d{1,4}$/.test(r[0] || '') && r[1] ? r[0] + ' - ' + r[1] : r[0] || '';
+      nome = nomeLoja(nome); em = em.toLowerCase();
+      var erro = !nome ? 'Falta o nome da loja.' : nome.length > 80 || nome.length < 2 ? 'Confira o nome da loja.' : em && !EMAIL.test(em) ? 'Confira o e-mail.' : '';
+      var k = nome.toLowerCase() + '|' + em; if (vistos[k]) return; vistos[k] = 1;
+      out.push({ loja: nome, email: em, erro: erro });
+    });
+    return out;
+  }
+  window.TabelaLojas = {
+    deTexto: function (t) { return paraLojas(deTexto(t)); },
+    deArquivo: function (f) {
+      return f.arrayBuffer().then(function (b) {
+        var a = new Uint8Array(b);
+        return a[0] === 0x50 && a[1] === 0x4b ? deXlsx(b) : deTexto(texto(b));
+      }).then(paraLojas);
+    }
+  };
+})();
+
+</script>
+<script>
+/* Simulador de Escala 5x2 Taco 2027 | login e salvamento no banco (Supabase)
+   A chave abaixo é pública por natureza: quem protege os dados são as travas do banco (supabase/migrations). */
+(function () {
+  'use strict';
+  var BASE = 'https://xosiooqjpbmxggrhobgq.supabase.co', CHAVE_PUB = 'sb_publishable_hCk-EZr9qUGrmMEu1gZOdA_ANjH_L62';
+  var K_SES = 'taco-escala-sessao', K_PEND = 'taco-escala-pend:', K_CACHE = 'taco-escala-loja:';
+  var N = { ses: ler(K_SES), perfil: null, lista: [], versoes: {}, estado: '', conflito: null, aoMudar: function () {}, aoCair: function () {} };
+  N.perfil = N.ses && N.ses.perfil || null;
+
+  function ler(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function por(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
+  function falha(tipo, msg) { var e = new Error(msg); e.tipo = tipo; return e; }
+
+  function http(caminho, corpo, token) {
+    return fetch(BASE + caminho, {
+      method: corpo ? 'POST' : 'GET', cache: 'no-store',
+      headers: Object.assign({ apikey: CHAVE_PUB, 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+      body: corpo ? JSON.stringify(corpo) : undefined
+    }).catch(function () { throw falha('rede', 'Sem conexão com a internet.'); }).then(function (r) {
+      return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; } return { s: r.status, j: j }; });
+    });
+  }
+  function guardaSes(j) {
+    N.ses = { at: j.access_token, rt: j.refresh_token, ate: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user ? j.user.id : N.ses.uid, perfil: N.perfil };
+    por(K_SES, N.ses);
+  }
+  function cair(msg) { N.ses = null; N.perfil = null; N.lista = []; N.versoes = {}; N.estado = ''; N.conflito = null; por(K_SES, null); N.aoCair(msg); }
+
+  var renovando = null;
+  function token(forca) {
+    if (!N.ses) return Promise.reject(falha('sessao', 'Entre de novo.'));
+    if (!forca && N.ses.ate - Date.now() > 60000) return Promise.resolve(N.ses.at);
+    if (renovando) return renovando;
+    var outra = ler(K_SES); /* outra aba pode ter renovado antes */
+    if (outra && outra.uid === N.ses.uid && outra.rt !== N.ses.rt && outra.ate - Date.now() > 60000) { N.ses = outra; return Promise.resolve(outra.at); }
+    renovando = http('/auth/v1/token?grant_type=refresh_token', { refresh_token: N.ses.rt }).then(function (r) {
+      renovando = null;
+      if (r.s === 200) { guardaSes(r.j); return N.ses.at; }
+      if (r.s === 400 || r.s === 401 || r.s === 403) { cair('Sua sessão terminou. Entre de novo.'); throw falha('sessao', 'Entre de novo.'); }
+      throw falha('rede', 'O servidor não respondeu. Tente de novo.');
+    }, function (e) { renovando = null; throw e; });
+    return renovando;
+  }
+  function pedir(caminho, corpo) {
+    return token().then(function (t) { return http(caminho, corpo, t); }).then(function (r) {
+      if (r.s !== 401) return r;
+      return token(true).then(function (t) { return http(caminho, corpo, t); });
+    }).then(function (r) {
+      if (r.s < 300) return r.j;
+      if (r.s >= 500 || r.s === 429) throw falha('rede', (r.j && r.j.erro) || 'O servidor não respondeu. Tente de novo.');
+      throw falha(r.s === 401 || r.s === 403 ? 'acesso' : 'pedido', (r.j && r.j.erro) || 'Não deu certo. Tente de novo.');
+    });
+  }
+
+  /* ---------- entrar, sair, perfil ---------- */
+  N.entrar = function (email, senha) {
+    return http('/auth/v1/token?grant_type=password', { email: String(email).trim().toLowerCase(), password: senha }).then(function (r) {
+      if (r.s === 429) throw falha('pedido', 'Muitas tentativas. Espere alguns minutos e tente de novo.');
+      if (r.s >= 500) throw falha('rede', 'O servidor não respondeu. Tente de novo.');
+      if (r.s !== 200) throw falha('pedido', 'E-mail ou senha não conferem.');
+      N.perfil = null; guardaSes(r.j);
+      return N.carregar();
+    });
+  };
+  N.carregar = function () {
+    return pedir('/rest/v1/acessos?select=user_id,email,papel,ativo,trocar_senha,loja_id,lojas(nome)&user_id=eq.' + encodeURIComponent(N.ses.uid)).then(function (L) {
+      var a = L && L[0];
+      if (!a || !a.ativo) { cair('Este acesso está desligado. Fale com quem cadastrou você.'); throw falha('sessao', 'Este acesso está desligado. Fale com quem cadastrou você.'); }
+      N.perfil = { email: a.email, papel: a.papel, trocar: a.trocar_senha, loja_id: a.loja_id, loja: a.lojas ? a.lojas.nome : '' };
+      N.ses.perfil = N.perfil; por(K_SES, N.ses);
+      return N.gerente() ? N.listar() : null;
+    });
+  };
+  N.gerente = function () { return !!N.perfil && N.perfil.papel === 'gerente' && !N.perfil.trocar; };
+  N.admin = function () { return !!N.perfil && N.perfil.papel === 'admin' && !N.perfil.trocar; };
+  N.trocarSenha = function (atual, nova) {
+    var email = N.perfil.email;
+    return pedir('/functions/v1/acessos', { acao: 'trocar_senha', atual: atual, nova: nova }).then(function () { return N.entrar(email, nova); });
+  };
+  /* sair apaga deste aparelho os nomes da equipe */
+  N.sair = function () {
+    var at = N.ses && N.ses.at;
+    if (N.perfil && N.perfil.loja_id) { por(K_PEND + N.perfil.loja_id, null); por(K_CACHE + N.perfil.loja_id, null); }
+    cair('');
+    if (at) http('/auth/v1/logout?scope=local', {}, at).catch(function () { /* sem internet: a sessão local já foi apagada */ });
+  };
+
+  /* ---------- escalas da loja ---------- */
+  function chave(ano, mes) { return ano + '-' + mes; }
+  function pend() { return ler(K_PEND + N.perfil.loja_id) || {}; }
+  N.temPendente = function () { return !!N.perfil && !!N.perfil.loja_id && Object.keys(pend()).length > 0; };
+  N.cache = function (v) { if (!N.perfil || !N.perfil.loja_id) return null; if (v === undefined) return ler(K_CACHE + N.perfil.loja_id); por(K_CACHE + N.perfil.loja_id, v); };
+  N.listar = function () {
+    return pedir('/rest/v1/escalas?select=ano,mes,concluida,versao,atualizada_em&order=ano.desc,mes.desc').then(function (L) {
+      N.lista = L; N.versoes = {}; L.forEach(function (x) { N.versoes[chave(x.ano, x.mes)] = x.versao; });
+      return L;
+    });
+  };
+  N.existe = function (ano, mes) { var k = chave(ano, mes); return !!N.versoes[k] || !!pend()[k]; };
+  N.abrir = function (ano, mes) {
+    var p = pend()[chave(ano, mes)];
+    if (p) return Promise.resolve(p.dados);
+    return pedir('/rest/v1/escalas?select=dados,versao&ano=eq.' + (+ano) + '&mes=eq.' + (+mes)).then(function (L) {
+      if (!L.length) return null;
+      N.versoes[chave(ano, mes)] = L[0].versao;
+      return L[0].dados;
+    });
+  };
+  function estado(x) { if (N.estado !== x) { N.estado = x; N.aoMudar(); } }
+  var relogio = null, enviando = null;
+  N.guardar = function (ano, mes, dados, concluida) {
+    var P = pend(), k = chave(ano, mes), antes = P[k];
+    P[k] = { ano: +ano, mes: +mes, dados: dados, concluida: !!concluida, v: antes ? antes.v : (N.versoes[k] || 0), id: Date.now() + Math.random() };
+    por(K_PEND + N.perfil.loja_id, P);
+    if (!(N.conflito && N.conflito.k === k)) estado('salvando');
+    clearTimeout(relogio); relogio = setTimeout(function () { N.enviar(); }, 1200);
+  };
+  N.enviar = function () {
+    clearTimeout(relogio);
+    if (!N.gerente()) return Promise.resolve(false);
+    if (enviando) return enviando;
+    var P = pend(), ks = Object.keys(P).filter(function (k) { return !(N.conflito && N.conflito.k === k); });
+    if (!ks.length) { if (!N.conflito && N.estado) estado('salvo'); return Promise.resolve(!N.conflito); }
+    var k = ks[0], x = P[k], loja = N.perfil.loja_id;
+    enviando = pedir('/rest/v1/rpc/salvar_escala', { p_ano: x.ano, p_mes: x.mes, p_dados: x.dados, p_concluida: x.concluida, p_versao: x.v }).then(function (v) {
+      enviando = null;
+      if (!N.perfil || N.perfil.loja_id !== loja) return false;
+      if (v == null) { N.conflito = { k: k, ano: x.ano, mes: x.mes }; estado('conflito'); N.aoMudar(true); return false; }
+      N.versoes[k] = v;
+      var Q = pend(); if (Q[k]) { if (Q[k].id === x.id) delete Q[k]; else Q[k].v = v; por(K_PEND + loja, Object.keys(Q).length ? Q : null); }
+      N.lista = N.lista.filter(function (l) { return !(l.ano === x.ano && l.mes === x.mes); }).concat([{ ano: x.ano, mes: x.mes, concluida: x.concluida, versao: v, atualizada_em: new Date().toISOString() }])
+        .sort(function (a, b) { return b.ano - a.ano || b.mes - a.mes; });
+      return N.enviar();
+    }, function (e) {
+      enviando = null;
+      if (e.tipo === 'acesso') { cair('Seu acesso mudou. Entre de novo ou fale com quem cadastrou você.'); return false; }
+      if (e.tipo === 'sessao') return false;
+      estado('fora'); clearTimeout(relogio); relogio = setTimeout(function () { N.enviar(); }, 15000);
+      return false;
+    });
+    return enviando;
+  };
+  /* outro aparelho salvou antes: fica a de lá ou a daqui */
+  N.resolver = function (manter) {
+    var c = N.conflito;
+    return N.listar().then(function () {
+      var P = pend();
+      if (manter) { if (P[c.k]) P[c.k].v = N.versoes[c.k] || 0; } else delete P[c.k];
+      por(K_PEND + N.perfil.loja_id, Object.keys(P).length ? P : null);
+      N.conflito = null; N.estado = manter ? 'salvando' : 'salvo';
+      if (manter) { N.enviar(); return null; }
+      return N.abrir(c.ano, c.mes);
+    });
+  };
+  window.addEventListener('online', function () { if (N.gerente()) N.enviar(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && N.gerente() && N.temPendente()) N.enviar(); });
+
+  /* ---------- administrador: uma linha por loja (ou por gerente, se a loja tiver mais de um) ---------- */
+  N.acessos = function () {
+    return Promise.all([pedir('/rest/v1/lojas?select=id,nome&order=nome'), pedir('/rest/v1/acessos?select=user_id,email,ativo,trocar_senha,loja_id&papel=eq.gerente&order=email'), pedir('/rest/v1/rpc/situacao_escalas', {})]).then(function (r) {
+      var L = [];
+      r[0].forEach(function (l) {
+        var ult = r[2].filter(function (e) { return e.loja_id === l.id; }).sort(function (x, y) { return y.ano - x.ano || y.mes - x.mes; })[0] || null;
+        var as = r[1].filter(function (a) { return a.loja_id === l.id; });
+        if (!as.length) L.push({ id: '', loja: l.nome, email: '', ult: ult });
+        as.forEach(function (a) { L.push({ id: a.user_id, loja: l.nome, email: a.email, ativo: a.ativo, trocar: a.trocar_senha, ult: ult }); });
+      });
+      return L;
+    });
+  };
+  N.acao = function (corpo) { return pedir('/functions/v1/acessos', corpo); };
+  window.Nuvem = N;
+})();
+
+</script>
+<script>
+window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa trabalha 5 dias e folga 2 em cada semana.","Portaria MTE 2.041/2026, art. 4º"],["No máximo 6 dias seguidos","Ninguém trabalha 7 dias seguidos, nem na virada de uma semana para outra.","OJ 410 do TST"],["Domingo de folga a cada 3 semanas","No comércio, cada pessoa folga pelo menos 1 domingo a cada 3 semanas.","Portaria MTE 2.041/2026, art. 5º, § 4º"],["Jornada de até 40 horas por semana","42 horas no período em que a loja estiver nessa fase. Com 5 dias de trabalho, são 8 horas por dia.","Portaria MTE 2.041/2026, art. 10"],["Feriado na folga fixa","Se a loja fecha no feriado e ele cai no dia da folga fixa, esse dia conta como a folga da semana (FE).","Portaria MTE 2.041/2026, art. 12, § 3º"],["Loja aberta no feriado","Quem trabalha no feriado recebe a folga compensatória (FC) na mesma semana ou o dia pago em dobro. O simulador marca a FC além das 2 folgas da semana.","Portaria MTE 2.041/2026, art. 5º, § 6º"],["Folga compensatória","A FC por trabalhar no feriado vale conforme a convenção ou o acordo coletivo da região.","Portaria MTE 2.041/2026, art. 4º, § 3º"],["Intervalo","Turno acima de 6 horas tem intervalo de 1 a 2 horas.","CLT, art. 71"],["Descanso entre um dia e outro","Entre a saída de um dia e a entrada do dia seguinte, pelo menos 11 horas.","CLT, art. 66"]],"empresa":[["Sábado sem folga no shopping","Sábado é o dia mais forte da semana. Nas lojas de shopping ninguém folga no sábado."],["Liderança nunca folga junta","Gerente e subgerente não folgam no mesmo dia. Sem subgerente, o 1º vendedor da lista é o vendedor responsável e segue a mesma regra."],["Folga fixa no mesmo dia","Cada pessoa tem 1 folga fixa por semana, de segunda a sexta, no mesmo dia da semana o mês inteiro."],["Turno fixo no mês","Cada pessoa fica no mesmo turno (manhã, intermediário ou noite) o mês todo."],["Nunca o grupo inteiro de folga","O simulador evita deixar todos os caixas ou todos os auxiliares de folga no mesmo dia."],["Dezembro e janeiro","24 e 31/12 com horário reduzido; 25/12 e 1/1 com a loja fechada. O simulador já monta assim."],["Datas comemorativas","Dia das Mães, Black Friday e outras datas aparecem marcadas na escala só para lembrar. Elas não mudam as folgas."]],"faq":[["Por que o botão Avançar está cinza?","Falta preencher algo na etapa. Ao lado do botão aparece o que falta."],["Como troco a folga de alguém?","Na escala, clique na célula da pessoa no dia. Abre uma caixa com as opções de folga e de trabalho."],["Como troco o turno de uma pessoa?","Na escala, use o seletor Turno, ao lado da folga fixa. Ele muda o turno da pessoa no mês inteiro."],["Entrou ou saiu alguém no meio do mês?","Clique em Editar dados, ajuste a equipe na etapa 2 e gere a escala de novo. As folgas da pessoa nova já entram distribuídas."],["A minha cidade tem feriado próprio. E agora?","Na etapa 1, responda se há feriado municipal ou estadual no mês e informe o dia. Ele entra como os feriados nacionais."],["Posso importar a equipe de uma planilha?","Sim. Na etapa 2, baixe o modelo, preencha nome e cargo e importe."],["O que é ponto de atenção?","É uma regra que não está sendo cumprida. O dia ganha uma marca laranja e o aviso aparece na lista abaixo da escala. A escala só pode ser concluída quando não houver nenhum. Em loja com 1 operador de caixa, os dias sem caixa aparecem só como aviso e não impedem de concluir."],["Os nomes da equipe vão para a internet?","Não. Os nomes ficam só neste computador e aparecem apenas na escala e no Excel do mural."],["Cliquei em Editar dados. Perdi tudo?","Os dados das etapas ficam guardados. Só os ajustes feitos à mão na escala se perdem, porque ela é refeita."],["A semana começa em que dia?","Na segunda-feira. A semana vai de segunda a domingo, como diz a Portaria MTE 2.041/2026 (art. 12, § 4º). As 2 folgas e o limite de horas são contados nessa semana."],["Os dados ficam salvos?","Quem entra com o acesso da loja tem tudo salvo no sistema, sozinho, e abre em qualquer computador ou celular. Sem entrar, os dados ficam só neste navegador."]],"leg":[["M","Manhã","Trabalha no turno da manhã.","#FFFFFF","#5B6472","#E3E5E9"],["I","Intermediário","Trabalha no turno do meio do dia.","#FFFFFF","#5B6472","#E3E5E9"],["N","Noite","Trabalha no turno da noite, até o fechamento.","#FFFFFF","#5B6472","#E3E5E9"],["FF","Folga fixa","A folga de toda semana, sempre no mesmo dia (segunda a sexta).","#DCE3F0","#324673","#DCE3F0"],["FG","Folga variável","A 2ª folga da semana: o domingo do revezamento ou um dia de menos movimento.","#DDEEF4","#2C6A80","#DDEEF4"],["FC","Folga compensatória","Folga dada por ter trabalhado no feriado.","#FDE6D6","#A9500F","#FDE6D6"],["FE","Feriado na folga fixa","A loja fechou no feriado e ele caiu no dia da folga fixa: conta como a folga da semana.","#E7F2D2","#4D6B12","#E7F2D2"],["X","Loja fechada","Ninguém trabalha neste dia.","#EEF0F3","#8A93A0","#EEF0F3"]],"dias":[["#FBD9E7","Feriado nacional ou regional","A loja abre com o horário de domingo e feriado."],["#FFF0B8","Data comemorativa","Só para lembrar. Não muda as folgas."],["#E6E1F5","Horário reduzido","A loja fecha mais cedo (24 e 31/12)."]]};
 </script>
 <script>
 /* Simulador de Escala 5x2 Taco 2027 | telas */
@@ -1145,6 +1440,8 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       esc: null, msg: '', msgOk: true, aba: 'regras', volta: 'capa'
     };
   }
+  var S = lerLocal();
+  function lerLocal() {
   var S;
   try { S = Object.assign(padrao(), JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) { S = padrao(); }
   /* a caixa "Loja fechada aos domingos" passou a vir desmarcada: zera a marcação antiga, que vinha do padrão */
@@ -1155,7 +1452,9 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   if (!S.hrua) { if (S.tipo === 'rua' && JSON.stringify(S.h) === JSON.stringify(horarioPadrao('shop'))) S.h = horarioPadrao('rua'); S.hrua = true; }
   S.jornada = LIMITE; /* limite semanal fixo de 42h */
   S.msg = '';
-  function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
+  return S;
+  }
+  function salvar() { if (N.gerente()) { salvarNuvem(); if (!F.aberta) return; } try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } if (N.gerente()) N.cache({ s: c, v: N.versoes[S.ano + '-' + S.mes] || 0 }); else localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
   /* ---------- utilidades ---------- */
   function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -1360,7 +1659,9 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
 
   /* ---------- escala ---------- */
   /* dados que montam a escala: se nada mudou desde a última, voltar e avançar mantém os ajustes feitos à mão */
-  function assinatura() { return JSON.stringify([S.ano, S.mes, S.tipo, S.reg, S.regs, S.equipe.map(function (p) { return [p.id, p.cargo]; }), S.usaI, S.intervalo, S.h, S.domFechado, S.pct]); }
+  function emOrdem(x) { if (Array.isArray(x)) return x.map(emOrdem); if (x && typeof x === 'object') { var o = {}; Object.keys(x).sort().forEach(function (k) { o[k] = emOrdem(x[k]); }); return o; } return x; }
+  function assinatura() { return JSON.stringify(emOrdem(dadosBase())); }
+  function dadosBase() { return [S.ano, S.mes, S.tipo, S.reg, S.regs, S.equipe.map(function (p) { return [p.id, p.cargo]; }), S.usaI, S.intervalo, S.h, S.domFechado, S.pct]; }
   function novaEscala() { S.esc = { base: assinatura(), fixos: {}, tfix: {}, ov: {}, dmod: {}, hist: [], view: 'mes', sem: 0, pop: null, confirma: false, xmsg: '' }; }
   function nomes() {
     var out = {}, cnt = {};
@@ -1392,7 +1693,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   /* =========================== telas =========================== */
   function topo(sub) {
     return '<header class="top"><a class="marca" href="#capa" data-ir="capa" aria-label="Início"><img src="logo-taco-branco.png" alt="TACO"><span class="sep"></span><span>Simulador de Escala 5x2</span></a>' +
-      '<div class="dir"><span class="sub">' + h(sub) + '</span><button type="button" class="btn-ajuda" data-ajuda><i>?</i>Ajuda</button></div></header>' +
+      '<div class="dir"><span class="sub">' + h(sub) + '</span>' + topoConta() + '<button type="button" class="btn-ajuda" data-ajuda><i>?</i>Ajuda</button></div></header>' +
       '<div class="faixa" aria-hidden="true"><div style="background:#324673"></div><div style="background:#6EAAC0"></div><div style="background:#D20A64"></div><div style="background:#F57D32"></div><div style="background:#FFCD28"></div></div>';
   }
   function lado(cur, dica) {
@@ -1428,12 +1729,12 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       '<p style="margin:8px 0 0;color:#5B6472">M manhã · I intermediário · N noite · FF folga fixa · FG folga variável · FC compensatória</p></div>';
     return '<header class="capa-hero"><div class="in rise"><img src="logo-taco-branco.png" alt="TACO"><span class="olho">Simulador de escala · versão 2027</span><span class="olho" style="letter-spacing:3px">Bem-vindo ao simulador</span>' +
       '<h1>Escala 5x2 da sua loja</h1><p>Monte, ajuste e baixe a escala do mês pronta para o mural.</p>' +
-      '<button type="button" class="btn cta press" data-ir="loja" style="margin-top:10px;height:56px;padding:0 32px;font-size:17px">Acessar o simulador' + ARROW_R + '</button></div></header>' +
+      '<button type="button" class="btn cta press" data-ir="' + entrada() + '" style="margin-top:10px;height:56px;padding:0 32px;font-size:17px">Acessar o simulador' + ARROW_R + '</button>' + (N.perfil ? '<button type="button" class="mini" data-ir="' + destino() + '">' + (N.perfil.trocar ? 'Criar a minha senha' : N.admin() ? 'Acessos das lojas' : h(N.perfil.loja)) + '</button>' : '<button type="button" class="mini" data-ir="entrar">Entrar com o acesso da loja</button>') + '</div></header>' +
       '<div class="faixa" aria-hidden="true"><div style="background:#324673"></div><div style="background:#6EAAC0"></div><div style="background:#D20A64"></div><div style="background:#F57D32"></div><div style="background:#FFCD28"></div></div>' +
       '<section class="capa-sec"><span class="olho">Como funciona</span><h2>Preencha, avance, ajuste. Pronto.</h2><ol class="passos">' +
       passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol></section>' +
       '<section class="capa-sec mural" style="padding-top:0"><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start"><h2>Uma escala pronta para o mural da loja</h2><p class="lead">Um Excel com o mês e cada semana, com legenda. É imprimir e colar.</p>' +
-      '<button type="button" class="btn cta press" data-ir="loja">Montar a escala' + ARROW_R + '</button></div>' + folha + '</section>' +
+      '<button type="button" class="btn cta press" data-ir="' + entrada() + '">Montar a escala' + ARROW_R + '</button></div>' + folha + '</section>' +
       '<footer class="pe"><span>Simulador de Escala 5x2 · versão 2027</span><span>Dúvidas sobre as regras? Fale com o seu supervisor.</span></footer>';
   }
 
@@ -1454,7 +1755,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
         '<button type="button" class="x" data-rmreg="' + i + '" aria-label="Remover feriado">×</button></div>';
     }).join('') + '<div><button type="button" class="addc" data-addreg>' + PLUS + 'Adicionar outro feriado</button></div><p class="obs">Quem trabalhar no feriado ganha folga compensatória (FC).</p></div>' : '';
     var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 1 · Loja</span><h1>A loja e o mês da escala</h1><p class="lead">Os feriados nacionais já vêm marcados.</p></div>' +
-      '<div class="grade3"><label class="campo">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja" class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
+      '<div class="grade3"><label class="campo">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja"' + (N.gerente() ? ' readonly' : '') + ' class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
       '<label class="campo">Mês<select data-f="mes">' + MESES.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (+S.mes === i + 1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
       '<label class="campo">Ano<select data-f="ano">' + anos.map(function (a) { return '<option' + (+S.ano === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label></div>' +
       '<div style="display:flex;flex-direction:column;gap:10px"><b style="font-size:14px">Tipo de loja</b><div class="tiles">' +
@@ -1697,7 +1998,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       '<h1>Escala concluída</h1><p class="qual">' + MESES[S.mes - 1] + ' de ' + S.ano + ' · ' + h(S.loja) + ' · ' + R.people.length + ' pessoas</p>' +
       '<p>Obrigado por cuidar da escala da sua equipe.<br>Agora é baixar, imprimir e colar no mural.</p><p class="boas">Boas vendas!</p>' +
       '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button>' + (S.esc.xmsg ? '<span class="msg" role="status">' + h(S.esc.xmsg) + '</span>' : '') +
-      '<div class="g"><button type="button" class="btn peq vz" data-ir="escala">' + ARROW_L + 'Voltar à escala</button>' + (prox ? '<button type="button" class="btn peq vz" data-prox>Montar ' + prox.toLowerCase() + '</button>' : '') + '</div></div></main>';
+      '<div class="g"><button type="button" class="btn peq vz" data-ir="escala">' + ARROW_L + 'Voltar à escala</button>' + (prox ? '<button type="button" class="btn peq vz" data-prox>Montar ' + prox.toLowerCase() + '</button>' : '') + (N.gerente() ? '<button type="button" class="btn peq vz" data-ir="escalas">Minhas escalas</button>' : '') + '</div></div></main>';
   }
   /* pontos de atenção na própria tabela: avisos por pessoa, marcas por célula e avisos por dia */
   function mapaAvisos(R) {
@@ -1758,6 +2059,236 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       '<div class="abas" role="tablist">' + abas.map(function (a) { return '<button type="button" role="tab" aria-selected="' + (a[0] === aba) + '" data-aba="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div><div role="tabpanel" style="display:flex;flex-direction:column;gap:14px">' + cont + '</div></section></main>';
   }
 
+  /* =========================== login, minhas escalas e acessos ===========================
+     Este arquivo entra dentro de app.js (marcador CONTAS), para usar as mesmas funções de tela. */
+  var N = window.Nuvem;
+  /* quando todas as lojas tiverem acesso, trocar para true: ninguém entra no simulador sem login */
+  var LOGIN_OBRIGATORIO = false;
+  var F = { email: '', cola: '', erro: '', ok: '', ocupado: false, passo: '', lista: null, previa: null, novos: [], confirma: null, aberta: null, base: '', ano: null, mes: null, busca: '' };
+  var CONTAS = ['entrar', 'senha', 'escalas', 'acessos'];
+  var FORA = ['tela', 'msg', 'msgOk', 'aba', 'volta', 'simT', 'abaT', 'fimDe'], FORA_ESC = ['view', 'sem', 'pop', 'sheet', 'aviso', 'confirma', 'xmsg', 'hist', 'ok'];
+
+  function conteudo() {
+    var c = {}; Object.keys(S).sort().forEach(function (k) { if (FORA.indexOf(k) < 0) c[k] = S[k]; });
+    if (S.esc) { c.esc = {}; Object.keys(S.esc).sort().forEach(function (k) { if (FORA_ESC.indexOf(k) < 0) c.esc[k] = S.esc[k]; }); }
+    return JSON.stringify(c);
+  }
+  function trocarS(novo) {
+    var tela = S.tela, volta = S.volta;
+    Object.keys(S).forEach(function (k) { delete S[k]; });
+    Object.assign(S, padrao(), { dom2: true, hpad: true, hrua: true }, JSON.parse(JSON.stringify(novo || {})), { tela: tela, volta: volta, jornada: LIMITE, msg: '' });
+    if (S.esc) Object.assign(S.esc, { hist: [], view: 'mes', sem: 0, pop: null, sheet: null, aviso: null, confirma: false, xmsg: '', ok: S.esc.ok || {} });
+    if (N.gerente()) S.loja = N.perfil.loja;
+  }
+  /* chamado a cada desenho da tela: manda para o banco só quando algo mudou */
+  function salvarNuvem() {
+    var a = F.aberta; if (!a || !N.gerente() || +S.ano !== a.ano || +S.mes !== a.mes) return;
+    var c = conteudo(); if (S.tela === 'fim') S.fimDe = c;
+    var marca = c + '|' + (S.fimDe === c);
+    if (marca === F.base) return;
+    F.base = marca;
+    N.guardar(a.ano, a.mes, JSON.parse(c), S.fimDe === c);
+  }
+  function fixaBase() { var c = conteudo(); F.base = c + '|' + (S.fimDe === c); }
+  function itemLista(ano, mes) { return N.lista.filter(function (x) { return x.ano === +ano && x.mes === +mes; })[0]; }
+  /* abre um mês salvo, ou começa um novo com a equipe e os horários que já estão na tela ou na última escala */
+  function abrirMes(ano, mes) {
+    ano = +ano; mes = +mes; F.ocupado = true; F.erro = '';
+    var atual = F.aberta ? JSON.parse(conteudo()) : null;
+    return N.enviar().then(function () { return N.abrir(ano, mes); }).then(function (d) {
+      if (d) return d;
+      var u = N.lista[0];
+      return (atual ? Promise.resolve(atual) : u ? N.abrir(u.ano, u.mes) : Promise.resolve(null)).then(function (m) { return Object.assign({}, m || {}, { reg: null, regs: [], esc: null }); });
+    }).then(function (d) {
+      trocarS(Object.assign({}, d, { ano: ano, mes: mes }));
+      var it = itemLista(ano, mes); if (it && it.concluida) S.fimDe = conteudo();
+      F.aberta = { ano: ano, mes: mes }; F.ocupado = false; fixaBase();
+    }, function (e) { F.ocupado = false; F.erro = e.message; throw e; });
+  }
+  function destino() { return N.perfil.trocar ? 'senha' : N.admin() ? 'acessos' : 'escalas'; }
+  /* para onde vai quem clica em "Acessar o simulador" */
+  function entrada() { return N.perfil ? (N.admin() ? 'loja' : destino()) : LOGIN_OBRIGATORIO ? 'entrar' : 'loja'; }
+  /* nenhuma etapa abre sem mês escolhido (gerente) ou sem login, quando ele for obrigatório */
+  function desvio(t) {
+    if (t === 'capa' || t === 'ajuda') return t;
+    if (!N.perfil) return CONTAS.indexOf(t) >= 0 || LOGIN_OBRIGATORIO ? 'entrar' : t;
+    if (N.perfil.trocar) return 'senha';
+    if (t === 'entrar') return destino();
+    if (t === 'acessos') return N.admin() ? t : destino();
+    if (t === 'escalas') return N.gerente() ? t : destino();
+    if (t === 'senha') return t;
+    return N.gerente() && !F.aberta ? 'escalas' : t;
+  }
+  function estadoTxt() { return { salvando: 'Salvando…', salvo: 'Salvo', fora: 'Sem internet: guardado neste aparelho', conflito: 'Não salvo' }[N.estado] || ''; }
+  function topoConta() {
+    if (!N.perfil) return '<button type="button" class="btn-ajuda" data-ir="entrar">Entrar</button>';
+    return '<span class="st-nuvem" id="st-nuvem" role="status" data-e="' + N.estado + '">' + estadoTxt() + '</span>' +
+      (N.perfil.trocar ? '' : '<button type="button" class="btn-ajuda" data-ir="' + destino() + '">' + (N.admin() ? 'Acessos' : 'Minhas escalas') + '</button>');
+  }
+  function barraNuvem() {
+    if (N.conflito) return '<div class="barra-nuvem" role="alertdialog" aria-label="Escala alterada em outro aparelho"><p><b>A escala de ' + MESES[N.conflito.mes - 1].toLowerCase() + ' foi alterada em outro aparelho.</b> Qual versão vale?</p><button type="button" class="btn peq" data-conflito="la">Usar a do outro aparelho</button><button type="button" class="btn peq" data-conflito="aqui">Manter a desta tela</button></div>';
+    return '';
+  }
+
+  function moldConta(titulo, olho, corpo, estreita) {
+    return topo('') + '<main class="conta' + (estreita ? ' estreita' : '') + '"><section class="palco rise"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">' + olho + '</span><h1>' + titulo + '</h1></div>' + corpo + '</section></main>';
+  }
+  function recado() { return '<div role="status">' + (F.erro ? '<p class="msg ruim">' + h(F.erro) + '</p>' : F.ok ? '<p class="msg ok">' + h(F.ok) + '</p>' : '') + '</div>'; }
+  function enviarBt(txt, andando) { return '<button type="submit" class="btn cta"' + (F.ocupado ? ' disabled' : '') + '>' + (F.ocupado ? andando : txt) + '</button>'; }
+  function telaEntrar() {
+    return moldConta('Entrar', 'Acesso da loja', '<form class="fconta" data-form="entrar"><label class="campo">E-mail<input id="c-email" type="email" autocomplete="username" autocapitalize="none" required value="' + h(F.email) + '" data-c="email"></label>' +
+      '<label class="campo">Senha<input id="c-senha" type="password" autocomplete="current-password" required></label>' + recado() + enviarBt('Entrar', 'Entrando…') + '</form>' +
+      '<p class="obs">Esqueceu a senha? Peça uma nova a quem cadastrou o seu acesso.</p>' + (LOGIN_OBRIGATORIO ? '' : '<button type="button" class="mini" data-ir="loja">Usar sem entrar (nada fica salvo no sistema)</button>'), true);
+  }
+  function telaSenha() {
+    var pri = N.perfil.trocar;
+    return moldConta(pri ? 'Crie a sua senha' : 'Trocar a senha', pri ? 'Primeiro acesso' : 'Sua conta', '<form class="fconta" data-form="senha"><input type="email" autocomplete="username" value="' + h(N.perfil.email) + '" readonly hidden>' +
+      '<label class="campo">' + (pri ? 'Senha provisória que você recebeu' : 'Senha atual') + '<input id="c-atual" type="password" autocomplete="current-password" required></label>' +
+      '<label class="campo">Nova senha (8 caracteres ou mais)<input id="c-nova" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>' +
+      '<label class="campo">Repita a nova senha<input id="c-rep" type="password" autocomplete="new-password" required></label>' + recado() + enviarBt('Salvar a senha', 'Salvando…') + '</form><button type="button" class="mini" data-sair>Sair</button>', true);
+  }
+  function quando(iso) { var d = new Date(iso); return C.pad(d.getDate()) + '/' + C.pad(d.getMonth() + 1) + ' às ' + C.pad(d.getHours()) + ':' + C.pad(d.getMinutes()); }
+  function telaEscalas() {
+    var u = N.lista[0], hoje = new Date();
+    if (F.ano == null) { var pr = u ? new Date(u.ano, u.mes, 1) : new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1); F.ano = Math.max(ANOS[0], Math.min(ANOS[ANOS.length - 1], pr.getFullYear())); F.mes = pr.getMonth() + 1; }
+    var ja = N.existe(F.ano, F.mes);
+    var nova = '<form class="card nova" data-form="nova"><h3>' + (u ? 'Montar outro mês' : 'Montar a primeira escala') + '</h3><div class="linha-nova"><label class="campo">Mês<select data-nova="mes">' + MESES.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (+F.mes === i + 1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
+      '<label class="campo">Ano<select data-nova="ano">' + ANOS.map(function (a) { return '<option' + (+F.ano === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label>' + enviarBt(ja ? 'Abrir' : 'Montar', 'Abrindo…') + '</div>' + (u && !ja ? '<p>A equipe e os horários vêm da última escala.</p>' : '') + '</form>';
+    var lista = N.lista.length ? '<ul class="escs">' + N.lista.map(function (x) {
+      return '<li><span><b>' + MESES[x.mes - 1] + ' de ' + x.ano + '</b><small>Salva em ' + quando(x.atualizada_em) + '</small></span><span class="tag ' + (x.concluida ? 'ok' : '') + '">' + (x.concluida ? 'Concluída' : 'Em montagem') + '</span><button type="button" class="btn peq" data-abrir="' + x.ano + '|' + x.mes + '"' + (F.ocupado ? ' disabled' : '') + '>Abrir</button></li>';
+    }).join('') + '</ul>' : '';
+    return moldConta(h(N.perfil.loja), 'Minhas escalas', recado() + lista + nova + '<p class="obs">Tudo o que você monta fica salvo e abre em qualquer computador ou celular. Só a gerência desta loja vê os nomes.</p><div class="g conta-pe"><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
+  }
+
+  /* ---------- administrador ---------- */
+  function mensagem(x) { return 'Olá! Seu acesso ao Simulador de Escala 5x2 da Taco está pronto.\n\nLoja: ' + x.loja + '\nEndereço: ' + location.href.split(/[?#]/)[0] + '#entrar\nE-mail: ' + x.email + '\nSenha provisória: ' + x.senha + '\n\nNo primeiro acesso o sistema pede para você criar a sua senha.'; }
+  function plural(n, um, muitos) { return n + ' ' + (n === 1 ? um : muitos); }
+  function cartaoImportar() {
+    var p = F.previa;
+    if (p) {
+      var bons = p.filter(function (x) { return !x.erro; }), ruins = p.length - bons.length, com = bons.filter(function (x) { return x.email; }).length;
+      return '<div class="card"><h3>Conferir a tabela</h3><p><b>' + plural(bons.length, 'loja lida', 'lojas lidas') + '</b>, ' + (com ? com + ' com e-mail de gerente' : 'nenhuma com e-mail de gerente') + (ruins ? '. <b class="msg ruim">' + plural(ruins, 'linha com erro fica', 'linhas com erro ficam') + ' de fora</b>' : '') + '.</p>' +
+        '<ul class="previa">' + p.map(function (x) { return '<li' + (x.erro ? ' class="ruim"' : '') + '><b>' + h(x.loja || '(sem nome)') + '</b><span>' + h(x.erro || x.email || 'sem e-mail: só cadastra a loja') + '</span></li>'; }).join('') + '</ul>' + recado() +
+        '<div class="g"><button type="button" class="btn cta" data-importa="sim"' + (F.ocupado || !bons.length ? ' disabled' : '') + '>' + (F.ocupado ? h(F.passo || 'Importando…') : 'Importar') + '</button><button type="button" class="btn" data-importa="nao"' + (F.ocupado ? ' disabled' : '') + '>Cancelar</button></div></div>';
+    }
+    return '<div class="card"><h3>Importar a tabela de lojas</h3><p>Uma linha por loja, com o nome e o e-mail do gerente. Aceita Excel (.xlsx) e CSV. Quem já tem acesso não muda.</p>' + recado() +
+      '<div class="g"><label class="btn cta arq">' + ICO_UP + 'Escolher a tabela<input type="file" accept=".xlsx,.csv,.txt" data-tabela class="sr"></label>' +
+      '<button type="button" class="btn" data-planilha>' + ICO_DL + 'Baixar a lista para preencher</button></div>' +
+      '<details class="mais"><summary>Ou colar do Excel</summary><label class="campo"><span class="sr">Tabela colada</span><textarea id="c-cola" rows="5" data-c="cola" placeholder="002 - NITEROI; gerente@exemplo.com.br">' + h(F.cola) + '</textarea></label><button type="button" class="btn peq" data-colar>Ler a tabela</button></details></div>';
+  }
+  function telaAcessos() {
+    var temSenha = F.novos.some(function (x) { return x.senha; });
+    var novos = F.novos.length ? '<div class="card novos"><h3>' + (temSenha ? 'Senhas provisórias' : 'O que não entrou') + '</h3>' + (temSenha ? '<p>Aparecem só agora. Copie e envie antes de sair desta tela.</p>' : '') + '<ul>' + F.novos.map(function (x, i) {
+      return '<li class="' + (x.erro ? 'ruim' : '') + '"><span><b>' + h(x.loja) + '</b><small>' + h(x.email) + '</small></span>' + (x.erro ? '<span class="msg ruim">' + h(x.erro) + '</span>' : '<code>' + h(x.senha) + '</code><button type="button" class="btn peq" data-copia="' + i + '">' + (x.copiada ? 'Copiada' : 'Copiar mensagem') + '</button>') + '</li>';
+    }).join('') + '</ul></div>' : '';
+    var L = F.lista, b = F.busca.trim().toLowerCase(), V = (L || []).filter(function (a) { return !b || (a.loja + ' ' + a.email).toLowerCase().indexOf(b) >= 0; });
+    var com = (L || []).filter(function (a) { return a.id; }).length;
+    var tab = !L ? '<p class="obs">Carregando as lojas…</p>' : !L.length ? '<p class="obs">Nenhuma loja cadastrada ainda. Importe a tabela acima.</p>' : '<ul class="escs acs">' + V.map(function (a) {
+      var tag = !a.id ? ['', 'Sem acesso'] : !a.ativo ? ['ruim', 'Desligado'] : a.trocar ? ['', 'Falta o 1º acesso'] : ['ok', 'Ativo'], cf = F.confirma && F.confirma.id === a.id ? F.confirma.acao : '';
+      var bt = !a.id ? '' : cf ? '<span class="obs">' + (cf === 'nova_senha' ? 'A senha atual deixa de valer.' : 'A pessoa perde o acesso na hora.') + '</span><button type="button" class="btn peq cta" data-acesso="' + cf + '|' + a.id + '|sim">' + (cf === 'nova_senha' ? 'Gerar senha' : 'Desligar') + '</button><button type="button" class="btn peq" data-acesso="cancela|' + a.id + '">Cancelar</button>'
+        : a.ativo ? '<button type="button" class="btn peq" data-acesso="nova_senha|' + a.id + '">Nova senha</button><button type="button" class="btn peq" data-acesso="desligar|' + a.id + '">Desligar</button>' : '<button type="button" class="btn peq" data-acesso="ligar|' + a.id + '|sim">Ligar de novo</button>';
+      return '<li><span><b>' + h(a.loja) + '</b>' + (a.email ? '<small>' + h(a.email) + '</small>' : '') + '<small>' + (a.ult ? 'Última escala: ' + MESES[a.ult.mes - 1].toLowerCase() + ' de ' + a.ult.ano + (a.ult.concluida ? ', concluída' : ', em montagem') : 'Nenhuma escala salva') + '</small></span><span class="tag ' + tag[0] + '">' + tag[1] + '</span><span class="g">' + bt + '</span></li>';
+    }).join('') + (V.length ? '' : '<li><span>Nenhuma loja com esse nome.</span></li>') + '</ul>';
+    return moldConta('Acessos das lojas', 'Administrador', cartaoImportar() + novos +
+      (L && L.length ? '<div class="cabe-acs"><div><h2 style="font-size:28px">Lojas</h2><p class="obs">' + plural(L.length, 'linha', 'linhas') + ', ' + com + ' com acesso criado</p></div><label class="campo">Procurar<input id="c-busca" type="search" value="' + h(F.busca) + '" data-c="busca" placeholder="Loja ou e-mail"></label></div>' : '') + tab +
+      '<div class="g conta-pe"><button type="button" class="mini" data-ir="loja">Usar o simulador sem salvar</button><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
+  }
+  function carregaAcessos() { return N.acessos().then(function (L) { F.lista = L; if (S.tela === 'acessos') render(); }, function (e) { F.lista = F.lista || []; F.erro = e.message; if (S.tela === 'acessos') render(); }); }
+  function ocupa(p, depois) {
+    F.ocupado = true; F.erro = ''; F.ok = ''; render();
+    return p().then(function (r) { F.ocupado = false; return depois(r); }).catch(function (e) { F.ocupado = false; F.erro = e.tipo ? e.message : 'Não deu certo. Tente de novo.'; render(); });
+  }
+  function mostraPrevia(L) { F.ok = ''; if (L.length) { F.previa = L; F.erro = ''; } else F.erro = 'Não achei lojas nesta tabela. Use uma linha por loja, com o nome e o e-mail.'; render(); }
+  function importarTabela() {
+    var L = F.previa.filter(function (x) { return !x.erro; }), com = L.filter(function (x) { return x.email; }), i = 0, bons = 0, novas = 0;
+    ocupa(function () {
+      F.novos = []; F.passo = 'Cadastrando as lojas…';
+      return N.acao({ acao: 'importar_lojas', nomes: L.map(function (x) { return x.loja; }) }).then(function (r) {
+        novas = r.novas; return N.acessos();
+      }).then(function (T) {
+        var tem = {}; T.forEach(function (a) { if (a.email) tem[a.email] = 1; });
+        com = com.filter(function (x) { return !tem[x.email]; });
+        return (function prox() {
+          if (i >= com.length) return Promise.resolve();
+          var x = com[i++]; F.passo = 'Criando acesso ' + i + ' de ' + com.length + '…'; render();
+          return N.acao({ acao: 'criar', loja: x.loja, email: x.email }).then(function (r) { bons++; F.novos.push({ loja: r.loja, email: r.email, senha: r.senha }); }, function (e) {
+            if (e.tipo === 'sessao') throw e;
+            F.novos.push({ loja: x.loja, email: x.email, erro: e.message });
+          }).then(prox);
+        })();
+      });
+    }, function () {
+      F.previa = null; F.passo = ''; F.cola = '';
+      F.ok = plural(novas, 'loja nova', 'lojas novas') + ' e ' + plural(bons, 'acesso criado', 'acessos criados') + '.';
+      render(); return carregaAcessos();
+    });
+  }
+  function baixarLista() {
+    var q = function (t) { t = String(t); if (/^[=+@-]/.test(t)) t = "'" + t; return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    baixar(new Blob(['﻿Loja;E-mail do gerente\r\n' + (F.lista || []).map(function (a) { return q(a.loja) + ';' + q(a.email); }).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), 'Lojas e gerentes.csv');
+  }
+  function copiar(x) {
+    var t = mensagem(x), feito = function () { x.copiada = true; render(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(feito, function () { window.prompt('Copie a mensagem:', t); });
+    else window.prompt('Copie a mensagem:', t);
+  }
+  function limpaConta() { Object.assign(F, { aberta: null, base: '', lista: null, previa: null, novos: [], ano: null, confirma: null, ok: '', cola: '', busca: '', ocupado: false }); trocarS(lerLocal()); }
+
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target.dataset.form; if (!f) return; ev.preventDefault(); if (F.ocupado) return;
+    var v = function (id) { return document.getElementById(id).value; };
+    if (f === 'entrar') { var em = v('c-email'), se = v('c-senha'); F.email = em; ocupa(function () { return N.entrar(em, se); }, function () { ir(destino()); }); }
+    if (f === 'senha') {
+      var at = v('c-atual'), nv = v('c-nova');
+      if (nv !== v('c-rep')) { F.erro = 'As duas senhas novas não são iguais.'; F.ok = ''; render(); return; }
+      ocupa(function () { return N.trocarSenha(at, nv); }, function () { ir(destino()); F.ok = 'Senha salva.'; render(); });
+    }
+    if (f === 'nova') abrirEIr(F.ano, F.mes);
+  });
+  function abrirEIr(ano, mes) {
+    F.ocupado = true; render();
+    abrirMes(ano, mes).then(function () { ir(S.esc && liberada('escala') ? 'escala' : 'loja'); }, function () { render(); });
+  }
+  /* devolve true quando o clique era destas telas */
+  function cliqueConta(ds) {
+    if (ds.abrir) { var q = ds.abrir.split('|'); abrirEIr(q[0], q[1]); return true; }
+    if (ds.copia != null) { copiar(F.novos[+ds.copia]); return true; }
+    if ('planilha' in ds) { baixarLista(); return true; }
+    if ('colar' in ds) { mostraPrevia(window.TabelaLojas.deTexto(F.cola)); return true; }
+    if (ds.importa) { if (ds.importa === 'sim') importarTabela(); else { F.previa = null; F.erro = ''; render(); } return true; }
+    if ('sair' in ds) {
+      F.ok = ''; F.erro = '';
+      N.enviar().then(function () {
+        if (!N.perfil) return;
+        if (N.temPendente() && !window.confirm('Há alterações que ainda não foram salvas no sistema. Se sair agora, elas se perdem. Sair mesmo assim?')) return;
+        N.sair();
+      });
+      return true;
+    }
+    if (ds.conflito) {
+      var c = N.conflito; if (!c) return true;
+      N.resolver(ds.conflito === 'aqui').then(function (d) {
+        if (d && F.aberta && F.aberta.ano === c.ano && F.aberta.mes === c.mes) { trocarS(Object.assign({}, d, { ano: c.ano, mes: c.mes })); fixaBase(); if (['escala', 'fim'].indexOf(S.tela) >= 0) S.tela = liberada('escala') && S.esc ? 'escala' : 'loja'; }
+        render();
+      }, function () { render(); });
+      return true;
+    }
+    if (ds.acesso) {
+      var a = ds.acesso.split('|');
+      if (a[0] === 'cancela') { F.confirma = null; render(); return true; }
+      if (a[2] !== 'sim') { F.confirma = { id: a[1], acao: a[0] }; render(); return true; }
+      F.confirma = null;
+      var alvo = F.lista.filter(function (x) { return x.id === a[1]; })[0];
+      ocupa(function () { return N.acao({ acao: a[0], user_id: a[1] }); }, function (r) { if (r.senha) { F.novos = [{ loja: alvo.loja, email: alvo.email, senha: r.senha }]; window.scrollTo(0, 0); } else F.ok = alvo.loja + (a[0] === 'ligar' ? ': acesso ligado.' : ': acesso desligado.'); return carregaAcessos(); });
+      return true;
+    }
+    return false;
+  }
+  function trocaMesNuvem(ano, mes) { abrirMes(ano, mes).then(function () { render(); }, function () { render(); window.alert('Não deu para abrir este mês: ' + F.erro); }); }
+
+  N.aoMudar = function (tudo) { if (tudo) { render(); return; } var el = document.getElementById('st-nuvem'); if (el) { el.textContent = estadoTxt(); el.setAttribute('data-e', N.estado); } };
+  N.aoCair = function (msg) { limpaConta(); F.erro = msg || ''; S.tela = msg ? 'entrar' : 'capa'; history.replaceState(null, '', '#' + S.tela); render(); window.scrollTo(0, 0); };
+
   /* =========================== desenho e eventos =========================== */
   var raiz = document.getElementById('app'), ultimaTela = null;
   /* atualiza só o que mudou na tela, sem redesenhar tudo: digitar não pisca nem perde o cursor */
@@ -1773,6 +2304,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       for (j = 0; j < at.length; j++) if (x.getAttribute(at[j].name) !== at[j].value) x.setAttribute(at[j].name, at[j].value);
       for (j = x.attributes.length - 1; j >= 0; j--) if (!y.hasAttribute(x.attributes[j].name) && !(x.nodeName === 'DETAILS' && x.attributes[j].name === 'open')) x.removeAttribute(x.attributes[j].name);
       var tag = x.nodeName;
+      if (tag === 'INPUT' && x.type === 'password') continue;
       if (tag === 'INPUT' || tag === 'TEXTAREA') {
         if (x.type === 'checkbox' || x.type === 'radio') x.checked = y.hasAttribute('checked');
         else if (x !== document.activeElement && x.type !== 'file') { var v = tag === 'TEXTAREA' ? y.textContent : (y.getAttribute('value') || ''); if (x.value !== v) x.value = v; }
@@ -1787,30 +2319,37 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var a = document.activeElement, fid = a && a.id, sel = null;
     try { sel = a && a.selectionStart; } catch (er) { sel = null; }
     var t = S.tela;
-    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda }[t] || telaCapa;
+    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda, entrar: telaEntrar, senha: telaSenha, escalas: telaEscalas, acessos: telaAcessos }[t] || telaCapa;
     /* tela nova: desenha inteira; mesma tela: atualiza só o que mudou (não pisca) */
     var nova = t !== ultimaTela;
     ultimaTela = t;
-    if (nova) raiz.innerHTML = T();
-    else { var tpl = document.createElement('div'); tpl.innerHTML = T(); ajustar(raiz, tpl); }
-    document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
+    if (nova) raiz.innerHTML = T() + barraNuvem();
+    else { var tpl = document.createElement('div'); tpl.innerHTML = T() + barraNuvem(); ajustar(raiz, tpl); }
+    document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { entrar: 'Entrar', senha: 'Senha', escalas: 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();
   }
   /* só conclui sem nenhum ponto de atenção */
   function pronta() { return !!S.esc && liberada('escala') && !gerar().alerts.length; }
   function ir(t, rolar) {
+    t = desvio(t);
     if (t === 'escala' && !S.esc) return;
     if (t === 'fim' && !pronta()) return;
     var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t);
     if (ix > 0 && !liberada(t)) return;
     if (t === 'ajuda') S.volta = S.tela === 'ajuda' ? S.volta : S.tela;
-    S.tela = t; S.msg = '';
+    S.tela = t; S.msg = ''; F.erro = ''; F.ok = '';
     if (S.esc) { S.esc.pop = null; S.esc.sheet = null; S.esc.aviso = null; S.esc.confirma = false; S.esc.xmsg = ''; }
     if (location.hash !== '#' + t) history.pushState(null, '', '#' + t);
     render(); if (rolar !== false) window.scrollTo(0, 0);
+    aoChegar(t);
   }
-  window.addEventListener('popstate', function () { var t = (location.hash || '#capa').slice(1); if (t !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); if (t === 'capa' || t === 'ajuda' || (t === 'fim' && pronta()) || (ix >= 0 && liberada(t) && (t !== 'escala' || S.esc))) { S.tela = t; render(); } } });
+  function aoChegar(t) {
+    if (t === 'acessos') carregaAcessos();
+    if (t === 'escalas') N.enviar().then(function () { return N.gerente() ? N.listar() : null; }).then(function () { if (S.tela === 'escalas') render(); }, function () { /* sem internet: mostra a última lista */ });
+  }
+  function podeAbrir(t) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); return t === 'capa' || t === 'ajuda' || CONTAS.indexOf(t) >= 0 || (t === 'fim' && pronta()) || (ix >= 0 && liberada(t) && (t !== 'escala' || !!S.esc)); }
+  window.addEventListener('popstate', function () { var t = desvio((location.hash || '#capa').slice(1)); if (t !== S.tela && podeAbrir(t)) { S.tela = t; F.erro = ''; F.ok = ''; render(); aoChegar(t); } });
 
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button, [data-ir], th[data-dia], td[data-cel]');
@@ -1820,6 +2359,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     if ('ajuda' in ds) { ir('ajuda'); return; }
     if ('voltar' in ds) { ir(S.volta || 'capa'); return; }
     if (ds.aba) { S.aba = ds.aba; render(); return; }
+    if (cliqueConta(ds)) return;
     if (ds.avancar != null) {
       var cur = +ds.avancar; if (trava(ETAPAS[cur][0])) return;
       if (cur === 3 && !(S.esc && S.esc.base === assinatura())) novaEscala();
@@ -1843,7 +2383,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     if (ds.fd) { e.pop = null; e.sheet = 'd:' + ds.fd; render(); return; }
     if (ds.est) { var q2 = ds.est.split('|'); definirDia(+q2[0], q2[1]); e.sheet = null; render(); return; }
     if ('confere' in ds) { confereSemana(); return; }
-    if ('prox' in ds) { if (+S.mes < 12) S.mes = +S.mes + 1; else { S.mes = 1; S.ano = +S.ano + 1; } S.reg = null; S.regs = []; ir('loja'); return; }
+    if ('prox' in ds) { if (N.gerente()) { var pm = +S.mes < 12 ? +S.mes + 1 : 1, pa = +S.mes < 12 ? +S.ano : +S.ano + 1; abrirMes(pa, pm).then(function () { ir('loja'); }, function () { window.alert('Não deu para abrir o mês: ' + F.erro); }); return; } if (+S.mes < 12) S.mes = +S.mes + 1; else { S.mes = 1; S.ano = +S.ano + 1; } S.reg = null; S.regs = []; ir('loja'); return; }
     if (ds.view) { e.view = ds.view; e.pop = null; render(); return; }
     if ('desfazer' in ds) { desfazer(); render(); return; }
     if (ds.avp) { e.aviso = e.aviso === 'p:' + ds.avp ? null : 'p:' + ds.avp; e.pop = null; render(); return; }
@@ -1885,6 +2425,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   });
   document.addEventListener('input', function (ev) {
     var t = ev.target, ds = t.dataset;
+    if (ds.c) { F[ds.c] = t.value; if (ds.c === 'busca') render(); return; }
     if (ds.f === 'loja') { S.loja = t.value; render(); return; }
     if (ds.reg != null && ds.campo !== 'loja') { var r = S.regs[+ds.reg]; r[ds.campo] = ds.campo === 'dia' ? (t.value === '' ? '' : +t.value) : t.value; render(); return; }
     if (ds.nome) { var p = S.equipe.filter(function (x) { return x.id === ds.nome; })[0]; if (p) { p.nome = t.value; render(); } return; }
@@ -1893,6 +2434,9 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   });
   document.addEventListener('change', function (ev) {
     var t = ev.target, ds = t.dataset;
+    if (ds.nova) { F[ds.nova] = +t.value; render(); return; }
+    if ('tabela' in ds) { var ft = t.files && t.files[0]; if (!ft) return; window.TabelaLojas.deArquivo(ft).then(mostraPrevia, function () { F.erro = 'Não consegui ler este arquivo. Salve como .xlsx ou .csv e tente de novo.'; render(); }); t.value = ''; return; }
+    if ((ds.f === 'mes' || ds.f === 'ano') && N.gerente()) { trocaMesNuvem(ds.f === 'ano' ? +t.value : S.ano, ds.f === 'mes' ? +t.value : S.mes); return; }
     if (ds.f === 'mes' || ds.f === 'ano') { S[ds.f] = +t.value; S.regs.forEach(function (r) { if (r.dia > nDias()) r.dia = ''; }); render(); return; }
     if (ds.f === 'intervalo' || ds.f === 'jornada') { S[ds.f] = +t.value; render(); return; }
     if (ds.reg != null && ds.campo === 'loja') { S.regs[+ds.reg].loja = t.value; render(); return; }
@@ -1920,10 +2464,24 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
 
   window.Taco2027 = { S: S, gerar: function () { return gerar(); }, render: render, ir: ir, importarTexto: importarTexto, datasDoAno: datasDoAno };
   var ini = (location.hash || '').slice(1);
-  if (ini && ini !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(ini); if (ini === 'capa' || ini === 'ajuda' || (ini === 'fim' && pronta()) || (ix >= 0 && liberada(ini) && (ini !== 'escala' || S.esc))) S.tela = ini; }
-  if (S.tela === 'fim' && !pronta()) S.tela = 'capa';
-  history.replaceState(null, '', '#' + S.tela);
-  render();
+  /* escala guardada antes da assinatura nova: continua valendo, com os ajustes feitos à mão */
+  if (S.esc && S.esc.base === JSON.stringify(dadosBase())) S.esc.base = assinatura();
+  function partida() {
+    var t = desvio(ini || S.tela); if (!podeAbrir(t)) t = desvio(S.tela); if (!podeAbrir(t)) t = 'capa';
+    S.tela = t; history.replaceState(null, '', '#' + t); render(); aoChegar(t);
+  }
+  if (!N.ses) partida();
+  else {
+    /* já entrou antes: confere o acesso e reabre o mês em que parou */
+    var guardada = N.cache();
+    N.carregar().then(function () {
+      if (N.gerente() && guardada && guardada.s && (ETAPAS.some(function (e) { return e[0] === ini; }) || ini === 'fim')) return abrirMes(guardada.s.ano, guardada.s.mes);
+    }).then(partida, function (e) {
+      if (!N.ses) return; /* acesso desligado ou sessão vencida: a tela de entrar já abriu */
+      if (N.gerente() && guardada && guardada.s) { trocarS(guardada.s); F.aberta = { ano: +S.ano, mes: +S.mes }; N.versoes[S.ano + '-' + S.mes] = guardada.v; N.estado = 'fora'; fixaBase(); }
+      partida(); F.erro = e.message; render();
+    });
+  }
   /* girou o aparelho ou mudou a janela: troca entre a versão de celular e a de computador */
   if (MQ.addEventListener) MQ.addEventListener('change', function () { render(); });
 })();

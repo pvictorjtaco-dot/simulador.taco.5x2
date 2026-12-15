@@ -39,6 +39,8 @@
       esc: null, msg: '', msgOk: true, aba: 'regras', volta: 'capa'
     };
   }
+  var S = lerLocal();
+  function lerLocal() {
   var S;
   try { S = Object.assign(padrao(), JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) { S = padrao(); }
   /* a caixa "Loja fechada aos domingos" passou a vir desmarcada: zera a marcação antiga, que vinha do padrão */
@@ -49,7 +51,9 @@
   if (!S.hrua) { if (S.tipo === 'rua' && JSON.stringify(S.h) === JSON.stringify(horarioPadrao('shop'))) S.h = horarioPadrao('rua'); S.hrua = true; }
   S.jornada = LIMITE; /* limite semanal fixo de 42h */
   S.msg = '';
-  function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
+  return S;
+  }
+  function salvar() { if (N.gerente()) { salvarNuvem(); if (!F.aberta) return; } try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } if (N.gerente()) N.cache({ s: c, v: N.versoes[S.ano + '-' + S.mes] || 0 }); else localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
   /* ---------- utilidades ---------- */
   function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -254,7 +258,9 @@
 
   /* ---------- escala ---------- */
   /* dados que montam a escala: se nada mudou desde a última, voltar e avançar mantém os ajustes feitos à mão */
-  function assinatura() { return JSON.stringify([S.ano, S.mes, S.tipo, S.reg, S.regs, S.equipe.map(function (p) { return [p.id, p.cargo]; }), S.usaI, S.intervalo, S.h, S.domFechado, S.pct]); }
+  function emOrdem(x) { if (Array.isArray(x)) return x.map(emOrdem); if (x && typeof x === 'object') { var o = {}; Object.keys(x).sort().forEach(function (k) { o[k] = emOrdem(x[k]); }); return o; } return x; }
+  function assinatura() { return JSON.stringify(emOrdem(dadosBase())); }
+  function dadosBase() { return [S.ano, S.mes, S.tipo, S.reg, S.regs, S.equipe.map(function (p) { return [p.id, p.cargo]; }), S.usaI, S.intervalo, S.h, S.domFechado, S.pct]; }
   function novaEscala() { S.esc = { base: assinatura(), fixos: {}, tfix: {}, ov: {}, dmod: {}, hist: [], view: 'mes', sem: 0, pop: null, confirma: false, xmsg: '' }; }
   function nomes() {
     var out = {}, cnt = {};
@@ -286,7 +292,7 @@
   /* =========================== telas =========================== */
   function topo(sub) {
     return '<header class="top"><a class="marca" href="#capa" data-ir="capa" aria-label="Início"><img src="logo-taco-branco.png" alt="TACO"><span class="sep"></span><span>Simulador de Escala 5x2</span></a>' +
-      '<div class="dir"><span class="sub">' + h(sub) + '</span><button type="button" class="btn-ajuda" data-ajuda><i>?</i>Ajuda</button></div></header>' +
+      '<div class="dir"><span class="sub">' + h(sub) + '</span>' + topoConta() + '<button type="button" class="btn-ajuda" data-ajuda><i>?</i>Ajuda</button></div></header>' +
       '<div class="faixa" aria-hidden="true"><div style="background:#324673"></div><div style="background:#6EAAC0"></div><div style="background:#D20A64"></div><div style="background:#F57D32"></div><div style="background:#FFCD28"></div></div>';
   }
   function lado(cur, dica) {
@@ -322,12 +328,12 @@
       '<p style="margin:8px 0 0;color:#5B6472">M manhã · I intermediário · N noite · FF folga fixa · FG folga variável · FC compensatória</p></div>';
     return '<header class="capa-hero"><div class="in rise"><img src="logo-taco-branco.png" alt="TACO"><span class="olho">Simulador de escala · versão 2027</span><span class="olho" style="letter-spacing:3px">Bem-vindo ao simulador</span>' +
       '<h1>Escala 5x2 da sua loja</h1><p>Monte, ajuste e baixe a escala do mês pronta para o mural.</p>' +
-      '<button type="button" class="btn cta press" data-ir="loja" style="margin-top:10px;height:56px;padding:0 32px;font-size:17px">Acessar o simulador' + ARROW_R + '</button></div></header>' +
+      '<button type="button" class="btn cta press" data-ir="' + entrada() + '" style="margin-top:10px;height:56px;padding:0 32px;font-size:17px">Acessar o simulador' + ARROW_R + '</button>' + (N.perfil ? '<button type="button" class="mini" data-ir="' + destino() + '">' + (N.perfil.trocar ? 'Criar a minha senha' : N.admin() ? 'Acessos das lojas' : h(N.perfil.loja)) + '</button>' : '<button type="button" class="mini" data-ir="entrar">Entrar com o acesso da loja</button>') + '</div></header>' +
       '<div class="faixa" aria-hidden="true"><div style="background:#324673"></div><div style="background:#6EAAC0"></div><div style="background:#D20A64"></div><div style="background:#F57D32"></div><div style="background:#FFCD28"></div></div>' +
       '<section class="capa-sec"><span class="olho">Como funciona</span><h2>Preencha, avance, ajuste. Pronto.</h2><ol class="passos">' +
       passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol></section>' +
       '<section class="capa-sec mural" style="padding-top:0"><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start"><h2>Uma escala pronta para o mural da loja</h2><p class="lead">Um Excel com o mês e cada semana, com legenda. É imprimir e colar.</p>' +
-      '<button type="button" class="btn cta press" data-ir="loja">Montar a escala' + ARROW_R + '</button></div>' + folha + '</section>' +
+      '<button type="button" class="btn cta press" data-ir="' + entrada() + '">Montar a escala' + ARROW_R + '</button></div>' + folha + '</section>' +
       '<footer class="pe"><span>Simulador de Escala 5x2 · versão 2027</span><span>Dúvidas sobre as regras? Fale com o seu supervisor.</span></footer>';
   }
 
@@ -348,7 +354,7 @@
         '<button type="button" class="x" data-rmreg="' + i + '" aria-label="Remover feriado">×</button></div>';
     }).join('') + '<div><button type="button" class="addc" data-addreg>' + PLUS + 'Adicionar outro feriado</button></div><p class="obs">Quem trabalhar no feriado ganha folga compensatória (FC).</p></div>' : '';
     var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 1 · Loja</span><h1>A loja e o mês da escala</h1><p class="lead">Os feriados nacionais já vêm marcados.</p></div>' +
-      '<div class="grade3"><label class="campo">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja" class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
+      '<div class="grade3"><label class="campo">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja"' + (N.gerente() ? ' readonly' : '') + ' class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
       '<label class="campo">Mês<select data-f="mes">' + MESES.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (+S.mes === i + 1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
       '<label class="campo">Ano<select data-f="ano">' + anos.map(function (a) { return '<option' + (+S.ano === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label></div>' +
       '<div style="display:flex;flex-direction:column;gap:10px"><b style="font-size:14px">Tipo de loja</b><div class="tiles">' +
@@ -591,7 +597,7 @@
       '<h1>Escala concluída</h1><p class="qual">' + MESES[S.mes - 1] + ' de ' + S.ano + ' · ' + h(S.loja) + ' · ' + R.people.length + ' pessoas</p>' +
       '<p>Obrigado por cuidar da escala da sua equipe.<br>Agora é baixar, imprimir e colar no mural.</p><p class="boas">Boas vendas!</p>' +
       '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button>' + (S.esc.xmsg ? '<span class="msg" role="status">' + h(S.esc.xmsg) + '</span>' : '') +
-      '<div class="g"><button type="button" class="btn peq vz" data-ir="escala">' + ARROW_L + 'Voltar à escala</button>' + (prox ? '<button type="button" class="btn peq vz" data-prox>Montar ' + prox.toLowerCase() + '</button>' : '') + '</div></div></main>';
+      '<div class="g"><button type="button" class="btn peq vz" data-ir="escala">' + ARROW_L + 'Voltar à escala</button>' + (prox ? '<button type="button" class="btn peq vz" data-prox>Montar ' + prox.toLowerCase() + '</button>' : '') + (N.gerente() ? '<button type="button" class="btn peq vz" data-ir="escalas">Minhas escalas</button>' : '') + '</div></div></main>';
   }
   /* pontos de atenção na própria tabela: avisos por pessoa, marcas por célula e avisos por dia */
   function mapaAvisos(R) {
@@ -652,6 +658,7 @@
       '<div class="abas" role="tablist">' + abas.map(function (a) { return '<button type="button" role="tab" aria-selected="' + (a[0] === aba) + '" data-aba="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div><div role="tabpanel" style="display:flex;flex-direction:column;gap:14px">' + cont + '</div></section></main>';
   }
 
+/*CONTAS*/
   /* =========================== desenho e eventos =========================== */
   var raiz = document.getElementById('app'), ultimaTela = null;
   /* atualiza só o que mudou na tela, sem redesenhar tudo: digitar não pisca nem perde o cursor */
@@ -667,6 +674,7 @@
       for (j = 0; j < at.length; j++) if (x.getAttribute(at[j].name) !== at[j].value) x.setAttribute(at[j].name, at[j].value);
       for (j = x.attributes.length - 1; j >= 0; j--) if (!y.hasAttribute(x.attributes[j].name) && !(x.nodeName === 'DETAILS' && x.attributes[j].name === 'open')) x.removeAttribute(x.attributes[j].name);
       var tag = x.nodeName;
+      if (tag === 'INPUT' && x.type === 'password') continue;
       if (tag === 'INPUT' || tag === 'TEXTAREA') {
         if (x.type === 'checkbox' || x.type === 'radio') x.checked = y.hasAttribute('checked');
         else if (x !== document.activeElement && x.type !== 'file') { var v = tag === 'TEXTAREA' ? y.textContent : (y.getAttribute('value') || ''); if (x.value !== v) x.value = v; }
@@ -681,30 +689,37 @@
     var a = document.activeElement, fid = a && a.id, sel = null;
     try { sel = a && a.selectionStart; } catch (er) { sel = null; }
     var t = S.tela;
-    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda }[t] || telaCapa;
+    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda, entrar: telaEntrar, senha: telaSenha, escalas: telaEscalas, acessos: telaAcessos }[t] || telaCapa;
     /* tela nova: desenha inteira; mesma tela: atualiza só o que mudou (não pisca) */
     var nova = t !== ultimaTela;
     ultimaTela = t;
-    if (nova) raiz.innerHTML = T();
-    else { var tpl = document.createElement('div'); tpl.innerHTML = T(); ajustar(raiz, tpl); }
-    document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
+    if (nova) raiz.innerHTML = T() + barraNuvem();
+    else { var tpl = document.createElement('div'); tpl.innerHTML = T() + barraNuvem(); ajustar(raiz, tpl); }
+    document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { entrar: 'Entrar', senha: 'Senha', escalas: 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();
   }
   /* só conclui sem nenhum ponto de atenção */
   function pronta() { return !!S.esc && liberada('escala') && !gerar().alerts.length; }
   function ir(t, rolar) {
+    t = desvio(t);
     if (t === 'escala' && !S.esc) return;
     if (t === 'fim' && !pronta()) return;
     var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t);
     if (ix > 0 && !liberada(t)) return;
     if (t === 'ajuda') S.volta = S.tela === 'ajuda' ? S.volta : S.tela;
-    S.tela = t; S.msg = '';
+    S.tela = t; S.msg = ''; F.erro = ''; F.ok = '';
     if (S.esc) { S.esc.pop = null; S.esc.sheet = null; S.esc.aviso = null; S.esc.confirma = false; S.esc.xmsg = ''; }
     if (location.hash !== '#' + t) history.pushState(null, '', '#' + t);
     render(); if (rolar !== false) window.scrollTo(0, 0);
+    aoChegar(t);
   }
-  window.addEventListener('popstate', function () { var t = (location.hash || '#capa').slice(1); if (t !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); if (t === 'capa' || t === 'ajuda' || (t === 'fim' && pronta()) || (ix >= 0 && liberada(t) && (t !== 'escala' || S.esc))) { S.tela = t; render(); } } });
+  function aoChegar(t) {
+    if (t === 'acessos') carregaAcessos();
+    if (t === 'escalas') N.enviar().then(function () { return N.gerente() ? N.listar() : null; }).then(function () { if (S.tela === 'escalas') render(); }, function () { /* sem internet: mostra a última lista */ });
+  }
+  function podeAbrir(t) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); return t === 'capa' || t === 'ajuda' || CONTAS.indexOf(t) >= 0 || (t === 'fim' && pronta()) || (ix >= 0 && liberada(t) && (t !== 'escala' || !!S.esc)); }
+  window.addEventListener('popstate', function () { var t = desvio((location.hash || '#capa').slice(1)); if (t !== S.tela && podeAbrir(t)) { S.tela = t; F.erro = ''; F.ok = ''; render(); aoChegar(t); } });
 
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button, [data-ir], th[data-dia], td[data-cel]');
@@ -714,6 +729,7 @@
     if ('ajuda' in ds) { ir('ajuda'); return; }
     if ('voltar' in ds) { ir(S.volta || 'capa'); return; }
     if (ds.aba) { S.aba = ds.aba; render(); return; }
+    if (cliqueConta(ds)) return;
     if (ds.avancar != null) {
       var cur = +ds.avancar; if (trava(ETAPAS[cur][0])) return;
       if (cur === 3 && !(S.esc && S.esc.base === assinatura())) novaEscala();
@@ -737,7 +753,7 @@
     if (ds.fd) { e.pop = null; e.sheet = 'd:' + ds.fd; render(); return; }
     if (ds.est) { var q2 = ds.est.split('|'); definirDia(+q2[0], q2[1]); e.sheet = null; render(); return; }
     if ('confere' in ds) { confereSemana(); return; }
-    if ('prox' in ds) { if (+S.mes < 12) S.mes = +S.mes + 1; else { S.mes = 1; S.ano = +S.ano + 1; } S.reg = null; S.regs = []; ir('loja'); return; }
+    if ('prox' in ds) { if (N.gerente()) { var pm = +S.mes < 12 ? +S.mes + 1 : 1, pa = +S.mes < 12 ? +S.ano : +S.ano + 1; abrirMes(pa, pm).then(function () { ir('loja'); }, function () { window.alert('Não deu para abrir o mês: ' + F.erro); }); return; } if (+S.mes < 12) S.mes = +S.mes + 1; else { S.mes = 1; S.ano = +S.ano + 1; } S.reg = null; S.regs = []; ir('loja'); return; }
     if (ds.view) { e.view = ds.view; e.pop = null; render(); return; }
     if ('desfazer' in ds) { desfazer(); render(); return; }
     if (ds.avp) { e.aviso = e.aviso === 'p:' + ds.avp ? null : 'p:' + ds.avp; e.pop = null; render(); return; }
@@ -779,6 +795,7 @@
   });
   document.addEventListener('input', function (ev) {
     var t = ev.target, ds = t.dataset;
+    if (ds.c) { F[ds.c] = t.value; if (ds.c === 'busca') render(); return; }
     if (ds.f === 'loja') { S.loja = t.value; render(); return; }
     if (ds.reg != null && ds.campo !== 'loja') { var r = S.regs[+ds.reg]; r[ds.campo] = ds.campo === 'dia' ? (t.value === '' ? '' : +t.value) : t.value; render(); return; }
     if (ds.nome) { var p = S.equipe.filter(function (x) { return x.id === ds.nome; })[0]; if (p) { p.nome = t.value; render(); } return; }
@@ -787,6 +804,9 @@
   });
   document.addEventListener('change', function (ev) {
     var t = ev.target, ds = t.dataset;
+    if (ds.nova) { F[ds.nova] = +t.value; render(); return; }
+    if ('tabela' in ds) { var ft = t.files && t.files[0]; if (!ft) return; window.TabelaLojas.deArquivo(ft).then(mostraPrevia, function () { F.erro = 'Não consegui ler este arquivo. Salve como .xlsx ou .csv e tente de novo.'; render(); }); t.value = ''; return; }
+    if ((ds.f === 'mes' || ds.f === 'ano') && N.gerente()) { trocaMesNuvem(ds.f === 'ano' ? +t.value : S.ano, ds.f === 'mes' ? +t.value : S.mes); return; }
     if (ds.f === 'mes' || ds.f === 'ano') { S[ds.f] = +t.value; S.regs.forEach(function (r) { if (r.dia > nDias()) r.dia = ''; }); render(); return; }
     if (ds.f === 'intervalo' || ds.f === 'jornada') { S[ds.f] = +t.value; render(); return; }
     if (ds.reg != null && ds.campo === 'loja') { S.regs[+ds.reg].loja = t.value; render(); return; }
@@ -814,10 +834,24 @@
 
   window.Taco2027 = { S: S, gerar: function () { return gerar(); }, render: render, ir: ir, importarTexto: importarTexto, datasDoAno: datasDoAno };
   var ini = (location.hash || '').slice(1);
-  if (ini && ini !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(ini); if (ini === 'capa' || ini === 'ajuda' || (ini === 'fim' && pronta()) || (ix >= 0 && liberada(ini) && (ini !== 'escala' || S.esc))) S.tela = ini; }
-  if (S.tela === 'fim' && !pronta()) S.tela = 'capa';
-  history.replaceState(null, '', '#' + S.tela);
-  render();
+  /* escala guardada antes da assinatura nova: continua valendo, com os ajustes feitos à mão */
+  if (S.esc && S.esc.base === JSON.stringify(dadosBase())) S.esc.base = assinatura();
+  function partida() {
+    var t = desvio(ini || S.tela); if (!podeAbrir(t)) t = desvio(S.tela); if (!podeAbrir(t)) t = 'capa';
+    S.tela = t; history.replaceState(null, '', '#' + t); render(); aoChegar(t);
+  }
+  if (!N.ses) partida();
+  else {
+    /* já entrou antes: confere o acesso e reabre o mês em que parou */
+    var guardada = N.cache();
+    N.carregar().then(function () {
+      if (N.gerente() && guardada && guardada.s && (ETAPAS.some(function (e) { return e[0] === ini; }) || ini === 'fim')) return abrirMes(guardada.s.ano, guardada.s.mes);
+    }).then(partida, function (e) {
+      if (!N.ses) return; /* acesso desligado ou sessão vencida: a tela de entrar já abriu */
+      if (N.gerente() && guardada && guardada.s) { trocarS(guardada.s); F.aberta = { ano: +S.ano, mes: +S.mes }; N.versoes[S.ano + '-' + S.mes] = guardada.v; N.estado = 'fora'; fixaBase(); }
+      partida(); F.erro = e.message; render();
+    });
+  }
   /* girou o aparelho ou mudou a janela: troca entre a versão de celular e a de computador */
   if (MQ.addEventListener) MQ.addEventListener('change', function () { render(); });
 })();

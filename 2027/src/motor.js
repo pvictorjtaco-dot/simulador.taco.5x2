@@ -356,7 +356,8 @@
     }
 
     /* alertas */
-    var alerts = [], stat = {};
+    /* avisos = só informam, não impedem de concluir (loja com 1 operador de caixa sempre fica sem caixa nas folgas dele) */
+    var alerts = [], avisos = [], stat = {};
     people.forEach(function (p) {
       var run = 0, folgas = 0, dom = 0, sunRun = 0;
       for (var d = first; d <= last; d++) {
@@ -410,7 +411,7 @@
       if (grupos.lid.length && cv4.lid === 0) alerts.push({ tipo: 'Liderança', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ' + (vr ? 'nem o gerente nem o vendedor responsável na loja.' : 'nenhum gerente ou subgerente na loja.') });
       if (cv4.tot > 0 && cv4.A === 0) alerts.push({ tipo: 'Turno', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ninguém escalado no turno da manhã.' });
       if (cv4.tot > 0 && cv4.F === 0) alerts.push({ tipo: 'Turno', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': ninguém escalado no turno da noite.' });
-      if (grupos.cx.length && cv4.cx === 0) alerts.push({ tipo: 'Caixa', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': nenhum operador de caixa na loja.' });
+      if (grupos.cx.length && cv4.cx === 0) (grupos.cx.length === 1 ? avisos : alerts).push({ tipo: 'Caixa', d: d4, txt: DOWS[dowOf(d4)] + ' ' + fmt(d4) + ': nenhum operador de caixa na loja.' });
     }
     alerts.sort(function (a, b) { return a.d - b.d; });
     var erros = {};
@@ -418,7 +419,7 @@
 
     var days = []; for (var d5 = first; d5 <= last; d5++) days.push(d5);
     var weeks = []; for (var w2 = startMon; w2 <= last; w2 += 7) weeks.push(w2);
-    return { y: y, m: m, first: first, last: last, vig: vig, days: days, weeks: weeks, people: people, grupos: grupos, grid: grid, rua: rua, fixo: fixo, fixoManual: fixoManual, turnoFixo: turnoFixo, turnoManual: turnoManual, cover: cover, alerts: alerts, erros: erros, stat: stat, st: st, inM: inM };
+    return { y: y, m: m, first: first, last: last, vig: vig, days: days, weeks: weeks, people: people, grupos: grupos, grid: grid, rua: rua, fixo: fixo, fixoManual: fixoManual, turnoFixo: turnoFixo, turnoManual: turnoManual, cover: cover, alerts: alerts, avisos: avisos, erros: erros, stat: stat, st: st, inM: inM };
   }
 
   root.EscCore = { gerar: gerar, statusDefault: statusDefault, dn: dn, dowOf: dowOf, fmt: fmt, fmtAno: fmtAno, pad: pad, diaMes: diaMes, CARGOS: CARGOS, GRUPOS: GRUPOS, DOWS: DOWS, MESES: MESES, DAY: DAY };

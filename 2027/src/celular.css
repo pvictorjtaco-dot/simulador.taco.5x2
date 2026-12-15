@@ -10,6 +10,8 @@
 .fim .vz:hover{background:#fff;color:var(--ink)}
 .pend{display:inline-block;width:7px;height:7px;border-radius:50%;background:#F57D32;vertical-align:1px}
 
+.avcx{margin:0;padding:10px 14px;background:#EDF4F7;border-left:3px solid var(--azul2);font-size:14px}
+
 /* ===== versão de celular (mesma medida de MQ no app.js) ===== */
 @media screen and (max-width:640px){
   /* topo em uma linha e etapas na horizontal */
@@ -105,6 +107,7 @@
   .obs{font-size:12px}
   .avs,.mais{border:1px solid var(--linha);padding:10px 12px}.avs{border-left:3px solid #F57D32}
   .avs summary,.mais summary{font-size:13px}.avs ul{margin:8px 0 0;padding-left:16px;font-size:13px}.avs li{margin:3px 0}
+  .avcx{font-size:13px;padding:8px 12px}
   .limpa{margin:0;font-size:13px;font-weight:600;color:#3F6B12;background:#EEF6E0;padding:8px 12px}
   /* legenda com as mesmas cores da tabela */
   .legc{border:1px solid var(--linha);padding:12px 14px 14px}

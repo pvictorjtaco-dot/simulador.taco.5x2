@@ -337,7 +337,9 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 .alertas li b{color:#A9500F}
 .linhareg select{min-width:0;width:100%;text-overflow:ellipsis}.linhareg>*{min-width:0}
 @media (max-width:600px){.linhareg select{font-size:14px;padding-left:8px;padding-right:22px}}
-.sim .simt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+/* botões sempre à esquerda e em linha própria: o texto muda de tamanho com o turno e não pode empurrá-los */
+.horpad .sim .cab{flex-direction:column;align-items:flex-start;gap:8px}
+.sim .simt{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .sim .simt .seg button{height:32px;padding:0 12px;font-size:13px}
 /* etapa 4: domingo como 1ª coluna (proposta A aprovada) */
 .reg .d.dom{background:#F7F8FA}
@@ -416,7 +418,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
   .tturnos tr.acoes-col th{height:0;padding:0 8px}.tturnos tr.acoes-col .mini{padding:4px 0 8px}
   .tturnos td{padding:6px 4px 6px 8px}.par input{height:38px;font-size:16px;text-align:center}
   .tturnos .hrs{margin-top:2px;font-size:11px}
-  .horpad .sim .simt{justify-content:flex-start;gap:6px}.sim .simt .seg button{height:30px;padding:0 10px;font-size:12px}
+  .sim .simt .seg button{height:30px;padding:0 10px;font-size:12px}
   .horpad table{min-width:0}.horpad th,.horpad td{font-size:10.5px;padding:4px 0}.horpad td small{font-size:10.5px}
   .horpad tr>th:first-child{width:46px;font-size:10.5px}.horpad tr:first-child th{font-size:10.5px}
   .horpad tr:first-child th:last-child,.horpad td.tot{width:34px}
@@ -497,7 +499,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
   .capa-hero .boas{font-size:28px}
 }
 @media screen and (max-width:350px){
-  .legc h3:first-child + ul{grid-template-columns:1fr 1fr}.btn{padding:0 10px;gap:6px}.horpad .rola table{min-width:330px}.seg.cheio button{font-size:12px}
+  .legc h3:first-child + ul{grid-template-columns:1fr 1fr}.btn{padding:0 10px;gap:6px}.horpad .rola table{min-width:330px}.horpad .sim .simd{font-size:12px;letter-spacing:-.2px;white-space:nowrap}.seg.cheio button{font-size:12px}
 }
 
 </style>
@@ -1174,7 +1176,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   function hDur(x) { var m = Math.round(x * 60), hh = Math.floor(m / 60), mm = m % 60; return hh + 'h' + (mm ? String(mm).padStart(2, '0') : ''); }
   function intervaloTxt(par) { var a = min(par[0]), b = min(par[1]); if (a == null || b == null) return ''; var s = b - a; if (s <= 0) s += 1440; return s > 360 ? (+S.intervalo === 60 ? '1h' : +S.intervalo === 90 ? '1h30' : '2h') : s > 240 ? '15 min' : '—'; }
   function simulacao(tipo, hh, domFechado, titulo) {
-    var T = S.simT === 'I' || S.simT === 'N' ? S.simT : 'M', NOMET = { M: 'manhã', I: 'intermediário', N: 'noite' };
+    var T = S.simT === 'I' || S.simT === 'N' ? S.simT : 'M', NOMET = { M: 'da manhã', I: 'do intermediário', N: 'da noite' };
     var ehRua = tipo === 'rua', domAb = !ehRua || !domFechado;
     var CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     var fixa = ehRua ? 3 : 2, varia = ehRua ? 5 : 4;
@@ -1198,7 +1200,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var pior = Math.max.apply(null, sems.map(function (w) { return w.tot; })), folga = LIMITE - pior, ok = folga >= -0.001 && maior <= 6;
     var res = ok ? hDur(pior) + ' por semana · ' + (folga < 0.01 ? 'no limite de ' + LIMITE + 'h' : hDur(folga) + ' abaixo do limite') + ' · até ' + maior + ' dias seguidos'
       : (folga < -0.001 ? hDur(-folga) + ' acima do limite de ' + LIMITE + 'h' : 'Mais de 6 dias seguidos') + ' · revise os horários';
-    return '<div class="sim"><div class="cab"><b>' + (titulo || 'Exemplo') + '</b><span class="simt"><span class="seg" role="group" aria-label="Turno simulado">' + ['M', 'I', 'N'].map(function (t) { return '<button type="button" data-simt="' + t + '" aria-pressed="' + (t === T) + '">' + { M: 'Manhã', I: 'Intermediário', N: 'Noite' }[t] + '</button>'; }).join('') + '</span>vendedor da ' + NOMET[T] + ' · folga fixa ' + (ehRua ? 'quarta' : 'terça') + '</span></div>' +
+    return '<div class="sim"><div class="cab"><b>' + (titulo || 'Exemplo') + '</b><span class="simt"><span class="seg" role="group" aria-label="Turno simulado">' + ['M', 'I', 'N'].map(function (t) { return '<button type="button" data-simt="' + t + '" aria-pressed="' + (t === T) + '">' + { M: 'Manhã', I: 'Intermediário', N: 'Noite' }[t] + '</button>'; }).join('') + '</span><span class="simd">vendedor ' + NOMET[T] + ' · folga fixa ' + (ehRua ? 'quarta' : 'terça') + '</span></span></div>' +
       '<div class="rola"><table><tr><th></th>' + CURTO.map(function (d) { return '<th>' + d + '</th>'; }).join('') + '<th>Total</th></tr>' + sems.map(function (w) { return w.html; }).join('') + '</table></div>' +
       '<p class="res ' + (ok ? 'bom' : 'ruim') + '">' + res + '</p></div>';
   }

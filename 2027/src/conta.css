@@ -1,6 +1,15 @@
 /* login, minhas escalas e acessos */
 .st-nuvem{font-size:12px;color:#AEB6C2;white-space:nowrap}.st-nuvem[data-e=fora],.st-nuvem[data-e=conflito]{color:#FFCD28}
-.capa-hero .mini{font-size:14px}
+/* entrada: login sobre a capa */
+.capa-login{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative;background:#0C1524 url(jeans.jpg) center/cover}
+.capa-login::before{content:'';position:absolute;inset:0;background:rgba(12,21,36,.45)}.capa-login .faixa{position:relative}
+.capa-login .meio{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:32px 16px}
+.capa-login .meio>img{height:72px}.capa-login h1{color:#fff;font-size:44px;text-align:center}
+.cx{background:#fff;width:100%;max-width:400px;padding:32px;display:flex;flex-direction:column;gap:16px}.cx .obs{text-align:center}.cx .msg{margin:0}
+.pe-login{display:flex;justify-content:center;gap:24px}.pe-login .mini:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+/* explicação, depois de entrar */
+.boasv{max-width:1080px;margin:0 auto;padding:56px 32px;display:flex;flex-direction:column;gap:30px}.boasv h1{font-size:52px;margin-top:8px}.boasv .lead{font-size:18px;margin:10px 0 0}.boasv .msg{margin:0}
+.comecar{height:56px!important;padding:0 32px!important;font-size:17px!important}
 .conta{max-width:960px;margin:0 auto;padding:40px 32px 64px}.conta.estreita{max-width:520px}
 .conta .palco{gap:24px}.conta.estreita .palco h1{font-size:38px}
 .conta .mini{align-self:flex-start;font-size:13px}.conta .g{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -29,6 +38,8 @@
 .barra-nuvem{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--ink);color:#fff;border-top:4px solid var(--ama);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}
 .barra-nuvem p{margin:0;font-size:14px}.barra-nuvem .btn{border-color:#fff}
 @media screen and (max-width:640px){
+  .capa-login .meio{gap:18px}.capa-login .meio>img{height:46px}.capa-login h1{font-size:30px}.cx{padding:22px}
+  .boasv{padding:24px 16px;gap:18px}.boasv h1{font-size:32px}.boasv .lead{font-size:15px}.comecar{width:100%;height:48px!important}
   .conta{padding:0}.conta .palco{padding:20px 16px 32px}.conta.estreita .palco h1{font-size:30px}
   .escs li{grid-template-columns:1fr auto}.escs li .btn{grid-column:auto}.escs:not(.acs) li .tag{order:3}
   .escs.acs li{grid-template-columns:1fr auto}.escs.acs li .g{grid-column:1/-1;justify-content:flex-start}.escs.acs li .g:empty{display:none}

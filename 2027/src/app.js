@@ -269,6 +269,7 @@
     var E = {
       y: S.ano, m: S.mes, vig: C.dn(S.ano, 1, 1), tipo: S.tipo, counts: counts, nomes: nomes(), pct: S.pct, status: status, feriados: fer,
       fixos: S.esc.fixos, tfix: S.esc.tfix, overrides: S.esc.ov, semI: !S.usaI, jornada: +S.jornada,
+      janela: function (code, d) { var v = S.h[tipoDia(d - f + 1)][TURNO_UI[code]], a = min(v[0]), b = min(v[1]); return a == null || b == null ? null : [a, b <= a ? b + 1440 : b]; },
       horasDe: function (code, d) { var t = tipoDia(d - f + 1); return horasTrab(S.h[t][TURNO_UI[code]]); }
     };
     return C.gerar(E);
@@ -494,7 +495,7 @@
       '<button type="button" class="btn peq" data-refazer title="Apaga os ajustes feitos à mão e monta a escala de novo com os mesmos dados.">Refazer escala</button>' +
       '<button type="button" class="btn peq" data-restaurar title="Desfaz as mudanças feitas nos dias do cabeçalho (feriado, horário de domingos e feriados, loja fechada).">Restaurar datas do mês</button>' +
       '<button type="button" class="btn peq" data-imprimir>Imprimir</button><button type="button" class="btn peq" data-excel>' + ICO_DL + 'Baixar Excel</button></div>' +
-      '<div class="g" style="align-items:center">' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + '<button type="button" class="btn cta" data-ir="fim">Concluir escala' + ARROW_R + '</button></div></div>';
+      '<div class="g" style="align-items:center">' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + (nAl ? '<span class="bloq" role="status">Para concluir, resolva ' + (nAl === 1 ? 'o ponto' : 'os ' + nAl + ' pontos') + ' de atenção.</span><button type="button" class="btn off" disabled>Concluir escala' + ARROW_R + '</button>' : '<button type="button" class="btn cta" data-ir="fim">Concluir escala' + ARROW_R + '</button>') + '</div></div>';
     var corpo = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">Etapa 5 · Escala</span><h1>Escala de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '</h1><p class="lead" style="margin:0">' + h(S.loja) + ' · ' + (rua() ? 'loja de rua' : 'shopping') + ' · semana de segunda a domingo</p></div>' + volta + '</div>' +
       kpis + ferr + ajuda + tabela + leg + acoes + conf + alertas;
     return topo('Etapa 5 de 5 · Escala') + '<main class="moldura larga escala"><section class="palco rise" style="width:100%">' + corpo + '</section></main>';
@@ -515,7 +516,8 @@
     var faltam = sems.filter(function (x) { return x !== w && !conferida(R, x); });
     var abas = '<div class="semanas" role="group" aria-label="Semana">' + sems.map(function (x, i) {
       var ok = conferida(R, x), m = diasDe(x).filter(R.inM), a = m[0] - f + 1, b = m[m.length - 1] - f + 1;
-      return '<button type="button" data-sem="' + i + '" aria-pressed="' + (i === e.sem) + '" class="' + (ok ? 'ok' : '') + '" aria-label="Semana ' + (i + 1) + ', dias ' + a + ' a ' + b + (ok ? ', conferida' : '') + '"><b>' + (ok ? '✓' : 'S' + (i + 1)) + '</b><small>' + (a === b ? a : a + '–' + b) + '</small></button>';
+      var pt = R.alerts.some(function (al) { return al.d >= x && al.d < x + 7; });
+      return '<button type="button" data-sem="' + i + '" aria-pressed="' + (i === e.sem) + '" class="' + (pt ? 'pt' : ok ? 'ok' : '') + '" aria-label="Semana ' + (i + 1) + ', dias ' + a + ' a ' + b + (pt ? ', com ponto de atenção' : '') + (ok ? ', conferida' : '') + '"><b>' + (ok && !pt ? '✓' : 'S' + (i + 1) + (pt ? ' <i class="pend"></i>' : '')) + '</b><small>' + (a === b ? a : a + '–' + b) + '</small></button>';
     }).join('') + '</div>';
     var th = dias.map(function (d) {
       if (!R.inM(d)) return '<th class="d"></th>';
@@ -536,15 +538,25 @@
     }).join('');
     var pe = '<tfoot><tr><td class="rt">Na loja</td>' + dias.map(function (d) { var cv = R.inM(d) && R.cover[d]; return '<td>' + (cv ? cv.tot : R.inM(d) ? '–' : '') + '</td>'; }).join('') + '<td></td></tr></tfoot>';
     var als = R.alerts.filter(function (a) { return a.d >= w && a.d < w + 7; });
-    var alertas = als.length ? '<details class="avs"><summary>' + als.length + (als.length === 1 ? ' ponto de atenção' : ' pontos de atenção') + ' nesta semana</summary><ul>' + als.map(function (a) { return '<li>' + h(a.txt) + '</li>'; }).join('') + '</ul></details>' : '<p class="limpa">Nenhum ponto de atenção nesta semana.</p>';
-    var leg = '<p class="legc"><b>M</b> manhã' + (S.usaI ? ' · <b>I</b> intermediário' : '') + ' · <b>N</b> noite · <b>FF</b> folga fixa · <b>FG</b> folga variável · <b>FC</b> compensatória · ' + (rua() ? '<b>FD</b> domingo fechado' : '<b>FE</b> feriado na folga fixa') + ' · <b>–</b> loja fechada</p>';
+    var alertas = als.length ? '<details class="avs"' + (!faltam.length && conferida(R, w) ? ' open' : '') + '><summary>' + als.length + (als.length === 1 ? ' ponto de atenção' : ' pontos de atenção') + ' nesta semana</summary><ul>' + als.map(function (a) { return '<li>' + h(a.txt) + '</li>'; }).join('') + '</ul></details>' : '<p class="limpa">Nenhum ponto de atenção nesta semana.</p>';
+    function sig(L) { return '<ul>' + L.map(function (x) { return '<li><i class="' + x[0] + '">' + x[1] + '</i>' + x[2] + '</li>'; }).join('') + '</ul>'; }
+    var leg = '<section class="legc" aria-label="Legenda"><h3>Trabalha</h3>' + sig([['tr', 'M', 'Manhã']].concat(S.usaI ? [['tr', 'I', 'Intermediário']] : [], [['tr', 'N', 'Noite']])) +
+      '<h3>Não trabalha</h3>' + sig([['FG', 'FG', 'Folga variável'], ['FC', 'FC', 'Compensatória']].concat(rua() ? [['FD', 'FD', 'Domingo fechado']] : [['FF', 'FF', 'Folga fixa'], ['FE', 'FE', 'Feriado na folga']], [['X', '–', 'Loja fechada']])) +
+      '<h3>Marcas</h3>' + sig([['pt av', '', 'Ponto de atenção'], ['pt mao', '', 'Ajuste à mão']]) + '</section>';
     var conf = e.confirma ? '<div class="confirma" role="alertdialog" aria-label="Voltar para o início"><div><b>Voltar para a etapa 1?</b><p>Seus dados continuam preenchidos. Se mudar algum, a escala é refeita e os ajustes à mão se perdem.</p></div><div class="g"><button type="button" class="btn peq" style="background:transparent;color:#fff" data-confirma="nao">Cancelar</button><button type="button" class="btn cta peq" data-confirma="sim">Sim, voltar</button></div></div>' : '';
     var mais = '<details class="mais"><summary>Mais opções</summary><div class="g"><button type="button" class="btn peq" data-excel>Baixar Excel</button><button type="button" class="btn peq" data-editar>Editar dados</button><button type="button" class="btn peq" data-refazer>Refazer escala</button><button type="button" class="btn peq" data-restaurar>Restaurar datas</button></div>' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + '</details>';
-    var rod = '<div class="rodape"><button type="button" class="btn" data-ir="folgas" aria-label="Voltar para Folgas">' + ARROW_L + 'Voltar</button><button type="button" class="btn cta" data-confere>' + (faltam.length ? 'Semana conferida' : 'Concluir escala') + ARROW_R + '</button></div>';
+    var nAl = R.alerts.length, revisar = !faltam.length && conferida(R, w) && nAl > 0, outra = revisar && semanaComPonto(R) >= 0;
+    var rod = '<div class="rodape">' + (revisar ? '<span class="bloq" role="status">Para concluir, resolva ' + (nAl === 1 ? 'o ponto' : 'os ' + nAl + ' pontos') + ' de atenção.</span>' : '') + '<button type="button" class="btn" data-ir="folgas" aria-label="Voltar para Folgas">' + ARROW_L + 'Voltar</button>' + (revisar && !outra ? '<button type="button" class="btn off" disabled>Concluir escala' + ARROW_R + '</button>' : '<button type="button" class="btn cta" data-confere>' + (outra ? 'Próxima com ponto' : faltam.length || nAl ? 'Semana conferida' : 'Concluir escala') + ARROW_R + '</button>') + '</div>';
     return topo('Etapa 5 de 5 · Escala') + '<main class="moldura escala">' + lado(4, '') + '<section class="palco"><div class="cabe"><div><h1>' + MESES[S.mes - 1] + ' de ' + S.ano + '</h1><p class="lead">' + h(S.loja) + ' · ' + feitas + ' de ' + sems.length + ' semanas conferidas</p></div><button type="button" class="btn peq" data-desfazer' + (e.hist.length ? '' : ' disabled') + '>Desfazer</button></div>' +
       abas + '<h2 class="subt">Semana ' + (e.sem + 1) + ' · ' + C.fmt(noMes[0]) + (noMes.length > 1 ? ' a ' + C.fmt(noMes[noMes.length - 1]) : '') + '</h2>' +
       '<table class="esc sem"><thead><tr><th class="nome"></th>' + th + '<th class="hs">Horas</th></tr></thead><tbody>' + corpo + '</tbody>' + pe + '</table><p class="obs">Toque no dia para trocar a folga, no nome para mudar turno e folga fixa, e na data para mudar o horário.</p>' +
       alertas + leg + mais + conf + rod + folhaCel(R, AV) + '</section></main>';
+  }
+  /* próxima semana, depois da atual, que ainda tem ponto de atenção (-1 = nenhuma outra) */
+  function semanaComPonto(R) {
+    var n = R.weeks.length;
+    for (var k = 1; k < n; k++) { var j = (S.esc.sem + k) % n, w = R.weeks[j]; if (R.alerts.some(function (a) { return a.d >= w && a.d < w + 7; })) return j; }
+    return -1;
   }
   function folhaCel(R, AV) {
     var e = S.esc, f = R.first, p;
@@ -567,11 +579,10 @@
 
   /* ---------- escala concluída ---------- */
   function telaFim() {
-    var R = gerar(), n = R.alerts.length, prox = +S.mes < 12 ? MESES[+S.mes] : +S.ano < ANOS[ANOS.length - 1] ? MESES[0] : '';
+    var R = gerar(), prox = +S.mes < 12 ? MESES[+S.mes] : +S.ano < ANOS[ANOS.length - 1] ? MESES[0] : '';
     return '<main class="capa-hero fim"><div class="in"><img src="logo-taco-branco.png" alt="TACO"><span class="selo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M6 16l6 6L24 8" stroke="currentColor" stroke-width="3"/></svg></span>' +
       '<h1>Escala concluída</h1><p class="qual">' + MESES[S.mes - 1] + ' de ' + S.ano + ' · ' + h(S.loja) + ' · ' + R.people.length + ' pessoas</p>' +
       '<p>Obrigado por cuidar da escala da sua equipe.<br>Agora é baixar, imprimir e colar no mural.</p><p class="boas">Boas vendas!</p>' +
-      (n ? '<p class="resta">A escala ficou com ' + n + (n === 1 ? ' ponto' : ' pontos') + ' de atenção. <button type="button" data-ir="escala">Rever</button></p>' : '') +
       '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button>' + (S.esc.xmsg ? '<span class="msg" role="status">' + h(S.esc.xmsg) + '</span>' : '') +
       '<div class="g"><button type="button" class="btn peq vz" data-ir="escala">' + ARROW_L + 'Voltar à escala</button>' + (prox ? '<button type="button" class="btn peq vz" data-prox>Montar ' + prox.toLowerCase() + '</button>' : '') + '</div></div></main>';
   }
@@ -584,7 +595,7 @@
       if (a.pid) {
         var p = R.people.filter(function (x) { return x.id === a.pid; })[0]; if (!p) return;
         var t = tira(p, a.txt); (pes[a.pid] = pes[a.pid] || []).push(t.charAt(0).toUpperCase() + t.slice(1));
-        if (['Jornada', 'Domingo', 'Feriado', 'Pico', 'Sábado'].indexOf(a.tipo) >= 0) marca(a.pid, a.d);
+        if (['Jornada', 'Domingo', 'Feriado', 'Pico', 'Sábado', 'Descanso'].indexOf(a.tipo) >= 0) marca(a.pid, a.d);
         return;
       }
       (dia[a.d] = dia[a.d] || []).push(a.txt.replace(/^[^:]+: /, '').replace(/^./, function (x) { return x.toUpperCase(); }));
@@ -612,8 +623,8 @@
   function popover(R, p, d, c) {
     var dia = d - R.first + 1, idx = R.days.indexOf(d), lado = idx > R.days.length / 2 ? 'dir' : 'esq';
     var t = R.turnoFixo[p.id];
-    var ops = [[t, TURNO_UI[t], 'Trabalha no turno da ' + TURNO_NOME[TURNO_UI[t]]], ['FG', 'FG', 'Folga variável'], ['FC', 'FC', 'Folga compensatória'], ['FE', 'FE', 'Feriado na folga fixa']];
-    if (!rua()) ops.splice(1, 0, ['FF', 'FF', 'Folga fixa']);
+    var ops = ['A', 'I', 'F'].filter(function (x) { return x !== 'I' || S.usaI || t === 'I'; }).map(function (x) { return [x, TURNO_UI[x], 'Trabalha ' + (x === 'A' ? 'de manhã' : x === 'I' ? 'no intermediário' : 'à noite') + (x === t ? ' · turno fixo' : ' só neste dia')]; }).concat([['FG', 'FG', 'Folga variável'], ['FC', 'FC', 'Folga compensatória'], ['FE', 'FE', 'Feriado na folga fixa']]);
+    if (!rua()) ops.splice(ops.length - 3, 0, ['FF', 'FF', 'Folga fixa']);
     var sub = c === 'FF' ? 'Hoje: folga fixa. Para mudar o dia fixo de toda semana, use a coluna Fixa.' : 'Hoje: ' + nomeCod(c) + '.';
     return '<div class="pop ' + lado + '" role="dialog" aria-label="Trocar o dia"><div class="t"><span>' + h(p.label) + ' · ' + DOWS[C.dowOf(d)].toLowerCase() + ' ' + dia + '/' + S.mes + '</span><button type="button" class="x" style="width:28px;height:28px" data-fechapop aria-label="Fechar">×</button></div><div class="s">' + h(sub) + '</div>' +
       ops.map(function (o) { return '<button type="button" class="op' + (o[0] === c ? ' at' : '') + '" data-op="' + p.id + '|' + d + '|' + o[0] + '"><span class="cd">' + o[1] + '</span>' + o[2] + '</button>'; }).join('') + '</div>';
@@ -673,7 +684,8 @@
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();
   }
-  function pronta() { return !!S.esc && liberada('escala'); }
+  /* só conclui sem nenhum ponto de atenção */
+  function pronta() { return !!S.esc && liberada('escala') && !gerar().alerts.length; }
   function ir(t, rolar) {
     if (t === 'escala' && !S.esc) return;
     if (t === 'fim' && !pronta()) return;
@@ -751,6 +763,7 @@
     var e = S.esc, R = gerar(), n = R.weeks.length;
     e.ok = e.ok || {}; e.ok[R.weeks[e.sem]] = retrato(R, R.weeks[e.sem]);
     for (var k = 1; k < n; k++) { var j = (e.sem + k) % n; if (!conferida(R, R.weeks[j])) { e.sem = j; render(); window.scrollTo(0, 0); return; } }
+    if (R.alerts.length) { var sp = semanaComPonto(R); if (sp >= 0) { e.sem = sp; window.scrollTo(0, 0); } render(); return; }
     ir('fim');
   }
   document.addEventListener('keydown', function (ev) {

@@ -346,6 +346,150 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 .card .leg{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#5B6472;margin:-4px 0 4px;flex-wrap:wrap}
 @media (max-width:600px){.reg .d.dom + .d{border-left:1px solid var(--linha)}}
 
+/* ===== escala concluída (todas as telas) ===== */
+.capa-hero.fim{min-height:100vh;min-height:100svh}
+.fim .in{gap:16px;max-width:640px}
+.fim img{height:44px;margin-bottom:14px}
+.fim .selo{width:64px;height:64px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center}
+.fim .qual{font-size:16px;font-weight:600;color:#fff}
+.fim .boas{font-family:var(--tit);font-size:32px;font-weight:300;color:var(--ama)}
+.fim .resta{font-size:14px;border:1px solid rgba(255,255,255,.35);padding:8px 14px}
+.fim .resta button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;color:#fff}
+.fim .resta button:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+.fim .g{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.fim .vz{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.fim .vz:hover{background:#fff;color:var(--ink)}
+.pend{display:inline-block;width:7px;height:7px;border-radius:50%;background:#F57D32;vertical-align:1px}
+
+/* ===== versão de celular (mesma medida de MQ no app.js) ===== */
+@media screen and (max-width:640px){
+  /* topo em uma linha e etapas na horizontal */
+  .top{padding:0 16px;min-height:50px;flex-wrap:nowrap}
+  .top .marca img{height:18px}.top .marca .sep,.top .marca span:last-child{display:none}
+  .top .dir{gap:12px}.top .sub{font-size:12px}
+  .btn-ajuda{height:32px;padding:0 10px;font-size:12px;gap:6px}.btn-ajuda i{width:15px;height:15px;font-size:10px;border-width:1px}
+  .faixa{height:4px}
+  .moldura,.moldura.larga{padding:0;gap:0}
+  .lado{gap:0}.dica{display:none}
+  .etapas{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;padding:10px 8px 8px;border-bottom:1px solid var(--linha)}
+  .etapas li{min-height:0;justify-content:center;text-align:center;flex-direction:column;gap:3px}
+  .etapas button{flex-direction:column;gap:3px;padding:0 6px}
+  .etapas .box{width:24px;height:24px;font-size:13px;margin:0 auto}
+  .etapas .box svg{width:11px;height:11px}
+  .etapas b{font-size:11px;line-height:1.2}.etapas small{display:none}
+  .etapas li:not(:last-child)::after{left:calc(50% + 16px);top:11px;width:calc(100% - 32px);height:2px}
+  .palco,.escala .palco{padding:18px 16px 0;gap:16px}
+  .palco .olho{display:none}
+  .palco h1{font-size:27px}.lead{font-size:14px;line-height:20px}
+
+  /* campos com 16px: abaixo disso o iPhone dá zoom sozinho */
+  .campo{font-size:13px;gap:4px}
+  .campo input,.campo select,.inp,.linhareg select{height:42px;font-size:16px;padding:0 10px}
+  .btn{height:42px;padding:0 16px;font-size:14px;gap:8px}.btn.peq{height:36px;padding:0 12px;font-size:13px}
+  .grade3{gap:12px}.tiles{gap:10px}
+  .tile{padding:10px 12px;gap:2px}.tile.sel{padding:9px 11px}.tile b{font-size:15px}.tile span{font-size:12px;line-height:16px}
+  .card,.horpad{padding:14px;gap:10px}.card h3{font-size:15px}
+  .escuro{padding:14px;gap:8px}.escuro .lista{grid-template-columns:1fr;gap:6px}
+  .dt{padding:6px 10px;gap:10px}.dt big{font-size:22px;min-width:28px}.dt b{font-size:13px}
+  .linhareg{border-bottom:1px solid var(--linha);padding-bottom:10px}
+
+  /* avançar sempre à mão, no pé da tela */
+  .rodape{position:sticky;bottom:0;z-index:20;background:#fff;margin:0 -16px;padding:10px 16px;justify-content:space-between}
+  .rodape .bloq{font-size:12px;max-width:170px}
+  .rodape .dir{flex-wrap:nowrap;gap:10px}
+
+  /* equipe */
+  .resumo{grid-template-columns:repeat(6,1fr);gap:4px}.resumo div{padding:6px 2px;text-align:center;border-top-width:3px}
+  .resumo b{font-size:22px}.resumo span{font-size:9.5px;letter-spacing:-.1px}
+  .adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.adds b{grid-column:1/-1;margin:0;font-size:13px}
+  .adds .addc{height:34px;padding:0 6px;font-size:12px;justify-content:center;gap:4px}.adds .addc svg{width:10px;height:10px}
+  .pessoa{padding:4px 0;grid-template-columns:minmax(0,1fr) 124px 28px}.pessoa .inp{height:38px}.pessoa .x{width:28px;height:38px}.pessoa select.inp{padding:0 0 0 6px}
+  .pessoa .cg{gap:6px}.pessoa .cg input{min-width:0}
+  .vazio{padding:26px 14px}.vazio h2{font-size:24px}.nota{margin:0;font-size:12px}
+
+  /* turnos: um tipo de dia por vez */
+  .barra{padding:8px 10px;gap:8px 12px;justify-content:space-between}
+  .chk{padding:8px 10px;font-size:13px;gap:8px}.chk.on{padding:7px 9px}
+  .campo.linha select{height:36px;padding:0 2px 0 6px}.barra .chk{padding:6px 8px;gap:6px}.barra .chk.on{padding:5px 7px}
+  .seg.cheio{display:flex}.seg.cheio button{flex:1;height:38px;padding:0 4px;font-size:13px}
+  .tturnos{min-width:0;table-layout:fixed}.tturnos tr>:first-child{width:104px}.tturnos .rot{padding-left:8px}.tturnos .rot b{font-size:14px}
+  .tturnos th{padding:0 8px 4px}.tturnos th.col b{display:none}
+  .tturnos tr.acoes-col th{height:0;padding:0 8px}.tturnos tr.acoes-col .mini{padding:4px 0 8px}
+  .tturnos td{padding:6px 4px 6px 8px}.par input{height:38px;font-size:16px;text-align:center}
+  .tturnos .hrs{margin-top:2px;font-size:11px}
+  .horpad .sim .simt{justify-content:flex-start;gap:6px}.sim .simt .seg button{height:30px;padding:0 10px;font-size:12px}
+  .horpad table{min-width:0}.horpad th,.horpad td{font-size:10.5px;padding:4px 0}.horpad td small{font-size:10.5px}
+  .horpad tr>th:first-child{width:46px;font-size:10.5px}.horpad tr:first-child th{font-size:10.5px}
+  .horpad tr:first-child th:last-child,.horpad td.tot{width:34px}
+  .horpad .res{font-size:12px}
+
+  /* folgas: um dia por linha */
+  .reg{grid-template-columns:1fr}
+  .reg .d,.reg .d:nth-child(n+4){display:grid;grid-template-columns:1fr 74px auto;gap:0 10px;padding:7px 10px;border-left:0;border-top:1px solid var(--linha)}
+  .reg .d:first-child{border-top:0}.reg .d.dom + .d{border-left:0;border-top:2px solid #C4C9D1}
+  .reg .d b{justify-self:start}.reg .n input{font-size:24px}.reg .n small{font-size:14px}
+  .reg .bt button{width:36px;height:34px}
+  .reg .d.dom small.k{grid-column:1/-1;max-width:none;text-align:left}
+  .card .leg{font-size:12px;gap:2px}.medidor{height:8px}
+
+  /* escala por semana */
+  .cabe{display:flex;justify-content:space-between;align-items:center;gap:10px}.cabe .lead{font-size:13px}
+  .semanas{display:flex;gap:4px}
+  .semanas button{flex:1;border:1px solid #C4C9D1;background:#fff;height:42px;padding:0;line-height:1.15}
+  .semanas b{display:block;font-size:13px}.semanas small{font-size:10.5px;color:var(--cinza)}
+  .semanas .ok{border-color:#5C8A1E;color:#3F6B12;background:#F4FAEA}
+  .semanas [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.semanas [aria-pressed=true] small{color:#C9CED6}
+  .subt{font-family:inherit;font-size:15px;font-weight:700;margin-bottom:-8px}
+  .esc.sem{table-layout:fixed;border-spacing:2px;margin:0 -2px;width:calc(100% + 4px)}
+  .esc.sem th{padding:0}.esc.sem th.nome,.esc.sem td.nome{width:86px;min-width:0;padding:0}
+  .esc.sem th.hs{width:34px;font-size:10px;text-align:center}
+  .esc.sem th.d{width:auto}
+  .esc.sem th.d button{all:unset;cursor:pointer;display:block;width:100%;padding:5px 0 6px;font-size:10px;text-align:center;position:relative;line-height:1.15}
+  .esc.sem th.d big{font-size:15px}.esc.sem th.d .pend{position:absolute;top:2px;right:2px;width:6px;height:6px}
+  .esc.sem td.nome button{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;height:38px;padding:3px 4px 0 7px;border-left:3px solid var(--c);overflow:hidden}
+  .esc.sem td.nome b{font-size:13px;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .esc.sem td.nome small{font-size:10.5px;display:block;line-height:1.3}
+  .esc.sem td.c{width:auto;height:38px;font-size:12px}.esc.sem td.c.tr{background:#F4F5F7;color:var(--cinza)}
+  .esc.sem td.hs{text-align:center;font-size:11px;font-weight:700}.esc.sem td.hs.alto{background:var(--pink);color:#fff}
+  .esc.sem tfoot td.rt{padding-left:7px}
+  .esc.sem button:focus-visible{outline:2px solid var(--azul2);outline-offset:-2px}
+  .obs{font-size:12px}
+  .avs,.mais{border:1px solid var(--linha);padding:10px 12px}.avs{border-left:3px solid #F57D32}
+  .avs summary,.mais summary{font-size:13px}.avs ul{margin:8px 0 0;padding-left:16px;font-size:13px}.avs li{margin:3px 0}
+  .limpa{margin:0;font-size:13px;font-weight:600;color:#3F6B12;background:#EEF6E0;padding:8px 12px}
+  .legc{margin:0;font-size:11px;line-height:17px;color:var(--cinza)}.legc b{color:var(--ink)}
+  .mais .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mais .msg{display:block;margin-top:8px}
+  .confirma{padding:14px;gap:12px}.confirma p{font-size:13px}.confirma .g{display:flex;gap:8px}
+
+  /* painel que sobe do pé da tela */
+  .veu{position:fixed;inset:0;background:rgba(12,21,36,.45);z-index:50}
+  .pop.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:51;width:auto;max-height:80vh;overflow:auto;border:0;border-top:4px solid var(--pink);padding:14px 16px 20px}
+  .sheet .t{font-size:16px}.sheet .t .x{width:36px!important;height:36px!important;margin:-4px -8px -4px 0}.sheet .s{font-size:13px}
+  .sheet button.op,.sheet button.op.at{min-height:42px;font-size:14px;padding:8px 10px}
+  .sheet .grade2{grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.sheet .grade2>:only-child{grid-column:1/-1}
+  .sheet .av{border-left:3px solid #F57D32;padding:2px 0 2px 10px;margin-top:12px;font-size:13px}
+  .sheet .av b{font-size:12px;color:#A9500F}.sheet .av p{margin:2px 0}
+
+  /* capa, ajuda e conclusão */
+  .capa-hero{min-height:0}.capa-hero .in{padding:44px 20px;gap:12px}
+  .capa-hero:not(.fim) img{height:52px}.capa-hero .olho{font-size:10px;letter-spacing:1.5px}.capa-hero .olho + .olho{display:none}
+  .capa-hero h1{font-size:36px}.capa-hero p{font-size:15px}
+  .capa-hero .in>.btn.cta{height:46px!important;padding:0 22px!important;font-size:15px!important}
+  .capa-sec{padding:26px 16px;gap:12px}.capa-sec h2{font-size:26px}.capa-sec.mural{display:none}
+  .passos{grid-template-columns:1fr;gap:6px}
+  .passos li{display:grid;grid-template-columns:26px 64px 1fr;align-items:baseline;padding:10px 12px;border-top:0;border-left:4px solid var(--c)}
+  .passos big{font-size:20px}.passos b{font-size:14px}.passos span{font-size:13px}
+  .pe{padding:14px 16px;font-size:12px;gap:4px}
+  .abas{flex-wrap:nowrap;overflow-x:auto}.abas button{white-space:nowrap;padding:8px 10px;font-size:13px}
+  .moldura>.palco:only-child{padding-bottom:24px}
+  .cards li{padding:12px}.cards b{font-size:14px}.cards span{font-size:13px;line-height:19px}
+  .capa-hero.fim img{height:34px}.fim .selo{width:54px;height:54px}.fim .boas{font-size:28px}.capa-hero .qual{font-size:14px}
+  .capa-hero .boas{font-size:28px}.capa-hero .resta{font-size:13px}
+}
+@media screen and (max-width:350px){
+  .rodape{flex-wrap:nowrap}.btn{padding:0 10px;gap:6px}.horpad .rola table{min-width:330px}.seg.cheio button{font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -986,10 +1130,13 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   if (!S.hrua) { if (S.tipo === 'rua' && JSON.stringify(S.h) === JSON.stringify(horarioPadrao('shop'))) S.h = horarioPadrao('rua'); S.hrua = true; }
   S.jornada = LIMITE; /* limite semanal fixo de 42h */
   S.msg = '';
-  function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
+  function salvar() { try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
   /* ---------- utilidades ---------- */
   function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* celular: telas próprias (escala por semana, um tipo de dia por vez nos turnos) */
+  var MQ = window.matchMedia('screen and (max-width:640px)');
+  function noCel() { return MQ.matches; }
   function nDias() { return new Date(Date.UTC(S.ano, S.mes, 0)).getUTCDate(); }
   function primeiro() { return C.dn(S.ano, S.mes, 1); }
   function min(t) { if (!t) return null; var p = String(t).split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
@@ -1304,18 +1451,26 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       (S.msg ? '<span class="msg ' + (S.msgOk ? 'ok' : 'ruim') + '" role="status">' + h(S.msg) + '</span>' : '') +
       (S.equipe.length ? '<div>' + S.equipe.map(function (p) {
         return '<div class="pessoa"><span class="cg" style="--c:' + CARGOS[p.cargo].cor + '"><input id="nm-' + p.id + '" class="inp' + (String(p.nome).trim() ? '' : ' erro') + '" style="flex:1" type="text" value="' + h(p.nome) + '" placeholder="Digite o nome" aria-label="Nome" data-nome="' + p.id + '"></span>' +
-          '<select class="inp" aria-label="Cargo" data-cargo="' + p.id + '">' + CARGOS.map(function (c, i) { return '<option value="' + i + '"' + (p.cargo === i ? ' selected' : '') + '>' + c.nome + '</option>'; }).join('') + '</select>' +
+          '<select class="inp" aria-label="Cargo" data-cargo="' + p.id + '">' + CARGOS.map(function (c, i) { return '<option value="' + i + '"' + (p.cargo === i ? ' selected' : '') + '>' + (noCel() ? ['Gerente', 'Subgerente', 'Vendedor', 'Caixa', 'Auxiliar'][i] : c.nome) + '</option>'; }).join('') + '</select>' +
           '<button type="button" class="x" data-rm="' + p.id + '" aria-label="Remover ' + h(p.nome || 'pessoa') + '">×</button></div>';
       }).join('') + '</div><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="btn peq" style="cursor:pointer">' + ICO_UP + 'Importar mais pessoas<input type="file" accept=".csv,.txt" data-importar class="sr"></label><button type="button" class="btn peq" data-modelo>' + ICO_DL + 'Baixar modelo</button></div>'
         : '<div class="vazio"><h2>O quadro da loja está vazio</h2><span style="color:#3A4458">Importe a planilha ou adicione uma pessoa por vez.</span>' +
         '<span style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px"><label class="btn cta press" style="cursor:pointer">' + ICO_UP + 'Importar quadro<input type="file" accept=".csv,.txt" data-importar class="sr"></label><button type="button" class="btn press" data-modelo>' + ICO_DL + 'Baixar modelo</button></span></div>') +
-      '<p class="nota"><span aria-hidden="true">🔒</span><span>Os nomes ficam só neste computador.</span></p>' + rodape(1);
+      '<p class="nota"><span aria-hidden="true">🔒</span><span>Os nomes ficam só neste aparelho.</span></p>' + rodape(1);
     return moldura(1, 'Comece pelo <b>gerente</b>. Sem subgerente, o 1º vendedor da lista faz esse papel.', corpo);
   }
 
   /* ---------- etapa 3 ---------- */
   function telaTurnos() {
-    var cols = colunas(), rows = linhasT();
+    var todas = colunas(), rows = linhasT(), cols = todas, abasT = '';
+    if (noCel()) {
+      var at = todas.some(function (c) { return c.k === S.abaT; }) ? S.abaT : 'sem';
+      cols = todas.filter(function (c) { return c.k === at; });
+      abasT = '<div class="seg cheio" role="group" aria-label="Tipo de dia">' + todas.map(function (c) {
+        var pend = !c.off && (longo(c.k) || rows.some(function (r) { return !S.h[c.k][r[0]][0] || !S.h[c.k][r[0]][1]; }));
+        return '<button type="button" data-abat="' + c.k + '" aria-pressed="' + (c.k === at) + '">' + { sem: 'Seg a sex', sab: 'Sábado', dom: 'Dom e feriado' }[c.k] + (pend ? ' <i class="pend" aria-label="falta acertar"></i>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
     var head = '<tr><th></th>' + cols.map(function (c) {
       var done = c.off || rows.every(function (r) { return S.h[c.k][r[0]][0] && S.h[c.k][r[0]][1]; }), lg = !c.off && done && longo(c.k);
       var chip = c.off ? '<span class="chip neutro">Loja fechada</span>' : lg ? '<span class="chip ruim">Turno passa de 8h</span>' : done ? '<span class="chip ok">Completo</span>' : '<span class="chip ruim">Falta preencher</span>';
@@ -1336,7 +1491,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       '<label class="campo linha">Almoço<select data-f="intervalo">' + [60, 90, 120].map(function (m) { return '<option value="' + m + '"' + (+S.intervalo === m ? ' selected' : '') + '>' + (m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas') + '</option>'; }).join('') + '</select></label>' +
       
       (rua() ? '<label class="chk' + (S.domFechado ? ' on' : '') + '"><input type="checkbox" data-domf' + (S.domFechado ? ' checked' : '') + '>Fecha domingo e feriado</label>' : '') + '</div>' +
-      '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + quadroHorario(false) + rodape(2);
+      abasT + '<div style="overflow-x:auto"><table class="tturnos"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + quadroHorario(false) + rodape(2);
     return moldura(2, '• <b>8h trabalhadas</b> + 1h de almoço<br>• Até <b>42h</b> por semana<br>• <b>11h</b> de descanso entre um dia e outro', corpo);
   }
 
@@ -1373,6 +1528,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       (e.view === 'semana' ? '<select class="inp" style="height:38px" data-semana aria-label="Semana">' + semanas.map(function (w, i) { return '<option value="' + i + '"' + (i === e.sem ? ' selected' : '') + '>Semana ' + (i + 1) + ' · ' + C.fmt(w) + ' a ' + C.fmt(w + 6) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
       '<button type="button" class="btn peq" data-desfazer' + (e.hist.length ? '' : ' disabled') + '>↶ Desfazer</button></div>';
     var AV = mapaAvisos(R);
+    if (noCel()) return escalaCel(R, AV);
     var ajuda = '<p class="ajuste ajuda-esc">Clique num dia para trocar a folga. Clique na data do topo para mudar o horário do dia.</p>';
     /* cabeçalho */
     var th = dias.map(function (d) {
@@ -1418,11 +1574,87 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var acoes = '<div class="acoes"><div class="g">' + volta + '<button type="button" class="btn peq" data-editar title="Volta para a etapa 1 para mudar loja, equipe, horários ou folgas. Pede confirmação.">Editar dados</button>' +
       '<button type="button" class="btn peq" data-refazer title="Apaga os ajustes feitos à mão e monta a escala de novo com os mesmos dados.">Refazer escala</button>' +
       '<button type="button" class="btn peq" data-restaurar title="Desfaz as mudanças feitas nos dias do cabeçalho (feriado, horário de domingos e feriados, loja fechada).">Restaurar datas do mês</button>' +
-      '<button type="button" class="btn peq" data-imprimir>Imprimir</button></div>' +
-      '<div class="g" style="align-items:center">' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button></div></div>';
+      '<button type="button" class="btn peq" data-imprimir>Imprimir</button><button type="button" class="btn peq" data-excel>' + ICO_DL + 'Baixar Excel</button></div>' +
+      '<div class="g" style="align-items:center">' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + '<button type="button" class="btn cta" data-ir="fim">Concluir escala' + ARROW_R + '</button></div></div>';
     var corpo = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">Etapa 5 · Escala</span><h1>Escala de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '</h1><p class="lead" style="margin:0">' + h(S.loja) + ' · ' + (rua() ? 'loja de rua' : 'shopping') + ' · semana de segunda a domingo</p></div>' + volta + '</div>' +
       kpis + ferr + ajuda + tabela + leg + acoes + conf + alertas;
     return topo('Etapa 5 de 5 · Escala') + '<main class="moldura larga escala"><section class="palco rise" style="width:100%">' + corpo + '</section></main>';
+  }
+  /* ---------- etapa 5 no celular: uma semana por vez ---------- */
+  function clsDia(i, dw) { return i.estado === 'fechado' ? 'fech' : i.dt ? { nacional: 'fer', regional: 'reg', reduzido: 'reduz', data: 'data' }[i.dt.tipo] : (dw === 0 || i.estado === 'dom') ? 'dom' : ''; }
+  function diasDe(w) { return [0, 1, 2, 3, 4, 5, 6].map(function (i) { return w + i; }); }
+  /* a conferência guarda o retrato da semana: se a semana mudar depois, ela volta a pedir conferência */
+  function retrato(R, w) { return diasDe(w).map(function (d) { return R.inM(d) ? R.people.map(function (p) { return R.grid[p.id][d]; }).join('.') : ''; }).join('|'); }
+  function conferida(R, w) { return !!(S.esc.ok && S.esc.ok[w] === retrato(R, w)); }
+  function folhaBaixo(tit, sub, corpo) {
+    return '<div class="veu"></div><div class="pop sheet" role="dialog" aria-label="' + h(tit) + '"><div class="t"><span>' + h(tit) + '</span><button type="button" class="x" data-fechapop aria-label="Fechar">×</button></div>' + (sub ? '<div class="s">' + h(sub) + '</div>' : '') + corpo + '</div>';
+  }
+  function listaAvisos(L) { return L && L.length ? '<div class="av"><b>Ponto de atenção</b>' + L.map(function (t) { return '<p>' + h(t) + '</p>'; }).join('') + '</div>' : ''; }
+  function escalaCel(R, AV) {
+    var e = S.esc, sems = R.weeks, w = sems[e.sem], dias = diasDe(w), f = R.first;
+    var noMes = dias.filter(R.inM), feitas = sems.filter(function (x) { return conferida(R, x); }).length;
+    var faltam = sems.filter(function (x) { return x !== w && !conferida(R, x); });
+    var abas = '<div class="semanas" role="group" aria-label="Semana">' + sems.map(function (x, i) {
+      var ok = conferida(R, x), m = diasDe(x).filter(R.inM), a = m[0] - f + 1, b = m[m.length - 1] - f + 1;
+      return '<button type="button" data-sem="' + i + '" aria-pressed="' + (i === e.sem) + '" class="' + (ok ? 'ok' : '') + '" aria-label="Semana ' + (i + 1) + ', dias ' + a + ' a ' + b + (ok ? ', conferida' : '') + '"><b>' + (ok ? '✓' : 'S' + (i + 1)) + '</b><small>' + (a === b ? a : a + '–' + b) + '</small></button>';
+    }).join('') + '</div>';
+    var th = dias.map(function (d) {
+      if (!R.inM(d)) return '<th class="d"></th>';
+      var dia = d - f + 1, i = infoDia(dia), dw = C.dowOf(d);
+      return '<th class="d ' + clsDia(i, dw) + '"><button type="button" data-fd="' + dia + '" aria-label="' + DOW_LONGO[dw] + ' ' + dia + (AV.dia[d] ? ', ponto de atenção' : '') + '">' + DOWS[dw] + '<big>' + dia + '</big>' + (AV.dia[d] ? '<i class="pend"></i>' : '') + '</button></th>';
+    }).join('');
+    var corpo = GRUPOS.map(function (g) {
+      return R.grupos[g[0]].map(function (p) {
+        var x = horasPessoa(R, p, dias), av = AV.pes[p.id];
+        var cargo = p.vr ? 'Vend. resp.' : { cx: 'Caixa', aux: 'Auxiliar' }[p.grupo] || p.cargoNome;
+        return '<tr id="cl-' + p.id + '"><td class="nome" style="--c:' + g[2] + '"><button type="button" data-fp="' + p.id + '"><b>' + h(p.label) + '</b><small>' + cargo + (av ? ' <i class="pend"></i>' : '') + '</small></button></td>' +
+          dias.map(function (d) {
+            if (!R.inM(d)) return '<td class="c vaz"></td>';
+            var c = R.grid[p.id][d], dia = d - f + 1;
+            return '<td class="c ' + (TURNO_UI[c] ? 'tr' : c) + (e.ov[p.id + '|' + d] ? ' manual' : '') + (AV.cel[p.id] && AV.cel[p.id][d] ? ' mk' : '') + '"' + (c === 'X' ? '' : ' tabindex="0" data-cel="' + p.id + '|' + d + '"') + ' aria-label="' + h(p.label + ', ' + DOW_LONGO[C.dowOf(d)] + ' ' + dia + ': ' + nomeCod(c)) + '">' + codUI(c) + '</td>';
+          }).join('') + '<td class="hs' + (x > S.jornada + 0.01 ? ' alto' : '') + '">' + fmtH(x) + '</td></tr>';
+      }).join('');
+    }).join('');
+    var pe = '<tfoot><tr><td class="rt">Na loja</td>' + dias.map(function (d) { var cv = R.inM(d) && R.cover[d]; return '<td>' + (cv ? cv.tot : R.inM(d) ? '–' : '') + '</td>'; }).join('') + '<td></td></tr></tfoot>';
+    var als = R.alerts.filter(function (a) { return a.d >= w && a.d < w + 7; });
+    var alertas = als.length ? '<details class="avs"><summary>' + als.length + (als.length === 1 ? ' ponto de atenção' : ' pontos de atenção') + ' nesta semana</summary><ul>' + als.map(function (a) { return '<li>' + h(a.txt) + '</li>'; }).join('') + '</ul></details>' : '<p class="limpa">Nenhum ponto de atenção nesta semana.</p>';
+    var leg = '<p class="legc"><b>M</b> manhã' + (S.usaI ? ' · <b>I</b> intermediário' : '') + ' · <b>N</b> noite · <b>FF</b> folga fixa · <b>FG</b> folga variável · <b>FC</b> compensatória · ' + (rua() ? '<b>FD</b> domingo fechado' : '<b>FE</b> feriado na folga fixa') + ' · <b>–</b> loja fechada</p>';
+    var conf = e.confirma ? '<div class="confirma" role="alertdialog" aria-label="Voltar para o início"><div><b>Voltar para a etapa 1?</b><p>Seus dados continuam preenchidos. Se mudar algum, a escala é refeita e os ajustes à mão se perdem.</p></div><div class="g"><button type="button" class="btn peq" style="background:transparent;color:#fff" data-confirma="nao">Cancelar</button><button type="button" class="btn cta peq" data-confirma="sim">Sim, voltar</button></div></div>' : '';
+    var mais = '<details class="mais"><summary>Mais opções</summary><div class="g"><button type="button" class="btn peq" data-excel>Baixar Excel</button><button type="button" class="btn peq" data-editar>Editar dados</button><button type="button" class="btn peq" data-refazer>Refazer escala</button><button type="button" class="btn peq" data-restaurar>Restaurar datas</button></div>' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + '</details>';
+    var rod = '<div class="rodape"><button type="button" class="btn" data-ir="folgas" aria-label="Voltar para Folgas">' + ARROW_L + 'Voltar</button><button type="button" class="btn cta" data-confere>' + (faltam.length ? 'Semana conferida' : 'Concluir escala') + ARROW_R + '</button></div>';
+    return topo('Etapa 5 de 5 · Escala') + '<main class="moldura escala">' + lado(4, '') + '<section class="palco"><div class="cabe"><div><h1>' + MESES[S.mes - 1] + ' de ' + S.ano + '</h1><p class="lead">' + h(S.loja) + ' · ' + feitas + ' de ' + sems.length + ' semanas conferidas</p></div><button type="button" class="btn peq" data-desfazer' + (e.hist.length ? '' : ' disabled') + '>Desfazer</button></div>' +
+      abas + '<h2 class="subt">Semana ' + (e.sem + 1) + ' · ' + C.fmt(noMes[0]) + (noMes.length > 1 ? ' a ' + C.fmt(noMes[noMes.length - 1]) : '') + '</h2>' +
+      '<table class="esc sem"><thead><tr><th class="nome"></th>' + th + '<th class="hs">Horas</th></tr></thead><tbody>' + corpo + '</tbody>' + pe + '</table><p class="obs">Toque no dia para trocar a folga, no nome para mudar turno e folga fixa, e na data para mudar o horário.</p>' +
+      alertas + leg + mais + conf + rod + folhaCel(R, AV) + '</section></main>';
+  }
+  function folhaCel(R, AV) {
+    var e = S.esc, f = R.first, p;
+    if (e.pop) {
+      p = R.people.filter(function (x) { return x.id === e.pop.pid; })[0]; if (!p || !R.inM(e.pop.d)) return '';
+      return '<div class="veu"></div>' + popover(R, p, e.pop.d, R.grid[p.id][e.pop.d]).replace('class="pop ', 'class="pop sheet ').replace('use a coluna Fixa', 'toque no nome da pessoa');
+    }
+    if (!e.sheet) return '';
+    var k = e.sheet.slice(2);
+    if (e.sheet.charAt(0) === 'p') {
+      p = R.people.filter(function (x) { return x.id === k; })[0]; if (!p) return '';
+      var op = function (v, atual, rot) { return '<option value="' + v + '"' + (atual ? ' selected' : '') + '>' + rot + '</option>'; };
+      return folhaBaixo(p.label, p.cargoNome, '<div class="grade2">' + (rua() ? '' : '<label class="campo">Folga fixa<select data-fixa="' + p.id + '">' + [1, 2, 3, 4, 5].map(function (i) { return op(i, R.fixo[p.id] === i, DOW_LONGO[i]); }).join('') + '</select></label>') +
+        '<label class="campo">Turno<select data-turno="' + p.id + '">' + ['M', 'I', 'N'].filter(function (t) { return t !== 'I' || S.usaI; }).map(function (t) { return op(t, TURNO_UI[R.turnoFixo[p.id]] === t, { M: 'Manhã', I: 'Intermediário', N: 'Noite' }[t]); }).join('') + '</select></label></div><p class="obs">A mudança vale para o mês todo.</p>' + listaAvisos(AV.pes[p.id]));
+    }
+    var dia = +k, d = f + dia - 1; if (!R.inM(d)) return '';
+    var i = infoDia(dia), dw = C.dowOf(d);
+    return folhaBaixo(DOW_LONGO[dw] + ', ' + C.fmt(d), i.dt ? i.dt.nome : '', (rua() && dw === 0 ? '<p class="obs">Domingo com a loja fechada.</p>' : cicloDia(dia).map(function (x) { return '<button type="button" class="op' + (x === i.estado ? ' at' : '') + '" data-est="' + dia + '|' + x + '">' + { normal: 'Horário normal', dom: 'Horário de domingos e feriados', fechado: 'Loja fechada' }[x] + '</button>'; }).join('')) + listaAvisos(AV.dia[d]));
+  }
+
+  /* ---------- escala concluída ---------- */
+  function telaFim() {
+    var R = gerar(), n = R.alerts.length, prox = +S.mes < 12 ? MESES[+S.mes] : +S.ano < ANOS[ANOS.length - 1] ? MESES[0] : '';
+    return '<main class="capa-hero fim"><div class="in"><img src="logo-taco-branco.png" alt="TACO"><span class="selo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M6 16l6 6L24 8" stroke="currentColor" stroke-width="3"/></svg></span>' +
+      '<h1>Escala concluída</h1><p class="qual">' + MESES[S.mes - 1] + ' de ' + S.ano + ' · ' + h(S.loja) + ' · ' + R.people.length + ' pessoas</p>' +
+      '<p>Obrigado por cuidar da escala da sua equipe.<br>Agora é baixar, imprimir e colar no mural.</p><p class="boas">Boas vendas!</p>' +
+      (n ? '<p class="resta">A escala ficou com ' + n + (n === 1 ? ' ponto' : ' pontos') + ' de atenção. <button type="button" data-ir="escala">Rever</button></p>' : '') +
+      '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button>' + (S.esc.xmsg ? '<span class="msg" role="status">' + h(S.esc.xmsg) + '</span>' : '') +
+      '<div class="g"><button type="button" class="btn peq vz" data-ir="escala">' + ARROW_L + 'Voltar à escala</button>' + (prox ? '<button type="button" class="btn peq vz" data-prox>Montar ' + prox.toLowerCase() + '</button>' : '') + '</div></div></main>';
   }
   /* pontos de atenção na própria tabela: avisos por pessoa, marcas por célula e avisos por dia */
   function mapaAvisos(R) {
@@ -1496,7 +1728,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       if (x.nodeType !== 1) continue;
       var at = y.attributes, j;
       for (j = 0; j < at.length; j++) if (x.getAttribute(at[j].name) !== at[j].value) x.setAttribute(at[j].name, at[j].value);
-      for (j = x.attributes.length - 1; j >= 0; j--) if (!y.hasAttribute(x.attributes[j].name)) x.removeAttribute(x.attributes[j].name);
+      for (j = x.attributes.length - 1; j >= 0; j--) if (!y.hasAttribute(x.attributes[j].name) && !(x.nodeName === 'DETAILS' && x.attributes[j].name === 'open')) x.removeAttribute(x.attributes[j].name);
       var tag = x.nodeName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') {
         if (x.type === 'checkbox' || x.type === 'radio') x.checked = y.hasAttribute('checked');
@@ -1512,31 +1744,33 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     var a = document.activeElement, fid = a && a.id, sel = null;
     try { sel = a && a.selectionStart; } catch (er) { sel = null; }
     var t = S.tela;
-    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, ajuda: telaAjuda }[t] || telaCapa;
+    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda }[t] || telaCapa;
     /* tela nova: desenha inteira; mesma tela: atualiza só o que mudou (não pisca) */
     var nova = t !== ultimaTela;
     ultimaTela = t;
     if (nova) raiz.innerHTML = T();
     else { var tpl = document.createElement('div'); tpl.innerHTML = T(); ajustar(raiz, tpl); }
-    document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
+    document.title = (t === 'capa' ? '' : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();
   }
+  function pronta() { return !!S.esc && liberada('escala'); }
   function ir(t, rolar) {
     if (t === 'escala' && !S.esc) return;
+    if (t === 'fim' && !pronta()) return;
     var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t);
     if (ix > 0 && !liberada(t)) return;
     if (t === 'ajuda') S.volta = S.tela === 'ajuda' ? S.volta : S.tela;
     S.tela = t; S.msg = '';
-    if (S.esc) { S.esc.pop = null; S.esc.confirma = false; }
+    if (S.esc) { S.esc.pop = null; S.esc.sheet = null; S.esc.aviso = null; S.esc.confirma = false; S.esc.xmsg = ''; }
     if (location.hash !== '#' + t) history.pushState(null, '', '#' + t);
     render(); if (rolar !== false) window.scrollTo(0, 0);
   }
-  window.addEventListener('popstate', function () { var t = (location.hash || '#capa').slice(1); if (t !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); if (t === 'capa' || t === 'ajuda' || (ix >= 0 && liberada(t) && (t !== 'escala' || S.esc))) { S.tela = t; render(); } } });
+  window.addEventListener('popstate', function () { var t = (location.hash || '#capa').slice(1); if (t !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); if (t === 'capa' || t === 'ajuda' || (t === 'fim' && pronta()) || (ix >= 0 && liberada(t) && (t !== 'escala' || S.esc))) { S.tela = t; render(); } } });
 
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button, [data-ir], th[data-dia], td[data-cel]');
-    if (!b) { if (S.esc && ((S.esc.pop && !ev.target.closest('.pop')) || (S.esc.aviso && !ev.target.closest('.bal')))) { S.esc.pop = null; S.esc.aviso = null; render(); } return; }
+    if (!b) { if (S.esc && (((S.esc.pop || S.esc.sheet) && !ev.target.closest('.pop')) || (S.esc.aviso && !ev.target.closest('.bal')))) { S.esc.pop = null; S.esc.sheet = null; S.esc.aviso = null; render(); } return; }
     var ds = b.dataset;
     if (ds.ir) { ev.preventDefault(); ir(ds.ir); return; }
     if ('ajuda' in ds) { ir('ajuda'); return; }
@@ -1555,17 +1789,24 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     if (ds.rm) { S.equipe = S.equipe.filter(function (x) { return x.id !== ds.rm; }); render(); return; }
     if ('modelo' in ds) { modeloCSV(); return; }
     if ('copiar' in ds) { S.h.sab = JSON.parse(JSON.stringify(S.h.sem)); render(); return; }
+    if (ds.abat) { S.abaT = ds.abat; render(); return; }
     if (ds.simt) { S.simT = ds.simt; render(); return; }
     if (ds.pct) { var q = ds.pct.split('|'); S.pct[q[0]] = Math.max(0, Math.min(100, (+S.pct[q[0]] || 0) + (+q[1]))); render(); return; }
     /* escala */
     var e = S.esc; if (!e) return;
+    if (ds.sem != null) { e.sem = +ds.sem; e.pop = null; e.sheet = null; render(); return; }
+    if (ds.fp) { e.pop = null; e.sheet = 'p:' + ds.fp; render(); return; }
+    if (ds.fd) { e.pop = null; e.sheet = 'd:' + ds.fd; render(); return; }
+    if (ds.est) { var q2 = ds.est.split('|'); definirDia(+q2[0], q2[1]); e.sheet = null; render(); return; }
+    if ('confere' in ds) { confereSemana(); return; }
+    if ('prox' in ds) { if (+S.mes < 12) S.mes = +S.mes + 1; else { S.mes = 1; S.ano = +S.ano + 1; } S.reg = null; S.regs = []; ir('loja'); return; }
     if (ds.view) { e.view = ds.view; e.pop = null; render(); return; }
     if ('desfazer' in ds) { desfazer(); render(); return; }
     if (ds.avp) { e.aviso = e.aviso === 'p:' + ds.avp ? null : 'p:' + ds.avp; e.pop = null; render(); return; }
     if (ds.avd) { e.aviso = e.aviso === 'd:' + ds.avd ? null : 'd:' + ds.avd; e.pop = null; render(); return; }
     if ('fechaaviso' in ds) { e.aviso = null; render(); return; }
     if (ds.cel) { e.aviso = null; var c = ds.cel.split('|'); e.pop = e.pop && e.pop.pid === c[0] && e.pop.d === +c[1] ? null : { pid: c[0], d: +c[1] }; render(); return; }
-    if ('fechapop' in ds) { e.pop = null; render(); return; }
+    if ('fechapop' in ds) { e.pop = null; e.sheet = null; render(); return; }
     if (ds.op) { var o = ds.op.split('|'); guardar(); e.ov[o[0] + '|' + o[1]] = o[2]; e.pop = null; render(); return; }
     if (ds.dia) { mudarDia(+ds.dia); return; }
     if ('editar' in ds) { e.confirma = true; render(); return; }
@@ -1575,17 +1816,26 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     if ('imprimir' in ds) { window.print(); return; }
     if ('excel' in ds) { baixarExcel(); return; }
   });
+  function cicloDia(dia) { return C.dowOf(primeiro() + dia - 1) === 0 ? ['dom', 'fechado'] : domAberto() ? ['normal', 'dom', 'fechado'] : ['normal', 'fechado']; }
+  function definirDia(dia, nx) {
+    var e = S.esc, i = infoDia(dia); if (nx === i.estado) return;
+    guardar();
+    if (nx === estadoPadrao(dia, i.dt)) delete e.dmod[dia]; else e.dmod[dia] = nx;
+  }
   function mudarDia(dia) {
-    var e = S.esc, i = infoDia(dia), dw = C.dowOf(primeiro() + dia - 1);
-    if (rua() && dw === 0) return;
-    var ciclo = dw === 0 ? ['dom', 'fechado'] : domAberto() ? ['normal', 'dom', 'fechado'] : ['normal', 'fechado'];
-    var nx = ciclo[(ciclo.indexOf(i.estado) + 1) % ciclo.length];
-    guardar(); var pad = estadoPadrao(dia, i.dt);
-    if (nx === pad) delete e.dmod[dia]; else e.dmod[dia] = nx;
+    if (rua() && C.dowOf(primeiro() + dia - 1) === 0) return;
+    var ciclo = cicloDia(dia);
+    definirDia(dia, ciclo[(ciclo.indexOf(infoDia(dia).estado) + 1) % ciclo.length]);
     render();
   }
+  function confereSemana() {
+    var e = S.esc, R = gerar(), n = R.weeks.length;
+    e.ok = e.ok || {}; e.ok[R.weeks[e.sem]] = retrato(R, R.weeks[e.sem]);
+    for (var k = 1; k < n; k++) { var j = (e.sem + k) % n; if (!conferida(R, R.weeks[j])) { e.sem = j; render(); window.scrollTo(0, 0); return; } }
+    ir('fim');
+  }
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && S.esc && (S.esc.pop || S.esc.aviso)) { S.esc.pop = null; S.esc.aviso = null; render(); return; }
+    if (ev.key === 'Escape' && S.esc && (S.esc.pop || S.esc.sheet || S.esc.aviso)) { S.esc.pop = null; S.esc.sheet = null; S.esc.aviso = null; render(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('th[data-dia], td[data-cel]')) { ev.preventDefault(); ev.target.click(); }
   });
   document.addEventListener('input', function (ev) {
@@ -1625,9 +1875,12 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
 
   window.Taco2027 = { S: S, gerar: function () { return gerar(); }, render: render, ir: ir, importarTexto: importarTexto, datasDoAno: datasDoAno };
   var ini = (location.hash || '').slice(1);
-  if (ini && ini !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(ini); if (ini === 'capa' || ini === 'ajuda' || (ix >= 0 && liberada(ini) && (ini !== 'escala' || S.esc))) S.tela = ini; }
+  if (ini && ini !== S.tela) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(ini); if (ini === 'capa' || ini === 'ajuda' || (ini === 'fim' && pronta()) || (ix >= 0 && liberada(ini) && (ini !== 'escala' || S.esc))) S.tela = ini; }
+  if (S.tela === 'fim' && !pronta()) S.tela = 'capa';
   history.replaceState(null, '', '#' + S.tela);
   render();
+  /* girou o aparelho ou mudou a janela: troca entre a versão de celular e a de computador */
+  if (MQ.addEventListener) MQ.addEventListener('change', function () { render(); });
 })();
 
 </script>

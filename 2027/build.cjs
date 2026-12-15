@@ -30,6 +30,7 @@ const html = `<!doctype html>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wdth,wght@75..100,300..800&display=swap" rel="stylesheet">
 <style>
 ${ler('estilo.css')}
+${ler('celular.css')}
 </style>
 </head>
 <body>

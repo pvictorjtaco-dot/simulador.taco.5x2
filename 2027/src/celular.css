@@ -1,0 +1,143 @@
+/* ===== escala concluída (todas as telas) ===== */
+.capa-hero.fim{min-height:100vh;min-height:100svh}
+.fim .in{gap:16px;max-width:640px}
+.fim img{height:44px;margin-bottom:14px}
+.fim .selo{width:64px;height:64px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center}
+.fim .qual{font-size:16px;font-weight:600;color:#fff}
+.fim .boas{font-family:var(--tit);font-size:32px;font-weight:300;color:var(--ama)}
+.fim .resta{font-size:14px;border:1px solid rgba(255,255,255,.35);padding:8px 14px}
+.fim .resta button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;color:#fff}
+.fim .resta button:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+.fim .g{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.fim .vz{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.fim .vz:hover{background:#fff;color:var(--ink)}
+.pend{display:inline-block;width:7px;height:7px;border-radius:50%;background:#F57D32;vertical-align:1px}
+
+/* ===== versão de celular (mesma medida de MQ no app.js) ===== */
+@media screen and (max-width:640px){
+  /* topo em uma linha e etapas na horizontal */
+  .top{padding:0 16px;min-height:50px;flex-wrap:nowrap}
+  .top .marca img{height:18px}.top .marca .sep,.top .marca span:last-child{display:none}
+  .top .dir{gap:12px}.top .sub{font-size:12px}
+  .btn-ajuda{height:32px;padding:0 10px;font-size:12px;gap:6px}.btn-ajuda i{width:15px;height:15px;font-size:10px;border-width:1px}
+  .faixa{height:4px}
+  .moldura,.moldura.larga{padding:0;gap:0}
+  .lado{gap:0}.dica{display:none}
+  .etapas{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;padding:10px 8px 8px;border-bottom:1px solid var(--linha)}
+  .etapas li{min-height:0;justify-content:center;text-align:center;flex-direction:column;gap:3px}
+  .etapas button{flex-direction:column;gap:3px;padding:0 6px}
+  .etapas .box{width:24px;height:24px;font-size:13px;margin:0 auto}
+  .etapas .box svg{width:11px;height:11px}
+  .etapas b{font-size:11px;line-height:1.2}.etapas small{display:none}
+  .etapas li:not(:last-child)::after{left:calc(50% + 16px);top:11px;width:calc(100% - 32px);height:2px}
+  .palco,.escala .palco{padding:18px 16px 0;gap:16px}
+  .palco .olho{display:none}
+  .palco h1{font-size:27px}.lead{font-size:14px;line-height:20px}
+
+  /* campos com 16px: abaixo disso o iPhone dá zoom sozinho */
+  .campo{font-size:13px;gap:4px}
+  .campo input,.campo select,.inp,.linhareg select{height:42px;font-size:16px;padding:0 10px}
+  .btn{height:42px;padding:0 16px;font-size:14px;gap:8px}.btn.peq{height:36px;padding:0 12px;font-size:13px}
+  .grade3{gap:12px}.tiles{gap:10px}
+  .tile{padding:10px 12px;gap:2px}.tile.sel{padding:9px 11px}.tile b{font-size:15px}.tile span{font-size:12px;line-height:16px}
+  .card,.horpad{padding:14px;gap:10px}.card h3{font-size:15px}
+  .escuro{padding:14px;gap:8px}.escuro .lista{grid-template-columns:1fr;gap:6px}
+  .dt{padding:6px 10px;gap:10px}.dt big{font-size:22px;min-width:28px}.dt b{font-size:13px}
+  .linhareg{border-bottom:1px solid var(--linha);padding-bottom:10px}
+
+  /* avançar sempre à mão, no pé da tela */
+  .rodape{position:sticky;bottom:0;z-index:20;background:#fff;margin:0 -16px;padding:10px 16px;justify-content:space-between}
+  .rodape .bloq{font-size:12px;max-width:170px}
+  .rodape .dir{flex-wrap:nowrap;gap:10px}
+
+  /* equipe */
+  .resumo{grid-template-columns:repeat(6,1fr);gap:4px}.resumo div{padding:6px 2px;text-align:center;border-top-width:3px}
+  .resumo b{font-size:22px}.resumo span{font-size:9.5px;letter-spacing:-.1px}
+  .adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.adds b{grid-column:1/-1;margin:0;font-size:13px}
+  .adds .addc{height:34px;padding:0 6px;font-size:12px;justify-content:center;gap:4px}.adds .addc svg{width:10px;height:10px}
+  .pessoa{padding:4px 0;grid-template-columns:minmax(0,1fr) 124px 28px}.pessoa .inp{height:38px}.pessoa .x{width:28px;height:38px}.pessoa select.inp{padding:0 0 0 6px}
+  .pessoa .cg{gap:6px}.pessoa .cg input{min-width:0}
+  .vazio{padding:26px 14px}.vazio h2{font-size:24px}.nota{margin:0;font-size:12px}
+
+  /* turnos: um tipo de dia por vez */
+  .barra{padding:8px 10px;gap:8px 12px;justify-content:space-between}
+  .chk{padding:8px 10px;font-size:13px;gap:8px}.chk.on{padding:7px 9px}
+  .campo.linha select{height:36px;padding:0 2px 0 6px}.barra .chk{padding:6px 8px;gap:6px}.barra .chk.on{padding:5px 7px}
+  .seg.cheio{display:flex}.seg.cheio button{flex:1;height:38px;padding:0 4px;font-size:13px}
+  .tturnos{min-width:0;table-layout:fixed}.tturnos tr>:first-child{width:104px}.tturnos .rot{padding-left:8px}.tturnos .rot b{font-size:14px}
+  .tturnos th{padding:0 8px 4px}.tturnos th.col b{display:none}
+  .tturnos tr.acoes-col th{height:0;padding:0 8px}.tturnos tr.acoes-col .mini{padding:4px 0 8px}
+  .tturnos td{padding:6px 4px 6px 8px}.par input{height:38px;font-size:16px;text-align:center}
+  .tturnos .hrs{margin-top:2px;font-size:11px}
+  .horpad .sim .simt{justify-content:flex-start;gap:6px}.sim .simt .seg button{height:30px;padding:0 10px;font-size:12px}
+  .horpad table{min-width:0}.horpad th,.horpad td{font-size:10.5px;padding:4px 0}.horpad td small{font-size:10.5px}
+  .horpad tr>th:first-child{width:46px;font-size:10.5px}.horpad tr:first-child th{font-size:10.5px}
+  .horpad tr:first-child th:last-child,.horpad td.tot{width:34px}
+  .horpad .res{font-size:12px}
+
+  /* folgas: um dia por linha */
+  .reg{grid-template-columns:1fr}
+  .reg .d,.reg .d:nth-child(n+4){display:grid;grid-template-columns:1fr 74px auto;gap:0 10px;padding:7px 10px;border-left:0;border-top:1px solid var(--linha)}
+  .reg .d:first-child{border-top:0}.reg .d.dom + .d{border-left:0;border-top:2px solid #C4C9D1}
+  .reg .d b{justify-self:start}.reg .n input{font-size:24px}.reg .n small{font-size:14px}
+  .reg .bt button{width:36px;height:34px}
+  .reg .d.dom small.k{grid-column:1/-1;max-width:none;text-align:left}
+  .card .leg{font-size:12px;gap:2px}.medidor{height:8px}
+
+  /* escala por semana */
+  .cabe{display:flex;justify-content:space-between;align-items:center;gap:10px}.cabe .lead{font-size:13px}
+  .semanas{display:flex;gap:4px}
+  .semanas button{flex:1;border:1px solid #C4C9D1;background:#fff;height:42px;padding:0;line-height:1.15}
+  .semanas b{display:block;font-size:13px}.semanas small{font-size:10.5px;color:var(--cinza)}
+  .semanas .ok{border-color:#5C8A1E;color:#3F6B12;background:#F4FAEA}
+  .semanas [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.semanas [aria-pressed=true] small{color:#C9CED6}
+  .subt{font-family:inherit;font-size:15px;font-weight:700;margin-bottom:-8px}
+  .esc.sem{table-layout:fixed;border-spacing:2px;margin:0 -2px;width:calc(100% + 4px)}
+  .esc.sem th{padding:0}.esc.sem th.nome,.esc.sem td.nome{width:86px;min-width:0;padding:0}
+  .esc.sem th.hs{width:34px;font-size:10px;text-align:center}
+  .esc.sem th.d{width:auto}
+  .esc.sem th.d button{all:unset;cursor:pointer;display:block;width:100%;padding:5px 0 6px;font-size:10px;text-align:center;position:relative;line-height:1.15}
+  .esc.sem th.d big{font-size:15px}.esc.sem th.d .pend{position:absolute;top:2px;right:2px;width:6px;height:6px}
+  .esc.sem td.nome button{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;height:38px;padding:3px 4px 0 7px;border-left:3px solid var(--c);overflow:hidden}
+  .esc.sem td.nome b{font-size:13px;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .esc.sem td.nome small{font-size:10.5px;display:block;line-height:1.3}
+  .esc.sem td.c{width:auto;height:38px;font-size:12px}.esc.sem td.c.tr{background:#F4F5F7;color:var(--cinza)}
+  .esc.sem td.hs{text-align:center;font-size:11px;font-weight:700}.esc.sem td.hs.alto{background:var(--pink);color:#fff}
+  .esc.sem tfoot td.rt{padding-left:7px}
+  .esc.sem button:focus-visible{outline:2px solid var(--azul2);outline-offset:-2px}
+  .obs{font-size:12px}
+  .avs,.mais{border:1px solid var(--linha);padding:10px 12px}.avs{border-left:3px solid #F57D32}
+  .avs summary,.mais summary{font-size:13px}.avs ul{margin:8px 0 0;padding-left:16px;font-size:13px}.avs li{margin:3px 0}
+  .limpa{margin:0;font-size:13px;font-weight:600;color:#3F6B12;background:#EEF6E0;padding:8px 12px}
+  .legc{margin:0;font-size:11px;line-height:17px;color:var(--cinza)}.legc b{color:var(--ink)}
+  .mais .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mais .msg{display:block;margin-top:8px}
+  .confirma{padding:14px;gap:12px}.confirma p{font-size:13px}.confirma .g{display:flex;gap:8px}
+
+  /* painel que sobe do pé da tela */
+  .veu{position:fixed;inset:0;background:rgba(12,21,36,.45);z-index:50}
+  .pop.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:51;width:auto;max-height:80vh;overflow:auto;border:0;border-top:4px solid var(--pink);padding:14px 16px 20px}
+  .sheet .t{font-size:16px}.sheet .t .x{width:36px!important;height:36px!important;margin:-4px -8px -4px 0}.sheet .s{font-size:13px}
+  .sheet button.op,.sheet button.op.at{min-height:42px;font-size:14px;padding:8px 10px}
+  .sheet .grade2{grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.sheet .grade2>:only-child{grid-column:1/-1}
+  .sheet .av{border-left:3px solid #F57D32;padding:2px 0 2px 10px;margin-top:12px;font-size:13px}
+  .sheet .av b{font-size:12px;color:#A9500F}.sheet .av p{margin:2px 0}
+
+  /* capa, ajuda e conclusão */
+  .capa-hero{min-height:0}.capa-hero .in{padding:44px 20px;gap:12px}
+  .capa-hero:not(.fim) img{height:52px}.capa-hero .olho{font-size:10px;letter-spacing:1.5px}.capa-hero .olho + .olho{display:none}
+  .capa-hero h1{font-size:36px}.capa-hero p{font-size:15px}
+  .capa-hero .in>.btn.cta{height:46px!important;padding:0 22px!important;font-size:15px!important}
+  .capa-sec{padding:26px 16px;gap:12px}.capa-sec h2{font-size:26px}.capa-sec.mural{display:none}
+  .passos{grid-template-columns:1fr;gap:6px}
+  .passos li{display:grid;grid-template-columns:26px 64px 1fr;align-items:baseline;padding:10px 12px;border-top:0;border-left:4px solid var(--c)}
+  .passos big{font-size:20px}.passos b{font-size:14px}.passos span{font-size:13px}
+  .pe{padding:14px 16px;font-size:12px;gap:4px}
+  .abas{flex-wrap:nowrap;overflow-x:auto}.abas button{white-space:nowrap;padding:8px 10px;font-size:13px}
+  .moldura>.palco:only-child{padding-bottom:24px}
+  .cards li{padding:12px}.cards b{font-size:14px}.cards span{font-size:13px;line-height:19px}
+  .capa-hero.fim img{height:34px}.fim .selo{width:54px;height:54px}.fim .boas{font-size:28px}.capa-hero .qual{font-size:14px}
+  .capa-hero .boas{font-size:28px}.capa-hero .resta{font-size:13px}
+}
+@media screen and (max-width:350px){
+  .rodape{flex-wrap:nowrap}.btn{padding:0 10px;gap:6px}.horpad .rola table{min-width:330px}.seg.cheio button{font-size:12px}
+}

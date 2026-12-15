@@ -47,6 +47,9 @@ ${ler('excel.js')}
 ${ler('tabela.js')}
 </script>
 <script>
+${ler('pano.js')}
+</script>
+<script>
 ${ler('nuvem.js')}
 </script>
 <script>

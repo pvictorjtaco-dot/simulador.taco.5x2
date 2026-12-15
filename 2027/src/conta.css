@@ -2,8 +2,9 @@
 .st-nuvem{font-size:12px;color:#AEB6C2;white-space:nowrap}.st-nuvem[data-e=fora],.st-nuvem[data-e=conflito]{color:#FFCD28}
 /* entrada: login sobre a capa */
 .capa-login{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative;background:#0C1524 url(jeans.jpg) center/cover}
-.capa-login::before{content:'';position:absolute;inset:0;background:rgba(12,21,36,.45)}.capa-login .faixa{position:relative}
-.capa-login .meio{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:32px 16px}
+.pano{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.pano.on{opacity:1}
+.capa-login::before{z-index:1;content:'';position:absolute;inset:0;background:rgba(12,21,36,.45)}.capa-login .faixa{position:relative;z-index:2}
+.capa-login .meio{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:32px 16px}
 .capa-login .meio>img{height:72px}.capa-login h1{color:#fff;font-size:44px;text-align:center}
 .cx{background:#fff;width:100%;max-width:400px;padding:32px;display:flex;flex-direction:column;gap:16px}.cx .obs{text-align:center}.cx .msg{margin:0}
 .pe-login{display:flex;justify-content:center;gap:24px}.pe-login .mini:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}

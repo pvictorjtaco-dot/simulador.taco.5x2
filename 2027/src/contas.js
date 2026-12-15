@@ -77,7 +77,7 @@
   function recado() { return '<div role="status">' + (F.erro ? '<p class="msg ruim">' + h(F.erro) + '</p>' : F.ok ? '<p class="msg ok">' + h(F.ok) + '</p>' : '') + '</div>'; }
   function enviarBt(txt, andando) { return '<button type="submit" class="btn cta"' + (F.ocupado ? ' disabled' : '') + '>' + (F.ocupado ? andando : txt) + '</button>'; }
   function telaEntrar() {
-    return '<main class="capa-login"><div class="meio"><img src="logo-taco-branco.png" alt="TACO"><h1>Escala 5x2 da sua loja</h1><div class="cx rise">' +
+    return '<main class="capa-login"><canvas class="pano" aria-hidden="true"></canvas><div class="meio"><img src="logo-taco-branco.png" alt="TACO"><h1>Escala 5x2 da sua loja</h1><div class="cx rise">' +
       '<form class="fconta" data-form="entrar"><label class="campo">E-mail da loja<input id="c-email" type="email" autocomplete="username" autocapitalize="none" required value="' + h(F.email) + '" data-c="email"></label>' +
       '<label class="campo">Senha<input id="c-senha" type="password" autocomplete="current-password" required></label>' + recado() + enviarBt('Entrar', 'Entrando…') + '</form>' +
       '<p class="obs">Esqueceu a senha? Peça uma nova a quem cadastrou a loja.</p><div class="pe-login">' + (LOGIN_OBRIGATORIO ? '' : '<button type="button" class="mini" data-ir="loja">Usar sem entrar</button>') + '<button type="button" class="mini" data-ajuda>Ajuda</button></div></div></div>' +

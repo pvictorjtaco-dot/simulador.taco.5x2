@@ -345,8 +345,9 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 .st-nuvem{font-size:12px;color:#AEB6C2;white-space:nowrap}.st-nuvem[data-e=fora],.st-nuvem[data-e=conflito]{color:#FFCD28}
 /* entrada: login sobre a capa */
 .capa-login{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative;background:#0C1524 url(jeans.jpg) center/cover}
-.capa-login::before{content:'';position:absolute;inset:0;background:rgba(12,21,36,.45)}.capa-login .faixa{position:relative}
-.capa-login .meio{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:32px 16px}
+.pano{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.pano.on{opacity:1}
+.capa-login::before{z-index:1;content:'';position:absolute;inset:0;background:rgba(12,21,36,.45)}.capa-login .faixa{position:relative;z-index:2}
+.capa-login .meio{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:32px 16px}
 .capa-login .meio>img{height:72px}.capa-login h1{color:#fff;font-size:44px;text-align:center}
 .cx{background:#fff;width:100%;max-width:400px;padding:32px;display:flex;flex-direction:column;gap:16px}.cx .obs{text-align:center}.cx .msg{margin:0}
 .pe-login{display:flex;justify-content:center;gap:24px}.pe-login .mini:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
@@ -1218,6 +1219,58 @@ details p{margin:8px 0 0;color:var(--cinza2)}
         return a[0] === 0x50 && a[1] === 0x4b ? deXlsx(b) : deTexto(texto(b));
       }).then(paraLojas);
     }
+  };
+})();
+
+</script>
+<script>
+/* Simulador de Escala 5x2 Taco 2027 | jeans do login em movimento
+   Ondula a própria foto (jeans.jpg) com WebGL. Se o aparelho não tiver, ou a pessoa pedir menos movimento, fica a foto parada. */
+(function () {
+  'use strict';
+  var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  var FS = 'precision highp float;varying vec2 v;uniform sampler2D f;uniform float t;uniform vec2 tela,foto;' +
+    /* altura do pano: três ondas lentas, em direções diferentes */
+    'float a(vec2 q){return sin(q.x*3.1+q.y*1.7+t*.55)*.5+sin(q.x*-2.3+q.y*4.1+t*.42)*.32+sin(q.x*6.3+q.y*3.2-t*.7)*.18;}' +
+    'void main(){float r=tela.x/tela.y;vec2 q=vec2(v.x*r,v.y);float e=.01;' +
+    'vec2 g=vec2(a(q+vec2(e,0.))-a(q-vec2(e,0.)),a(q+vec2(0.,e))-a(q-vec2(0.,e)))/(2.*e);' +
+    /* a foto cobre a tela, com 8% de folga para a borda nunca aparecer */
+    'float rf=foto.x/foto.y;vec2 s=r>rf?vec2(1.,rf/r):vec2(r/rf,1.);vec2 u=(v-.5)*s*.92+.5;' +
+    'u+=g*.012*s;u=clamp(u,.001,.999);' +
+    'float luz=1.+dot(g,normalize(vec2(-.6,.8)))*.13;gl_FragColor=vec4(texture2D(f,u).rgb*luz,1.);}';
+
+  window.moverPano = function (cv) {
+    if (!cv || cv.dataset.on || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    cv.dataset.on = '1';
+    var gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl) return;
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var pr = gl.createProgram();
+        [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); gl.attachShader(pr, s); });
+        gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+        gl.useProgram(pr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        var p = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+        [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
+      } catch (e) { return; } /* sem permissão para ler a foto: segue a imagem parada */
+      var U = {}; ['t', 'tela', 'foto'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      gl.uniform2f(U.foto, im.width, im.height);
+      var ant = 0;
+      function quadro(ms) {
+        if (!cv.isConnected) { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return; } /* saiu do login: para de gastar bateria */
+        requestAnimationFrame(quadro);
+        if (ms - ant < 30) return; ant = ms; /* 30 quadros por segundo bastam */
+        var k = Math.min(1, 1600 / Math.max(cv.clientWidth, cv.clientHeight, 1)), w = Math.round(cv.clientWidth * k), hh = Math.round(cv.clientHeight * k);
+        if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); }
+        gl.uniform2f(U.tela, w, hh); gl.uniform1f(U.t, ms / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        cv.classList.add('on');
+      }
+      requestAnimationFrame(quadro);
+    };
+    im.src = 'jeans.jpg';
   };
 })();
 
@@ -2134,7 +2187,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
   function recado() { return '<div role="status">' + (F.erro ? '<p class="msg ruim">' + h(F.erro) + '</p>' : F.ok ? '<p class="msg ok">' + h(F.ok) + '</p>' : '') + '</div>'; }
   function enviarBt(txt, andando) { return '<button type="submit" class="btn cta"' + (F.ocupado ? ' disabled' : '') + '>' + (F.ocupado ? andando : txt) + '</button>'; }
   function telaEntrar() {
-    return '<main class="capa-login"><div class="meio"><img src="logo-taco-branco.png" alt="TACO"><h1>Escala 5x2 da sua loja</h1><div class="cx rise">' +
+    return '<main class="capa-login"><canvas class="pano" aria-hidden="true"></canvas><div class="meio"><img src="logo-taco-branco.png" alt="TACO"><h1>Escala 5x2 da sua loja</h1><div class="cx rise">' +
       '<form class="fconta" data-form="entrar"><label class="campo">E-mail da loja<input id="c-email" type="email" autocomplete="username" autocapitalize="none" required value="' + h(F.email) + '" data-c="email"></label>' +
       '<label class="campo">Senha<input id="c-senha" type="password" autocomplete="current-password" required></label>' + recado() + enviarBt('Entrar', 'Entrando…') + '</form>' +
       '<p class="obs">Esqueceu a senha? Peça uma nova a quem cadastrou a loja.</p><div class="pe-login">' + (LOGIN_OBRIGATORIO ? '' : '<button type="button" class="mini" data-ir="loja">Usar sem entrar</button>') + '<button type="button" class="mini" data-ajuda>Ajuda</button></div></div></div>' +
@@ -2299,7 +2352,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
       if (!x) { atual.appendChild(y.cloneNode(true)); continue; }
       if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || (x.nodeType === 1 && x.id !== y.id)) { atual.replaceChild(y.cloneNode(true), x); continue; }
       if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
-      if (x.nodeType !== 1) continue;
+      if (x.nodeType !== 1 || x.nodeName === 'CANVAS') continue;
       var at = y.attributes, j;
       for (j = 0; j < at.length; j++) if (x.getAttribute(at[j].name) !== at[j].value) x.setAttribute(at[j].name, at[j].value);
       for (j = x.attributes.length - 1; j >= 0; j--) if (!y.hasAttribute(x.attributes[j].name) && !(x.nodeName === 'DETAILS' && x.attributes[j].name === 'open')) x.removeAttribute(x.attributes[j].name);
@@ -2325,6 +2378,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Na escala 5x2, cada pessoa
     ultimaTela = qual;
     if (nova) raiz.innerHTML = T() + barraNuvem();
     else { var tpl = document.createElement('div'); tpl.innerHTML = T() + barraNuvem(); ajustar(raiz, tpl); }
+    if (nova && t === 'capa' && !N.perfil) window.moverPano(raiz.querySelector('.pano'));
     document.title = (t === 'capa' ? (N.perfil ? '' : 'Entrar · ') : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { senha: 'Senha', escalas: 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();

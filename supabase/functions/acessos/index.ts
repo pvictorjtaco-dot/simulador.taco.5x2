@@ -96,8 +96,11 @@ Deno.serve(async (req) => {
 
     if (p.acao === "nova_senha" || p.acao === "ligar" || p.acao === "desligar") {
       const { data: alvo } = await srv.from("acessos").select("*").eq("user_id", String(p.user_id || "")).maybeSingle();
-      if (!alvo || alvo.papel !== "gerente") return erro(404, "Acesso não encontrado.");
+      // de outro administrador, só a senha do primeiro acesso
+      if (!alvo || (alvo.papel === "admin" && !(p.acao === "nova_senha" && alvo.trocar_senha))) return erro(404, "Acesso não encontrado.");
       if (p.acao === "nova_senha") {
+        // geração em lote: nunca mexe em quem já criou a própria senha
+        if (p.so_primeiro && !alvo.trocar_senha) return erro(409, "Já entrou. A senha não mudou.");
         const senha = provisoria();
         // trava antes de trocar: quem estiver logado deixa de ver os dados na hora
         const a = await srv.from("acessos").update({ trocar_senha: true }).eq("user_id", alvo.user_id);

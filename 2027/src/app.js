@@ -53,7 +53,7 @@
   S.msg = '';
   return S;
   }
-  function salvar() { if (N.gerente()) { salvarNuvem(); if (!F.aberta) return; } try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } if (N.gerente()) N.cache({ s: c, v: N.versoes[S.ano + '-' + S.mes] || 0 }); else localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
+  function salvar() { if (N.consulta()) return; /* quem só consulta não deixa nomes no aparelho */ if (N.gerente()) { salvarNuvem(); if (!F.aberta) return; } try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } if (N.gerente()) N.cache({ s: c, v: N.versoes[S.ano + '-' + S.mes] || 0 }); else localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
   /* ---------- utilidades ---------- */
   function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -323,11 +323,11 @@
   function telaCapa() {
     if (!N.perfil) return telaEntrar();
     var passos = [['Loja', 'Mês e tipo da loja.', '#324673'], ['Equipe', 'Nome e cargo de cada pessoa.', '#6EAAC0'], ['Turnos', 'Horário da loja e dos turnos.', '#D20A64'], ['Folgas', 'Dias com mais e menos folga.', '#F57D32'], ['Escala', 'Ajuste e baixe para o mural.', '#FFCD28']];
-    var adm = N.admin();
-    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : 'Bem-vindo') + '</span><h1>' + (adm ? 'Simulador de Escala 5x2' : h(N.perfil.loja)) + '</h1><p class="lead">Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.</p></div>' + recado() +
+    var adm = N.admin(), con = N.consulta();
+    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : con ? cargoConsulta() : 'Bem-vindo') + '</span><h1>' + (adm ? 'Simulador de Escala 5x2' : con ? 'Escalas das lojas' : h(N.perfil.loja)) + '</h1><p class="lead">' + (con ? 'A loja monta a escala do mês em 5 passos. Aqui você consulta, imprime e baixa.' : 'Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.') + '</p></div>' + recado() +
       '<ol class="passos">' + passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol>' +
-      '<div><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (adm ? 'Acessos das lojas' : 'Começar') + ARROW_R + '</button></div>' +
-      (adm ? '' : '<p class="obs">Tudo fica salvo sozinho. Você pode parar e continuar depois, em outro computador ou no celular.</p>') + '</main>';
+      '<div><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (adm ? 'Acessos das lojas' : con ? 'Ver as lojas' : 'Começar') + ARROW_R + '</button></div>' +
+      (con ? '' : '<p class="obs">Tudo fica salvo sozinho. Você pode parar e continuar depois, em outro computador ou no celular.</p>') + '</main>';
   }
 
   /* ---------- etapa 1 ---------- */
@@ -686,10 +686,11 @@
     /* tela nova: desenha inteira; mesma tela: atualiza só o que mudou (não pisca) */
     var qual = t + (N.perfil ? '+' : ''), nova = qual !== ultimaTela;
     ultimaTela = qual;
+    if (t === 'escala' && N.consulta()) { var cheia = T; T = function () { return soVer(cheia()); }; }
     if (nova) raiz.innerHTML = T() + barraNuvem();
     else { var tpl = document.createElement('div'); tpl.innerHTML = T() + barraNuvem(); ajustar(raiz, tpl); }
     if (nova && t === 'capa' && !N.perfil) window.moverPano(raiz.querySelector('.pano'));
-    document.title = (t === 'capa' ? (N.perfil ? '' : 'Entrar · ') : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { senha: 'Senha', escalas: 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
+    document.title = (t === 'capa' ? (N.perfil ? '' : 'Entrar · ') : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { senha: 'Senha', escalas: N.consulta() ? 'Escalas das lojas' : 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();
   }
@@ -710,7 +711,7 @@
   }
   function aoChegar(t) {
     if (t === 'acessos') carregaAcessos();
-    if (t === 'escalas') N.enviar().then(function () { return N.gerente() ? N.listar() : null; }).then(function () { if (S.tela === 'escalas') render(); }, function () { /* sem internet: mostra a última lista */ });
+    if (t === 'escalas') N.enviar().then(function () { return N.gerente() ? N.listar() : N.consulta() ? N.listarLojas() : null; }).then(function () { if (S.tela === 'escalas') render(); }, function () { /* sem internet: mostra a última lista */ });
   }
   function podeAbrir(t) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); return t === 'capa' || t === 'ajuda' || CONTAS.indexOf(t) >= 0 || (t === 'fim' && pronta()) || (ix >= 0 && liberada(t) && (t !== 'escala' || !!S.esc)); }
   window.addEventListener('popstate', function () { var t = desvio((location.hash || '#capa').slice(1)); if (t !== S.tela && podeAbrir(t)) { S.tela = t; F.erro = ''; F.ok = ''; render(); aoChegar(t); } });

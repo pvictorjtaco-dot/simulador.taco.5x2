@@ -488,6 +488,7 @@
     var tabela = '<div class="tbwrap"><table class="esc">' + head + '<tbody>' + linhas + '</tbody>' + foot + '</table></div>';
     var leg = '<div class="legenda"><span><i style="background:#F4F5F7">M</i>manhã</span>' + (S.usaI ? '<span><i style="background:#F4F5F7">I</i>intermediário</span>' : '') + '<span><i style="background:#F4F5F7">N</i>noite</span><span><i style="background:#DCE3F0;color:#324673">FF</i>folga fixa</span><span><i style="background:#DDEEF4;color:#2C6A80">FG</i>folga variável</span><span><i style="background:#FDE6D6;color:#A9500F">FC</i>compensatória (feriado)</span><span><i style="background:#E7F2D2;color:#4D6B12">' + (rua() ? 'FD' : 'FE') + '</i>' + (rua() ? 'domingo fechado' : 'feriado na folga fixa') + '</span><span><i style="background:#EEF0F3;color:#AEB6C2">–</i>loja fechada</span><span><i style="background:#FBD9E7"></i>feriado</span><span><i style="background:#FFF0B8"></i>data comemorativa</span><span><i style="position:relative;background:#fff;border:1px solid #E3E5E9"><b style="position:absolute;top:2px;right:2px;width:5px;height:5px;background:#D20A64;border-radius:50%"></b></i>ajuste feito à mão</span></div>';
     var alertas = nAl ? '<section aria-label="Pontos de atenção" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:28px">Pontos de atenção</h2><ul class="alertas">' + R.alerts.map(function (a) { return '<li><b>' + h(a.tipo) + '</b><span>' + h(a.txt) + '</span></li>'; }).join('') + '</ul></section>' : '<div class="ok-geral">Escala dentro das regras: nenhum ponto de atenção.</div>';
+    alertas = avisoCaixa(R.avisos) + alertas;
     var conf = e.confirma ? '<div class="confirma" role="alertdialog" aria-label="Voltar para o início"><div><b style="font-size:16px">Voltar para o início do simulador?</b><p>Você volta para a etapa 1 com os dados que já preencheu. Ao gerar de novo, a escala é refeita e os ajustes feitos à mão nesta tela se perdem. Se quiser guardar a versão atual, baixe o Excel antes.</p></div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn peq" style="background:transparent;color:#fff" data-confirma="nao">Continuar na escala</button><button type="button" class="btn cta peq" data-confirma="sim">Sim, voltar ao início</button></div></div>' : '';
     var volta = '<button type="button" class="btn peq volta" data-ir="folgas" title="Volta para a etapa 4. Se você não mudar nada, a escala continua como está.">' + ARROW_L + 'Voltar</button>';
@@ -508,6 +509,11 @@
   function conferida(R, w) { return !!(S.esc.ok && S.esc.ok[w] === retrato(R, w)); }
   function folhaBaixo(tit, sub, corpo) {
     return '<div class="veu"></div><div class="pop sheet" role="dialog" aria-label="' + h(tit) + '"><div class="t"><span>' + h(tit) + '</span><button type="button" class="x" data-fechapop aria-label="Fechar">×</button></div>' + (sub ? '<div class="s">' + h(sub) + '</div>' : '') + corpo + '</div>';
+  }
+  /* loja com 1 operador de caixa: lembra de combinar quem cobre, sem impedir de concluir */
+  function avisoCaixa(L) {
+    if (!L.length) return '';
+    return '<p class="avcx"><b>Aviso:</b> sem operador de caixa em ' + L.map(function (a) { return C.fmt(a.d); }).join(', ').replace(/, ([^,]*)$/, ' e $1') + '. Combine quem cobre o caixa. Não impede de concluir.</p>';
   }
   function listaAvisos(L) { return L && L.length ? '<div class="av"><b>Ponto de atenção</b>' + L.map(function (t) { return '<p>' + h(t) + '</p>'; }).join('') + '</div>' : ''; }
   function escalaCel(R, AV) {
@@ -539,6 +545,7 @@
     var pe = '<tfoot><tr><td class="rt">Na loja</td>' + dias.map(function (d) { var cv = R.inM(d) && R.cover[d]; return '<td>' + (cv ? cv.tot : R.inM(d) ? '–' : '') + '</td>'; }).join('') + '<td></td></tr></tfoot>';
     var als = R.alerts.filter(function (a) { return a.d >= w && a.d < w + 7; });
     var alertas = als.length ? '<details class="avs"' + (!faltam.length && conferida(R, w) ? ' open' : '') + '><summary>' + als.length + (als.length === 1 ? ' ponto de atenção' : ' pontos de atenção') + ' nesta semana</summary><ul>' + als.map(function (a) { return '<li>' + h(a.txt) + '</li>'; }).join('') + '</ul></details>' : '<p class="limpa">Nenhum ponto de atenção nesta semana.</p>';
+    alertas += avisoCaixa(R.avisos.filter(function (a) { return a.d >= w && a.d < w + 7; }));
     function sig(L) { return '<ul>' + L.map(function (x) { return '<li><i class="' + x[0] + '">' + x[1] + '</i>' + x[2] + '</li>'; }).join('') + '</ul>'; }
     var leg = '<section class="legc" aria-label="Legenda"><h3>Trabalha</h3>' + sig([['tr', 'M', 'Manhã']].concat(S.usaI ? [['tr', 'I', 'Intermediário']] : [], [['tr', 'N', 'Noite']])) +
       '<h3>Não trabalha</h3>' + sig([['FG', 'FG', 'Folga variável'], ['FC', 'FC', 'Compensatória']].concat(rua() ? [['FD', 'FD', 'Domingo fechado']] : [['FF', 'FF', 'Folga fixa'], ['FE', 'FE', 'Feriado na folga']], [['X', '–', 'Loja fechada']])) +

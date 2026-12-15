@@ -4,7 +4,7 @@
   /* ninguém entra no simulador sem login */
   var LOGIN_OBRIGATORIO = true;
   var F = { email: '', cola: '', erro: '', ok: '', ocupado: false, passo: '', lista: null, previa: null, novos: [], confirma: null, aberta: null, base: '', ano: null, mes: null, busca: '' };
-  var CONTAS = ['senha', 'escalas', 'acessos'];
+  var CONTAS = ['senha', 'lojas', 'escalas', 'acessos'];
   var FORA = ['tela', 'msg', 'msgOk', 'aba', 'volta', 'simT', 'abaT', 'fimDe'], FORA_ESC = ['view', 'sem', 'pop', 'sheet', 'aviso', 'confirma', 'xmsg', 'hist', 'ok'];
 
   function conteudo() {
@@ -17,11 +17,11 @@
     Object.keys(S).forEach(function (k) { delete S[k]; });
     Object.assign(S, padrao(), { dom2: true, hpad: true, hrua: true }, JSON.parse(JSON.stringify(novo || {})), { tela: tela, volta: volta, jornada: LIMITE, msg: '' });
     if (S.esc) Object.assign(S.esc, { hist: [], view: 'mes', sem: 0, pop: null, sheet: null, aviso: null, confirma: false, xmsg: '', ok: S.esc.ok || {} });
-    if (N.gerente()) S.loja = N.perfil.loja;
+    if (N.monta()) S.loja = N.loja.nome;
   }
   /* chamado a cada desenho da tela: manda para o banco só quando algo mudou */
   function salvarNuvem() {
-    var a = F.aberta; if (!a || !N.gerente() || +S.ano !== a.ano || +S.mes !== a.mes) return;
+    var a = F.aberta; if (!a || !N.monta() || +S.ano !== a.ano || +S.mes !== a.mes) return;
     var c = conteudo(); if (S.tela === 'fim') S.fimDe = c;
     var marca = c + '|' + (S.fimDe === c);
     if (marca === F.base) return;
@@ -44,10 +44,10 @@
       F.aberta = { ano: ano, mes: mes }; F.ocupado = false; fixaBase();
     }, function (e) { F.ocupado = false; F.erro = e.message; throw e; });
   }
-  /* depois de entrar: a loja e quem só consulta veem a explicação; o administrador vai direto aos acessos */
-  function aposEntrar() { return N.gerente() || (N.consulta() && !N.admin()) ? 'capa' : destino(); }
-  function destino() { return N.perfil.trocar ? 'senha' : N.admin() ? 'acessos' : 'escalas'; }
-  /* nenhuma etapa abre sem mês escolhido (gerente) ou sem login, quando ele for obrigatório */
+  /* depois de entrar: todos veem a explicação; o administrador vai direto aos acessos */
+  function aposEntrar() { return N.admin() || N.perfil.trocar ? destino() : 'capa'; }
+  function destino() { return N.perfil.trocar ? 'senha' : N.admin() ? 'acessos' : N.rede() ? 'lojas' : 'escalas'; }
+  /* nenhuma etapa abre sem loja e mês escolhidos ou sem login, quando ele for obrigatório */
   function desvio(t) {
     if (t === 'ajuda') return t;
     if (!N.perfil) return t === 'entrar' || CONTAS.indexOf(t) >= 0 || LOGIN_OBRIGATORIO ? 'capa' : t;
@@ -55,20 +55,20 @@
     if (t === 'entrar') return aposEntrar();
     if (t === 'capa') return t;
     if (t === 'acessos') return N.admin() ? t : destino();
-    if (t === 'escalas') return N.gerente() || N.consulta() ? t : destino();
+    if (t === 'lojas') return N.rede() ? t : destino();
+    if (t === 'escalas') return N.loja ? t : 'lojas';
     if (t === 'senha') return t;
-    if (N.consulta()) return t === 'escala' && F.aberta ? t : 'escalas';
-    return N.gerente() && !F.aberta ? 'escalas' : t;
+    return !N.loja ? 'lojas' : !F.aberta ? 'escalas' : t;
   }
   function estadoTxt() { return { salvando: 'Salvando…', salvo: 'Salvo', fora: 'Sem internet: guardado neste aparelho', conflito: 'Não salvo' }[N.estado] || ''; }
   function topoConta() {
     if (!N.perfil) return '<button type="button" class="btn-ajuda" data-ir="capa">Entrar</button>';
     if (S.tela === 'capa') return '<button type="button" class="btn-ajuda" data-sair>Sair</button>';
     return '<span class="st-nuvem" id="st-nuvem" role="status" data-e="' + N.estado + '">' + estadoTxt() + '</span>' +
-      (N.perfil.trocar ? '' : (N.admin() ? '<button type="button" class="btn-ajuda" data-ir="escalas">Lojas</button>' : '') + '<button type="button" class="btn-ajuda" data-ir="' + destino() + '">' + (N.admin() ? 'Acessos' : N.consulta() ? 'Lojas' : 'Minhas escalas') + '</button>');
+      (N.perfil.trocar ? '' : '<button type="button" class="btn-ajuda" data-ir="' + (N.rede() ? 'lojas' : 'escalas') + '">' + (N.rede() ? 'Lojas' : 'Minhas escalas') + '</button>' + (N.admin() && CONTAS.indexOf(S.tela) >= 0 ? '<button type="button" class="btn-ajuda" data-ir="acessos">Acessos</button>' : ''));
   }
   function barraNuvem() {
-    if (N.conflito) return '<div class="barra-nuvem" role="alertdialog" aria-label="Escala alterada em outro aparelho"><p><b>A escala de ' + MESES[N.conflito.mes - 1].toLowerCase() + ' foi alterada em outro aparelho.</b> Qual versão vale?</p><button type="button" class="btn peq" data-conflito="la">Usar a do outro aparelho</button><button type="button" class="btn peq" data-conflito="aqui">Manter a desta tela</button></div>';
+    if (N.conflito) return '<div class="barra-nuvem" role="alertdialog" aria-label="Escala alterada por outra pessoa"><p><b>A escala de ' + MESES[N.conflito.mes - 1].toLowerCase() + ' foi alterada por outra pessoa ou em outro aparelho.</b> Qual versão vale?</p><button type="button" class="btn peq" data-conflito="la">Usar a outra</button><button type="button" class="btn peq" data-conflito="aqui">Manter a desta tela</button></div>';
     return '';
   }
 
@@ -92,37 +92,27 @@
       '<label class="campo">Repita a nova senha<input id="c-rep" type="password" autocomplete="new-password" required></label>' + recado() + enviarBt('Salvar a senha', 'Salvando…') + '</form><button type="button" class="mini" data-sair>Sair</button>', true);
   }
   function quando(iso) { var d = new Date(iso); return C.pad(d.getDate()) + '/' + C.pad(d.getMonth() + 1) + ' às ' + C.pad(d.getHours()) + ':' + C.pad(d.getMinutes()); }
-  /* ---------- supervisor, gerente comercial e administrador: só consulta ---------- */
+  /* ---------- supervisor, gerente comercial e administrador: escolhem a loja ---------- */
   function cargoConsulta() { return N.cargo(N.perfil.papel); }
   function telaLojas() {
     var b = F.busca.trim().toLowerCase(), V = N.lojas.filter(function (l) { return !b || l.nome.toLowerCase().indexOf(b) >= 0; });
     return moldConta('Escalas das lojas', cargoConsulta(), recado() + (N.lojas.length > 6 ? '<label class="campo">Procurar<input id="c-busca" type="search" value="' + h(F.busca) + '" data-c="busca" placeholder="Nome ou código da loja"></label>' : '') +
       '<ul class="escs ver">' + V.map(function (l) {
         return '<li><span><b>' + h(l.nome) + '</b></span>' + (l.escs.length ? '<span class="g">' + l.escs.slice(0, 6).map(function (x) {
-          return '<button type="button" class="btn peq" data-ver="' + l.id + '|' + x.ano + '|' + x.mes + '"' + (F.ocupado ? ' disabled' : '') + '>' + MESES[x.mes - 1] + ' ' + x.ano + '<small>' + (x.concluida ? 'Concluída' : 'Em montagem') + '</small></button>';
-        }).join('') + '</span>' : '<span class="obs">Nenhuma escala salva</span>') + '</li>';
-      }).join('') + (V.length ? '' : '<li><span>Nenhuma loja encontrada.</span></li>') + '</ul><p class="obs">Você consulta, imprime e baixa as escalas. Só a loja pode alterar.</p><div class="g conta-pe"><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
+          return '<button type="button" class="btn peq" data-loja="' + l.id + '|' + x.ano + '|' + x.mes + '"' + (F.ocupado ? ' disabled' : '') + '>' + MESES[x.mes - 1] + ' ' + x.ano + '<small>' + (x.concluida ? 'Concluída' : 'Em montagem') + '</small></button>';
+        }).join('') + '</span>' : '<span class="obs">Nenhuma escala salva</span>') + '<button type="button" class="btn peq" data-loja="' + l.id + '"' + (F.ocupado ? ' disabled' : '') + ' aria-label="Montar escala de ' + h(l.nome) + '">Montar escala</button></li>';
+      }).join('') + (V.length ? '' : '<li><span>Nenhuma loja encontrada.</span></li>') + '</ul><p class="obs">Você monta e ajusta a escala de qualquer loja. O que você salva aparece também para a loja.</p><div class="g conta-pe"><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
   }
-  function verEscala(id, ano, mes) {
-    var l = N.lojas.filter(function (x) { return x.id === id; })[0];
-    ocupa(function () { return N.abrirDe(id, ano, mes); }, function (d) {
-      trocarS(Object.assign({}, d || {}, { ano: +ano, mes: +mes, loja: l.nome }));
-      if (!d || !S.esc || !liberada('escala')) { F.aberta = null; F.erro = l.nome + ': a loja ainda está preenchendo os dados deste mês.'; render(); return; }
-      F.aberta = { ano: +ano, mes: +mes }; ir('escala');
+  /* sem mês: abre a tela da loja; com mês: abre direto a escala */
+  function escolherLoja(id, ano, mes) {
+    F.aberta = null; F.base = ''; /* antes da troca: nada da loja anterior pode ir para a nova */
+    ocupa(function () { return N.usarLoja(id); }, function () {
+       F.ano = null; F.mes = null; F.busca = '';
+      if (ano) abrirEIr(ano, mes); else ir('escalas');
     });
   }
-  /* tira da tela da escala tudo o que altera */
-  function soVer(html) {
-    var t = document.createElement('div'); t.innerHTML = html.split('Etapa 5 de 5 · Escala').join('Consulta').split('Etapa 5 · Escala').join('Consulta');
-    var cada = function (q, fn) { Array.prototype.forEach.call(t.querySelectorAll(q), fn); };
-    cada('[data-desfazer],[data-refazer],[data-restaurar],[data-editar],[data-confere],[data-ir="fim"],.acoes .off,.rodape .off,.bloq,.ajuda-esc,.obs,.lado', function (x) { x.remove(); });
-    cada('[data-ir="folgas"]', function (x) { x.setAttribute('data-ir', 'escalas'); x.setAttribute('aria-label', 'Voltar para as lojas'); x.removeAttribute('title'); });
-    cada('select[data-fixa],select[data-turno]', function (x) { x.disabled = true; });
-    cada('[data-cel],[data-dia],[data-fd],[data-fp]', function (x) { ['data-cel', 'data-dia', 'data-fd', 'data-fp', 'tabindex'].forEach(function (a) { x.removeAttribute(a); }); if (x.title) x.title = x.title.replace(' · clique para mudar', ''); if (x.nodeName === 'BUTTON') x.setAttribute('tabindex', '-1'); x.classList.add('fixo'); });
-    return t.innerHTML;
-  }
   function telaEscalas() {
-    if (N.consulta()) return telaLojas();
+    var rd = N.rede();
     var u = N.lista[0], hoje = new Date();
     if (F.ano == null) { var pr = u ? new Date(u.ano, u.mes, 1) : new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1); F.ano = Math.max(ANOS[0], Math.min(ANOS[ANOS.length - 1], pr.getFullYear())); F.mes = pr.getMonth() + 1; }
     var ja = N.existe(F.ano, F.mes);
@@ -131,12 +121,12 @@
     var lista = N.lista.length ? '<ul class="escs">' + N.lista.map(function (x) {
       return '<li><span><b>' + MESES[x.mes - 1] + ' de ' + x.ano + '</b><small>Salva em ' + quando(x.atualizada_em) + '</small></span><span class="tag ' + (x.concluida ? 'ok' : '') + '">' + (x.concluida ? 'Concluída' : 'Em montagem') + '</span><button type="button" class="btn peq" data-abrir="' + x.ano + '|' + x.mes + '"' + (F.ocupado ? ' disabled' : '') + '>Abrir</button></li>';
     }).join('') + '</ul>' : '';
-    return moldConta(h(N.perfil.loja), 'Minhas escalas', recado() + lista + nova + '<p class="obs">Tudo o que você monta fica salvo e abre em qualquer computador ou celular. Só quem tem a senha desta loja vê os nomes.</p><div class="g conta-pe"><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
+    return moldConta(h(N.loja.nome), rd ? 'Escalas da loja' : 'Minhas escalas', (rd ? '<button type="button" class="mini" data-ir="lojas">← Todas as lojas</button>' : '') + recado() + lista + nova + '<p class="obs">Tudo o que você monta fica salvo e abre em qualquer computador ou celular. Quem tem a senha desta loja, os supervisores, o gerente comercial e o administrador podem ver e ajustar.</p>' + (rd ? '' : '<div class="g conta-pe"><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>'));
   }
 
   /* ---------- administrador ---------- */
   function mensagem(x) {
-    if (x.pessoa) return 'Olá! O seu acesso ao Simulador de Escala 5x2 da Taco está pronto. Com ele você vê as escalas de todas as lojas.\n\nEndereço: ' + location.href.split(/[?#]/)[0] + '#entrar\nE-mail: ' + x.email + '\nSenha provisória: ' + x.senha + '\n\nNo primeiro acesso o sistema pede para criar a sua senha.';
+    if (x.pessoa) return 'Olá! O seu acesso ao Simulador de Escala 5x2 da Taco está pronto. Com ele você monta e acompanha as escalas de todas as lojas.\n\nEndereço: ' + location.href.split(/[?#]/)[0] + '#entrar\nE-mail: ' + x.email + '\nSenha provisória: ' + x.senha + '\n\nNo primeiro acesso o sistema pede para criar a sua senha.';
     return 'Olá! O acesso da loja ao Simulador de Escala 5x2 da Taco está pronto.\n\nLoja: ' + x.loja + '\nEndereço: ' + location.href.split(/[?#]/)[0] + '#entrar\nE-mail: ' + x.email + '\nSenha provisória: ' + x.senha + '\n\nNo primeiro acesso o sistema pede para criar a senha da loja. Passe essa senha só para quem monta a escala.';
   }
   function plural(n, um, muitos) { return n + ' ' + (n === 1 ? um : muitos); }
@@ -189,8 +179,8 @@
       return '<li><span><b>' + h(a.loja) + '</b>' + (a.email ? '<small>' + h(a.email) + '</small>' : '') + '<small>' + (a.pessoa ? a.det : a.ult ? 'Última escala: ' + MESES[a.ult.mes - 1].toLowerCase() + ' de ' + a.ult.ano + (a.ult.concluida ? ', concluída' : ', em montagem') : 'Nenhuma escala salva') + '</small></span><span class="tag ' + tag[0] + '">' + tag[1] + '</span><span class="g">' + bt + '</span></li>';
     }
     return moldConta('Acessos das lojas', 'Administrador', novos + cartaoPrimeiro() + cartaoImportar() +
-      (L && L.length ? '<div class="cabe-acs"><div><h2 style="font-size:28px">Lojas</h2><p class="obs">' + plural(loj.length, 'linha', 'linhas') + ', ' + com + ' com acesso criado</p></div><label class="campo">Procurar<input id="c-busca" type="search" value="' + h(F.busca) + '" data-c="busca" placeholder="Loja ou e-mail"></label></div>' : '') + tab + (VP.length ? '<h2 style="font-size:28px">Quem vê todas as lojas</h2>' + linhas(VP) : '') +
-      '<div class="g conta-pe"><button type="button" class="mini" data-ir="escalas">Ver as escalas das lojas</button><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
+      (L && L.length ? '<div class="cabe-acs"><div><h2 style="font-size:28px">Lojas</h2><p class="obs">' + plural(loj.length, 'linha', 'linhas') + ', ' + com + ' com acesso criado</p></div><label class="campo">Procurar<input id="c-busca" type="search" value="' + h(F.busca) + '" data-c="busca" placeholder="Loja ou e-mail"></label></div>' : '') + tab + (VP.length ? '<h2 style="font-size:28px">Quem monta em todas as lojas</h2>' + linhas(VP) : '') +
+      '<div class="g conta-pe"><button type="button" class="mini" data-ir="lojas">Escalas das lojas</button><button type="button" class="mini" data-ir="senha">Trocar a senha</button><button type="button" class="mini" data-sair>Sair</button></div>');
   }
   function carregaAcessos() { return N.acessos().then(function (L) { F.lista = L; if (S.tela === 'acessos') render(); }, function (e) { F.lista = F.lista || []; F.erro = e.message; if (S.tela === 'acessos') render(); }); }
   function ocupa(p, depois) {
@@ -256,7 +246,7 @@
   function cliqueConta(ds) {
     if (ds.abrir) { var q = ds.abrir.split('|'); abrirEIr(q[0], q[1]); return true; }
     if (ds.copia != null) { copiar(F.novos[+ds.copia]); return true; }
-    if (ds.ver) { var vr = ds.ver.split('|'); verEscala(vr[0], vr[1], vr[2]); return true; }
+    if (ds.loja) { var vr = ds.loja.split('|'); escolherLoja(vr[0], vr[1], vr[2]); return true; }
     if ('senhas' in ds) { baixarSenhas(); return true; }
     if (ds.todos) { if (ds.todos === 'sim') gerarTodas(); else { F.confirma = ds.todos === 'pede' ? { id: 'todos' } : null; render(); } return true; }
     if ('planilha' in ds) { baixarLista(); return true; }

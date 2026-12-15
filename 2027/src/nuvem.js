@@ -6,6 +6,9 @@
   var K_SES = 'taco-escala-sessao', K_PEND = 'taco-escala-pend:', K_CACHE = 'taco-escala-loja:';
   var N = { ses: ler(K_SES), perfil: null, lista: [], versoes: {}, estado: '', conflito: null, aoMudar: function () {}, aoCair: function () {} };
   N.perfil = N.ses && N.ses.perfil || null;
+  /* loja em que se está mexendo: a do gerente é fixa; os demais escolhem na lista */
+  function daConta(p) { return p && p.loja_id ? { id: p.loja_id, nome: p.loja } : null; }
+  N.loja = daConta(N.perfil) || N.ses && N.ses.loja || null;
 
   function ler(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function por(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
@@ -21,10 +24,10 @@
     });
   }
   function guardaSes(j) {
-    N.ses = { at: j.access_token, rt: j.refresh_token, ate: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user ? j.user.id : N.ses.uid, perfil: N.perfil };
+    N.ses = { at: j.access_token, rt: j.refresh_token, ate: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user ? j.user.id : N.ses.uid, perfil: N.perfil, loja: N.loja };
     por(K_SES, N.ses);
   }
-  function cair(msg) { N.ses = null; N.perfil = null; N.lista = []; N.lojas = []; N.versoes = {}; N.estado = ''; N.conflito = null; por(K_SES, null); N.aoCair(msg); }
+  function cair(msg) { N.ses = null; N.perfil = null; N.loja = null; N.lista = []; N.lojas = []; N.versoes = {}; N.estado = ''; N.conflito = null; por(K_SES, null); N.aoCair(msg); }
 
   var renovando = null;
   function token(forca) {
@@ -58,7 +61,7 @@
       if (r.s === 429) throw falha('pedido', 'Muitas tentativas. Espere alguns minutos e tente de novo.');
       if (r.s >= 500) throw falha('rede', 'O servidor não respondeu. Tente de novo.');
       if (r.s !== 200) throw falha('pedido', 'E-mail ou senha não conferem.');
-      N.perfil = null; guardaSes(r.j);
+      N.perfil = null; N.loja = null; guardaSes(r.j);
       return N.carregar();
     });
   };
@@ -67,14 +70,21 @@
       var a = L && L[0];
       if (!a || !a.ativo) { cair('Este acesso está desligado. Fale com quem cadastrou você.'); throw falha('sessao', 'Este acesso está desligado. Fale com quem cadastrou você.'); }
       N.perfil = { email: a.email, papel: a.papel, trocar: a.trocar_senha, loja_id: a.loja_id, loja: a.lojas ? a.lojas.nome : '' };
-      N.ses.perfil = N.perfil; por(K_SES, N.ses);
-      return N.gerente() ? N.listar() : N.consulta() ? N.listarLojas() : null;
+      if (a.papel === 'gerente') N.loja = daConta(N.perfil);
+      N.ses.perfil = N.perfil; N.ses.loja = N.loja; por(K_SES, N.ses);
+      if (N.perfil.trocar) return null;
+      if (!N.rede()) return N.listar();
+      return N.listarLojas().then(function () {
+        if (N.loja && !N.lojas.some(function (l) { return l.id === N.loja.id; })) N.loja = null;
+        return N.loja ? N.listar() : null;
+      });
     });
   };
-  N.gerente = function () { return !!N.perfil && N.perfil.papel === 'gerente' && !N.perfil.trocar; };
+  /* pode montar agora: tem acesso e uma loja escolhida */
+  N.monta = function () { return !!N.perfil && !N.perfil.trocar && !!N.loja; };
   N.admin = function () { return !!N.perfil && N.perfil.papel === 'admin' && !N.perfil.trocar; };
-  /* supervisor, gerente comercial e administrador: veem todas as lojas e não alteram escala */
-  N.consulta = function () { return !!N.perfil && N.perfil.papel !== 'gerente' && !N.perfil.trocar; };
+  /* supervisor, gerente comercial e administrador: veem e montam a escala de qualquer loja */
+  N.rede = function () { return !!N.perfil && N.perfil.papel !== 'gerente' && !N.perfil.trocar; };
   N.cargo = function (p) { return { admin: 'Administrador', comercial: 'Gerente comercial', supervisor: 'Supervisor' }[p] || 'Gerente'; };
   N.lojas = [];
   N.listarLojas = function () {
@@ -82,8 +92,15 @@
       N.lojas = r[0].map(function (l) { return { id: l.id, nome: l.nome, escs: r[1].filter(function (e) { return e.loja_id === l.id; }) }; });
     });
   };
-  N.abrirDe = function (loja, ano, mes) {
-    return pedir('/rest/v1/escalas?select=dados&loja_id=eq.' + encodeURIComponent(loja) + '&ano=eq.' + (+ano) + '&mes=eq.' + (+mes)).then(function (L) { return L.length ? L[0].dados : null; });
+  /* troca de loja só depois de salvar tudo da anterior */
+  N.usarLoja = function (id) {
+    return N.enviar().then(function () {
+      if (N.temPendente()) throw falha('pedido', N.loja.nome + ': há alterações que ainda não foram salvas. Abra essa loja, espere aparecer “Salvo” e tente de novo.');
+      var l = N.lojas.filter(function (x) { return x.id === id; })[0];
+      N.loja = { id: l.id, nome: l.nome }; N.lista = []; N.versoes = {}; N.estado = ''; N.conflito = null;
+      N.ses.loja = N.loja; por(K_SES, N.ses);
+      return N.listar();
+    });
   };
   N.trocarSenha = function (atual, nova) {
     var email = N.perfil.email;
@@ -92,18 +109,18 @@
   /* sair apaga deste aparelho os nomes da equipe */
   N.sair = function () {
     var at = N.ses && N.ses.at;
-    if (N.perfil && N.perfil.loja_id) { por(K_PEND + N.perfil.loja_id, null); por(K_CACHE + N.perfil.loja_id, null); }
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(K_PEND) === 0 || k.indexOf(K_CACHE) === 0) localStorage.removeItem(k); }); } catch (e) { /* sem armazenamento */ }
     cair('');
     if (at) http('/auth/v1/logout?scope=local', {}, at).catch(function () { /* sem internet: a sessão local já foi apagada */ });
   };
 
   /* ---------- escalas da loja ---------- */
   function chave(ano, mes) { return ano + '-' + mes; }
-  function pend() { return ler(K_PEND + N.perfil.loja_id) || {}; }
-  N.temPendente = function () { return !!N.perfil && !!N.perfil.loja_id && Object.keys(pend()).length > 0; };
-  N.cache = function (v) { if (!N.perfil || !N.perfil.loja_id) return null; if (v === undefined) return ler(K_CACHE + N.perfil.loja_id); por(K_CACHE + N.perfil.loja_id, v); };
+  function pend() { return ler(K_PEND + N.loja.id) || {}; }
+  N.temPendente = function () { return !!N.perfil && !!N.loja && Object.keys(pend()).length > 0; };
+  N.cache = function (v) { if (!N.perfil || !N.loja) return null; if (v === undefined) return ler(K_CACHE + N.loja.id); por(K_CACHE + N.loja.id, v); };
   N.listar = function () {
-    return pedir('/rest/v1/escalas?select=ano,mes,concluida,versao,atualizada_em&order=ano.desc,mes.desc').then(function (L) {
+    return pedir('/rest/v1/escalas?select=ano,mes,concluida,versao,atualizada_em&loja_id=eq.' + N.loja.id + '&order=ano.desc,mes.desc').then(function (L) {
       N.lista = L; N.versoes = {}; L.forEach(function (x) { N.versoes[chave(x.ano, x.mes)] = x.versao; });
       return L;
     });
@@ -112,7 +129,7 @@
   N.abrir = function (ano, mes) {
     var p = pend()[chave(ano, mes)];
     if (p) return Promise.resolve(p.dados);
-    return pedir('/rest/v1/escalas?select=dados,versao&ano=eq.' + (+ano) + '&mes=eq.' + (+mes)).then(function (L) {
+    return pedir('/rest/v1/escalas?select=dados,versao&loja_id=eq.' + N.loja.id + '&ano=eq.' + (+ano) + '&mes=eq.' + (+mes)).then(function (L) {
       if (!L.length) return null;
       N.versoes[chave(ano, mes)] = L[0].versao;
       return L[0].dados;
@@ -123,20 +140,20 @@
   N.guardar = function (ano, mes, dados, concluida) {
     var P = pend(), k = chave(ano, mes), antes = P[k];
     P[k] = { ano: +ano, mes: +mes, dados: dados, concluida: !!concluida, v: antes ? antes.v : (N.versoes[k] || 0), id: Date.now() + Math.random() };
-    por(K_PEND + N.perfil.loja_id, P);
+    por(K_PEND + N.loja.id, P);
     if (!(N.conflito && N.conflito.k === k)) estado('salvando');
     clearTimeout(relogio); relogio = setTimeout(function () { N.enviar(); }, 1200);
   };
   N.enviar = function () {
     clearTimeout(relogio);
-    if (!N.gerente()) return Promise.resolve(false);
+    if (!N.monta()) return Promise.resolve(false);
     if (enviando) return enviando;
     var P = pend(), ks = Object.keys(P).filter(function (k) { return !(N.conflito && N.conflito.k === k); });
     if (!ks.length) { if (!N.conflito && N.estado) estado('salvo'); return Promise.resolve(!N.conflito); }
-    var k = ks[0], x = P[k], loja = N.perfil.loja_id;
-    enviando = pedir('/rest/v1/rpc/salvar_escala', { p_ano: x.ano, p_mes: x.mes, p_dados: x.dados, p_concluida: x.concluida, p_versao: x.v }).then(function (v) {
+    var k = ks[0], x = P[k], loja = N.loja.id;
+    enviando = pedir('/rest/v1/rpc/salvar_escala', { p_ano: x.ano, p_mes: x.mes, p_dados: x.dados, p_concluida: x.concluida, p_versao: x.v, p_loja: loja }).then(function (v) {
       enviando = null;
-      if (!N.perfil || N.perfil.loja_id !== loja) return false;
+      if (!N.perfil || !N.loja || N.loja.id !== loja) return false;
       if (v == null) { N.conflito = { k: k, ano: x.ano, mes: x.mes }; estado('conflito'); N.aoMudar(true); return false; }
       N.versoes[k] = v;
       var Q = pend(); if (Q[k]) { if (Q[k].id === x.id) delete Q[k]; else Q[k].v = v; por(K_PEND + loja, Object.keys(Q).length ? Q : null); }
@@ -152,20 +169,20 @@
     });
     return enviando;
   };
-  /* outro aparelho salvou antes: fica a de lá ou a daqui */
+  /* outra pessoa ou outro aparelho salvou antes: fica a de lá ou a daqui */
   N.resolver = function (manter) {
     var c = N.conflito;
     return N.listar().then(function () {
       var P = pend();
       if (manter) { if (P[c.k]) P[c.k].v = N.versoes[c.k] || 0; } else delete P[c.k];
-      por(K_PEND + N.perfil.loja_id, Object.keys(P).length ? P : null);
+      por(K_PEND + N.loja.id, Object.keys(P).length ? P : null);
       N.conflito = null; N.estado = manter ? 'salvando' : 'salvo';
       if (manter) { N.enviar(); return null; }
       return N.abrir(c.ano, c.mes);
     });
   };
-  window.addEventListener('online', function () { if (N.gerente()) N.enviar(); });
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && N.gerente() && N.temPendente()) N.enviar(); });
+  window.addEventListener('online', function () { if (N.monta()) N.enviar(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && N.monta() && N.temPendente()) N.enviar(); });
 
   /* ---------- administrador: uma linha por loja (ou por gerente, se a loja tiver mais de um) ---------- */
   N.acessos = function () {
@@ -178,7 +195,7 @@
         as.forEach(function (a) { L.push({ id: a.user_id, loja: l.nome, email: a.email, ativo: a.ativo, trocar: a.trocar_senha, ult: ult }); });
       });
       r[1].filter(function (a) { return !a.loja_id; }).forEach(function (a) {
-        L.push({ id: a.user_id, pessoa: true, adm: a.papel === 'admin', loja: N.cargo(a.papel), email: a.email, ativo: a.ativo, trocar: a.trocar_senha, det: a.papel === 'admin' ? 'Vê todas as lojas e cuida dos acessos' : 'Vê todas as lojas' });
+        L.push({ id: a.user_id, pessoa: true, adm: a.papel === 'admin', loja: N.cargo(a.papel), email: a.email, ativo: a.ativo, trocar: a.trocar_senha, det: a.papel === 'admin' ? 'Monta em todas as lojas e cuida dos acessos' : 'Monta em todas as lojas' });
       });
       return L;
     });

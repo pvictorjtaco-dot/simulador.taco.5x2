@@ -53,7 +53,7 @@
   S.msg = '';
   return S;
   }
-  function salvar() { if (N.consulta()) return; /* quem só consulta não deixa nomes no aparelho */ if (N.gerente()) { salvarNuvem(); if (!F.aberta) return; } try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } if (N.gerente()) N.cache({ s: c, v: N.versoes[S.ano + '-' + S.mes] || 0 }); else localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
+  function salvar() { if (N.perfil && !N.monta()) return; if (N.monta()) { salvarNuvem(); if (!F.aberta) return; } try { var c = Object.assign({}, S); if (c.esc) { c.esc = Object.assign({}, c.esc, { pop: null, sheet: null, confirma: false, hist: [] }); } if (N.monta()) N.cache({ s: c, v: N.versoes[S.ano + '-' + S.mes] || 0 }); else localStorage.setItem(CHAVE, JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem guardar */ } }
 
   /* ---------- utilidades ---------- */
   function h(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -323,11 +323,11 @@
   function telaCapa() {
     if (!N.perfil) return telaEntrar();
     var passos = [['Loja', 'Mês e tipo da loja.', '#324673'], ['Equipe', 'Nome e cargo de cada pessoa.', '#6EAAC0'], ['Turnos', 'Horário da loja e dos turnos.', '#D20A64'], ['Folgas', 'Dias com mais e menos folga.', '#F57D32'], ['Escala', 'Ajuste e baixe para o mural.', '#FFCD28']];
-    var adm = N.admin(), con = N.consulta();
-    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : con ? cargoConsulta() : 'Bem-vindo') + '</span><h1>' + (adm ? 'Simulador de Escala 5x2' : con ? 'Escalas das lojas' : h(N.perfil.loja)) + '</h1><p class="lead">' + (con ? 'A loja monta a escala do mês em 5 passos. Aqui você consulta, imprime e baixa.' : 'Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.') + '</p></div>' + recado() +
+    var adm = N.admin(), con = N.rede();
+    return topo('') + '<main class="boasv rise"><div><span class="olho">' + (adm ? 'Administrador' : con ? cargoConsulta() : 'Bem-vindo') + '</span><h1>' + (adm ? 'Simulador de Escala 5x2' : con ? 'Escalas das lojas' : h(N.perfil.loja)) + '</h1><p class="lead">' + (con ? 'Escolha a loja e monte a escala do mês em 5 passos, ou abra uma escala já salva para conferir e ajustar.' : 'Em 5 passos você monta a escala do mês, confere as regras e baixa a folha do mural.') + '</p></div>' + recado() +
       '<ol class="passos">' + passos.map(function (p, i) { return '<li style="--c:' + p[2] + '"><big>' + (i + 1) + '</big><b>' + p[0] + '</b><span>' + p[1] + '</span></li>'; }).join('') + '</ol>' +
-      '<div><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (adm ? 'Acessos das lojas' : con ? 'Ver as lojas' : 'Começar') + ARROW_R + '</button></div>' +
-      (con ? '' : '<p class="obs">Tudo fica salvo sozinho. Você pode parar e continuar depois, em outro computador ou no celular.</p>') + '</main>';
+      '<div><button type="button" class="btn cta comecar" data-ir="' + destino() + '">' + (adm ? 'Acessos das lojas' : con ? 'Escolher a loja' : 'Começar') + ARROW_R + '</button></div>' +
+      ('<p class="obs">Tudo fica salvo sozinho. Você pode parar e continuar depois, em outro computador ou no celular.</p>') + '</main>';
   }
 
   /* ---------- etapa 1 ---------- */
@@ -347,7 +347,7 @@
         '<button type="button" class="x" data-rmreg="' + i + '" aria-label="Remover feriado">×</button></div>';
     }).join('') + '<div><button type="button" class="addc" data-addreg>' + PLUS + 'Adicionar outro feriado</button></div><p class="obs">Quem trabalhar no feriado ganha folga compensatória (FC).</p></div>' : '';
     var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 1 · Loja</span><h1>A loja e o mês da escala</h1><p class="lead">Os feriados nacionais já vêm marcados.</p></div>' +
-      '<div class="grade3"><label class="campo">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja"' + (N.gerente() ? ' readonly' : '') + ' class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
+      '<div class="grade3"><label class="campo">Nome da loja<input id="f-loja" type="text" value="' + h(S.loja) + '" placeholder="Ex.: Taco Shopping Centro" data-f="loja"' + (N.monta() ? ' readonly' : '') + ' class="' + (String(S.loja).trim() ? '' : 'erro') + '"></label>' +
       '<label class="campo">Mês<select data-f="mes">' + MESES.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (+S.mes === i + 1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
       '<label class="campo">Ano<select data-f="ano">' + anos.map(function (a) { return '<option' + (+S.ano === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label></div>' +
       '<div style="display:flex;flex-direction:column;gap:10px"><b style="font-size:14px">Tipo de loja</b><div class="tiles">' +
@@ -590,7 +590,7 @@
       '<h1>Escala concluída</h1><p class="qual">' + MESES[S.mes - 1] + ' de ' + S.ano + ' · ' + h(S.loja) + ' · ' + R.people.length + ' pessoas</p>' +
       '<p>Obrigado por cuidar da escala da sua equipe.<br>Agora é baixar, imprimir e colar no mural.</p><p class="boas">Boas vendas!</p>' +
       '<button type="button" class="btn cta" data-excel>' + ICO_DL + 'Baixar Excel para o mural</button>' + (S.esc.xmsg ? '<span class="msg" role="status">' + h(S.esc.xmsg) + '</span>' : '') +
-      '<div class="g"><button type="button" class="btn peq vz" data-ir="escala">' + ARROW_L + 'Voltar à escala</button>' + (prox ? '<button type="button" class="btn peq vz" data-prox>Montar ' + prox.toLowerCase() + '</button>' : '') + (N.gerente() ? '<button type="button" class="btn peq vz" data-ir="escalas">Minhas escalas</button>' : '') + '</div></div></main>';
+      '<div class="g"><button type="button" class="btn peq vz" data-ir="escala">' + ARROW_L + 'Voltar à escala</button>' + (prox ? '<button type="button" class="btn peq vz" data-prox>Montar ' + prox.toLowerCase() + '</button>' : '') + (N.monta() ? '<button type="button" class="btn peq vz" data-ir="escalas">' + (N.rede() ? 'Escalas da loja' : 'Minhas escalas') + '</button>' : '') + '</div></div></main>';
   }
   /* pontos de atenção na própria tabela: avisos por pessoa, marcas por célula e avisos por dia */
   function mapaAvisos(R) {
@@ -682,15 +682,14 @@
     var a = document.activeElement, fid = a && a.id, sel = null;
     try { sel = a && a.selectionStart; } catch (er) { sel = null; }
     var t = S.tela;
-    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda, senha: telaSenha, escalas: telaEscalas, acessos: telaAcessos }[t] || telaCapa;
+    var T = { capa: telaCapa, loja: telaLoja, equipe: telaEquipe, turnos: telaTurnos, folgas: telaFolgas, escala: telaEscala, fim: telaFim, ajuda: telaAjuda, senha: telaSenha, lojas: telaLojas, escalas: telaEscalas, acessos: telaAcessos }[t] || telaCapa;
     /* tela nova: desenha inteira; mesma tela: atualiza só o que mudou (não pisca) */
     var qual = t + (N.perfil ? '+' : ''), nova = qual !== ultimaTela;
     ultimaTela = qual;
-    if (t === 'escala' && N.consulta()) { var cheia = T; T = function () { return soVer(cheia()); }; }
     if (nova) raiz.innerHTML = T() + barraNuvem();
     else { var tpl = document.createElement('div'); tpl.innerHTML = T() + barraNuvem(); ajustar(raiz, tpl); }
     if (nova && t === 'capa' && !N.perfil) window.moverPano(raiz.querySelector('.pano'));
-    document.title = (t === 'capa' ? (N.perfil ? '' : 'Entrar · ') : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { senha: 'Senha', escalas: N.consulta() ? 'Escalas das lojas' : 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
+    document.title = (t === 'capa' ? (N.perfil ? '' : 'Entrar · ') : (t === 'ajuda' ? 'Ajuda' : t === 'fim' ? 'Escala concluída' : CONTAS.indexOf(t) >= 0 ? { senha: 'Senha', lojas: 'Escalas das lojas', escalas: N.rede() ? 'Escalas da loja' : 'Minhas escalas', acessos: 'Acessos' }[t] : ETAPAS.filter(function (e) { return e[0] === t; })[0][1]) + ' · ') + 'Simulador de Escala 5x2 · Taco 2027';
     if (fid) { var n = document.getElementById(fid); if (n) { if (document.activeElement !== n) n.focus({ preventScroll: true }); try { if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } catch (er) { /* campo sem seleção */ } } }
     salvar();
   }
@@ -711,7 +710,8 @@
   }
   function aoChegar(t) {
     if (t === 'acessos') carregaAcessos();
-    if (t === 'escalas') N.enviar().then(function () { return N.gerente() ? N.listar() : N.consulta() ? N.listarLojas() : null; }).then(function () { if (S.tela === 'escalas') render(); }, function () { /* sem internet: mostra a última lista */ });
+    if (t === 'escalas') N.enviar().then(function () { return N.monta() ? N.listar() : null; }).then(function () { if (S.tela === 'escalas') render(); }, function () { /* sem internet: mostra a última lista */ });
+    if (t === 'lojas') N.enviar().then(function () { return N.rede() ? N.listarLojas() : null; }).then(function () { if (S.tela === 'lojas') render(); }, function () { /* sem internet: mostra a última lista */ });
   }
   function podeAbrir(t) { var ix = ETAPAS.map(function (e) { return e[0]; }).indexOf(t); return t === 'capa' || t === 'ajuda' || CONTAS.indexOf(t) >= 0 || (t === 'fim' && pronta()) || (ix >= 0 && liberada(t) && (t !== 'escala' || !!S.esc)); }
   window.addEventListener('popstate', function () { var t = desvio((location.hash || '#capa').slice(1)); if (t !== S.tela && podeAbrir(t)) { S.tela = t; F.erro = ''; F.ok = ''; render(); aoChegar(t); } });
@@ -748,7 +748,7 @@
     if (ds.fd) { e.pop = null; e.sheet = 'd:' + ds.fd; render(); return; }
     if (ds.est) { var q2 = ds.est.split('|'); definirDia(+q2[0], q2[1]); e.sheet = null; render(); return; }
     if ('confere' in ds) { confereSemana(); return; }
-    if ('prox' in ds) { if (N.gerente()) { var pm = +S.mes < 12 ? +S.mes + 1 : 1, pa = +S.mes < 12 ? +S.ano : +S.ano + 1; abrirMes(pa, pm).then(function () { ir('loja'); }, function () { window.alert('Não deu para abrir o mês: ' + F.erro); }); return; } if (+S.mes < 12) S.mes = +S.mes + 1; else { S.mes = 1; S.ano = +S.ano + 1; } S.reg = null; S.regs = []; ir('loja'); return; }
+    if ('prox' in ds) { if (N.monta()) { var pm = +S.mes < 12 ? +S.mes + 1 : 1, pa = +S.mes < 12 ? +S.ano : +S.ano + 1; abrirMes(pa, pm).then(function () { ir('loja'); }, function () { window.alert('Não deu para abrir o mês: ' + F.erro); }); return; } if (+S.mes < 12) S.mes = +S.mes + 1; else { S.mes = 1; S.ano = +S.ano + 1; } S.reg = null; S.regs = []; ir('loja'); return; }
     if (ds.view) { e.view = ds.view; e.pop = null; render(); return; }
     if ('desfazer' in ds) { desfazer(); render(); return; }
     if (ds.avp) { e.aviso = e.aviso === 'p:' + ds.avp ? null : 'p:' + ds.avp; e.pop = null; render(); return; }
@@ -801,7 +801,7 @@
     var t = ev.target, ds = t.dataset;
     if (ds.nova) { F[ds.nova] = +t.value; render(); return; }
     if ('tabela' in ds) { var ft = t.files && t.files[0]; if (!ft) return; window.TabelaLojas.deArquivo(ft).then(mostraPrevia, function () { F.erro = 'Não consegui ler este arquivo. Salve como .xlsx ou .csv e tente de novo.'; render(); }); t.value = ''; return; }
-    if ((ds.f === 'mes' || ds.f === 'ano') && N.gerente()) { trocaMesNuvem(ds.f === 'ano' ? +t.value : S.ano, ds.f === 'mes' ? +t.value : S.mes); return; }
+    if ((ds.f === 'mes' || ds.f === 'ano') && N.monta()) { trocaMesNuvem(ds.f === 'ano' ? +t.value : S.ano, ds.f === 'mes' ? +t.value : S.mes); return; }
     if (ds.f === 'mes' || ds.f === 'ano') { S[ds.f] = +t.value; S.regs.forEach(function (r) { if (r.dia > nDias()) r.dia = ''; }); render(); return; }
     if (ds.f === 'intervalo' || ds.f === 'jornada') { S[ds.f] = +t.value; render(); return; }
     if (ds.reg != null && ds.campo === 'loja') { S.regs[+ds.reg].loja = t.value; render(); return; }
@@ -840,10 +840,10 @@
     /* já entrou antes: confere o acesso e reabre o mês em que parou */
     var guardada = N.cache();
     N.carregar().then(function () {
-      if (N.gerente() && guardada && guardada.s && (ETAPAS.some(function (e) { return e[0] === ini; }) || ini === 'fim')) return abrirMes(guardada.s.ano, guardada.s.mes);
+      if (N.monta() && guardada && guardada.s && (ETAPAS.some(function (e) { return e[0] === ini; }) || ini === 'fim')) return abrirMes(guardada.s.ano, guardada.s.mes);
     }).then(partida, function (e) {
       if (!N.ses) return; /* acesso desligado ou sessão vencida: a tela de entrar já abriu */
-      if (N.gerente() && guardada && guardada.s) { trocarS(guardada.s); F.aberta = { ano: +S.ano, mes: +S.mes }; N.versoes[S.ano + '-' + S.mes] = guardada.v; N.estado = 'fora'; fixaBase(); }
+      if (N.monta() && guardada && guardada.s) { trocarS(guardada.s); F.aberta = { ano: +S.ano, mes: +S.mes }; N.versoes[S.ano + '-' + S.mes] = guardada.v; N.estado = 'fora'; fixaBase(); }
       partida(); F.erro = e.message; render();
     });
   }

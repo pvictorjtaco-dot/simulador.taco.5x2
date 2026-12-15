@@ -13,7 +13,7 @@ const troca = (lista, de, para) => lista.forEach((r) => { if (r[0] === de) r[1] 
 troca(AJUDA.faq, 'Entrou ou saiu alguém no meio do mês?', 'Clique em Editar dados, ajuste a equipe na etapa 2 e gere a escala de novo. As folgas da pessoa nova já entram distribuídas.');
 troca(AJUDA.faq, 'O que é ponto de atenção?', 'É uma regra que não está sendo cumprida. O dia ganha uma marca laranja e o aviso aparece na lista abaixo da escala. A escala só pode ser concluída quando não houver nenhum. Em loja com 1 operador de caixa, os dias sem caixa aparecem só como aviso e não impedem de concluir.');
 AJUDA.faq.push(['A semana começa em que dia?', 'Na segunda-feira. A semana vai de segunda a domingo, como diz a Portaria MTE 2.041/2026 (art. 12, § 4º). As 2 folgas e o limite de horas são contados nessa semana.']);
-AJUDA.faq.push(['Os dados ficam salvos?', 'Quem entra com o acesso da loja tem tudo salvo no sistema, sozinho, e abre em qualquer computador ou celular. Sem entrar, os dados ficam só neste navegador.']);
+AJUDA.faq.push(['Os dados ficam salvos?', 'Sim. Tudo é salvo sozinho no acesso da loja e abre em qualquer computador ou celular.']);
 
 const favicon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#0C1524"/><rect y="26" width="32" height="6" fill="#D20A64"/><text x="16" y="21" font-family="Arial" font-weight="700" font-size="15" fill="#fff" text-anchor="middle">T</text></svg>');
 

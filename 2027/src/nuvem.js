@@ -24,7 +24,7 @@
     N.ses = { at: j.access_token, rt: j.refresh_token, ate: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user ? j.user.id : N.ses.uid, perfil: N.perfil };
     por(K_SES, N.ses);
   }
-  function cair(msg) { N.ses = null; N.perfil = null; N.lista = []; N.versoes = {}; N.estado = ''; N.conflito = null; por(K_SES, null); N.aoCair(msg); }
+  function cair(msg) { N.ses = null; N.perfil = null; N.lista = []; N.lojas = []; N.versoes = {}; N.estado = ''; N.conflito = null; por(K_SES, null); N.aoCair(msg); }
 
   var renovando = null;
   function token(forca) {
@@ -63,16 +63,28 @@
     });
   };
   N.carregar = function () {
-    return pedir('/rest/v1/acessos?select=user_id,email,papel,ativo,trocar_senha,loja_id,lojas(nome)&user_id=eq.' + encodeURIComponent(N.ses.uid)).then(function (L) {
+    return pedir('/rest/v1/acessos?select=user_id,email,papel,ativo,trocar_senha,loja_id,lojas!acessos_loja_id_fkey(nome)&user_id=eq.' + encodeURIComponent(N.ses.uid)).then(function (L) {
       var a = L && L[0];
       if (!a || !a.ativo) { cair('Este acesso está desligado. Fale com quem cadastrou você.'); throw falha('sessao', 'Este acesso está desligado. Fale com quem cadastrou você.'); }
       N.perfil = { email: a.email, papel: a.papel, trocar: a.trocar_senha, loja_id: a.loja_id, loja: a.lojas ? a.lojas.nome : '' };
       N.ses.perfil = N.perfil; por(K_SES, N.ses);
-      return N.gerente() ? N.listar() : null;
+      return N.gerente() ? N.listar() : N.consulta() ? N.listarLojas() : null;
     });
   };
   N.gerente = function () { return !!N.perfil && N.perfil.papel === 'gerente' && !N.perfil.trocar; };
   N.admin = function () { return !!N.perfil && N.perfil.papel === 'admin' && !N.perfil.trocar; };
+  /* supervisor, gerente comercial e administrador: veem todas as lojas e não alteram escala */
+  N.consulta = function () { return !!N.perfil && N.perfil.papel !== 'gerente' && !N.perfil.trocar; };
+  N.cargo = function (p) { return { admin: 'Administrador', comercial: 'Gerente comercial', supervisor: 'Supervisor' }[p] || 'Gerente'; };
+  N.lojas = [];
+  N.listarLojas = function () {
+    return Promise.all([pedir('/rest/v1/lojas?select=id,nome&order=nome'), pedir('/rest/v1/escalas?select=loja_id,ano,mes,concluida&order=ano.desc,mes.desc')]).then(function (r) {
+      N.lojas = r[0].map(function (l) { return { id: l.id, nome: l.nome, escs: r[1].filter(function (e) { return e.loja_id === l.id; }) }; });
+    });
+  };
+  N.abrirDe = function (loja, ano, mes) {
+    return pedir('/rest/v1/escalas?select=dados&loja_id=eq.' + encodeURIComponent(loja) + '&ano=eq.' + (+ano) + '&mes=eq.' + (+mes)).then(function (L) { return L.length ? L[0].dados : null; });
+  };
   N.trocarSenha = function (atual, nova) {
     var email = N.perfil.email;
     return pedir('/functions/v1/acessos', { acao: 'trocar_senha', atual: atual, nova: nova }).then(function () { return N.entrar(email, nova); });
@@ -157,13 +169,16 @@
 
   /* ---------- administrador: uma linha por loja (ou por gerente, se a loja tiver mais de um) ---------- */
   N.acessos = function () {
-    return Promise.all([pedir('/rest/v1/lojas?select=id,nome&order=nome'), pedir('/rest/v1/acessos?select=user_id,email,ativo,trocar_senha,loja_id&papel=eq.gerente&order=email'), pedir('/rest/v1/rpc/situacao_escalas', {})]).then(function (r) {
+    return Promise.all([pedir('/rest/v1/lojas?select=id,nome&order=nome'), pedir('/rest/v1/acessos?select=user_id,email,papel,ativo,trocar_senha,loja_id&order=email'), pedir('/rest/v1/rpc/situacao_escalas', {})]).then(function (r) {
       var L = [];
       r[0].forEach(function (l) {
         var ult = r[2].filter(function (e) { return e.loja_id === l.id; }).sort(function (x, y) { return y.ano - x.ano || y.mes - x.mes; })[0] || null;
         var as = r[1].filter(function (a) { return a.loja_id === l.id; });
         if (!as.length) L.push({ id: '', loja: l.nome, email: '', ult: ult });
         as.forEach(function (a) { L.push({ id: a.user_id, loja: l.nome, email: a.email, ativo: a.ativo, trocar: a.trocar_senha, ult: ult }); });
+      });
+      r[1].filter(function (a) { return !a.loja_id; }).forEach(function (a) {
+        L.push({ id: a.user_id, pessoa: true, adm: a.papel === 'admin', loja: N.cargo(a.papel), email: a.email, ativo: a.ativo, trocar: a.trocar_senha, det: a.papel === 'admin' ? 'Vê todas as lojas e cuida dos acessos' : 'Vê todas as lojas' });
       });
       return L;
     });

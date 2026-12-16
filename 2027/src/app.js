@@ -491,10 +491,12 @@
     var conf = e.confirma ? '<div class="confirma" role="alertdialog" aria-label="Voltar para o início"><div><b style="font-size:16px">Voltar para o início do simulador?</b><p>Você volta para a etapa 1 com os dados que já preencheu. Ao gerar de novo, a escala é refeita e os ajustes feitos à mão nesta tela se perdem. Se quiser guardar a versão atual, baixe o Excel antes.</p></div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn peq" style="background:transparent;color:#fff" data-confirma="nao">Continuar na escala</button><button type="button" class="btn cta peq" data-confirma="sim">Sim, voltar ao início</button></div></div>' : '';
     var volta = '<button type="button" class="btn peq volta" data-ir="folgas" title="Volta para a etapa 4. Se você não mudar nada, a escala continua como está.">' + ARROW_L + 'Voltar</button>';
-    var acoes = '<div class="acoes"><div class="g">' + volta + '<button type="button" class="btn peq" data-editar title="Volta para a etapa 1 para mudar loja, equipe, horários ou folgas. Pede confirmação.">Editar dados</button>' +
-      '<button type="button" class="btn peq" data-refazer title="Apaga os ajustes feitos à mão e monta a escala de novo com os mesmos dados.">Refazer escala</button>' +
-      '<button type="button" class="btn peq" data-restaurar title="Desfaz as mudanças feitas nos dias do cabeçalho (feriado, horário de domingos e feriados, loja fechada).">Restaurar datas do mês</button>' +
-      '<button type="button" class="btn peq" data-imprimir>Imprimir</button><button type="button" class="btn peq" data-excel>' + ICO_DL + 'Baixar Excel</button></div>' +
+    var op = function (at, nome, txt) { return '<button type="button" data-' + at + '><b>' + nome + '</b><small>' + txt + '</small></button>'; };
+    var acoes = '<div class="acoes"><div class="g">' + volta + '<button type="button" class="btn peq" data-imprimir>Imprimir</button><button type="button" class="btn peq" data-excel>' + ICO_DL + 'Baixar Excel</button>' +
+      '<details class="menu"><summary class="btn peq">Mais opções</summary><div>' +
+      op('editar', 'Editar dados', 'Volta à etapa 1 para mudar loja, equipe, horários ou folgas.') +
+      op('refazer', 'Refazer escala', 'Apaga os ajustes feitos à mão e monta de novo com os mesmos dados.') +
+      op('restaurar', 'Restaurar datas do mês', 'Desfaz as mudanças feitas nos dias do cabeçalho.') + '</div></details></div>' +
       '<div class="g" style="align-items:center">' + (e.xmsg ? '<span class="msg ok" role="status">' + h(e.xmsg) + '</span>' : '') + (nAl ? '<span class="bloq" role="status">Para concluir, resolva ' + (nAl === 1 ? 'o ponto' : 'os ' + nAl + ' pontos') + ' de atenção.</span><button type="button" class="btn off" disabled>Concluir escala' + ARROW_R + '</button>' : '<button type="button" class="btn cta" data-ir="fim">Concluir escala' + ARROW_R + '</button>') + '</div></div>';
     var corpo = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:8px"><span class="olho">Etapa 5 · Escala</span><h1>Escala de ' + MESES[S.mes - 1].toLowerCase() + ' de ' + S.ano + '</h1><p class="lead" style="margin:0">' + h(S.loja) + ' · ' + (rua() ? 'loja de rua' : 'shopping') + ' · semana de segunda a domingo</p></div>' + volta + '</div>' +
       kpis + ferr + ajuda + tabela + leg + acoes + conf + alertas;
@@ -717,6 +719,8 @@
   window.addEventListener('popstate', function () { var t = desvio((location.hash || '#capa').slice(1)); if (t !== S.tela && podeAbrir(t)) { S.tela = t; F.erro = ''; F.ok = ''; render(); aoChegar(t); } });
 
   document.addEventListener('click', function (ev) {
+    /* menu aberto fecha ao escolher uma opção ou clicar fora */
+    Array.prototype.forEach.call(document.querySelectorAll('details.menu[open]'), function (m) { if (!ev.target.closest('summary') || !m.contains(ev.target)) m.open = false; });
     var b = ev.target.closest('button, [data-ir], th[data-dia], td[data-cel]');
     if (!b) { if (S.esc && (((S.esc.pop || S.esc.sheet) && !ev.target.closest('.pop')) || (S.esc.aviso && !ev.target.closest('.bal')))) { S.esc.pop = null; S.esc.sheet = null; S.esc.aviso = null; render(); } return; }
     var ds = b.dataset;
@@ -785,6 +789,7 @@
     ir('fim');
   }
   document.addEventListener('keydown', function (ev) {
+    var mn = ev.key === 'Escape' && document.querySelector('details.menu[open]'); if (mn) { mn.open = false; mn.querySelector('summary').focus(); return; }
     if (ev.key === 'Escape' && S.esc && (S.esc.pop || S.esc.sheet || S.esc.aviso)) { S.esc.pop = null; S.esc.sheet = null; S.esc.aviso = null; render(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('th[data-dia], td[data-cel]')) { ev.preventDefault(); ev.target.click(); }
   });

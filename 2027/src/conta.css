@@ -39,6 +39,16 @@
 .barra-nuvem{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--ink);color:#fff;border-top:4px solid var(--ama);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center}
 .barra-nuvem p{margin:0;font-size:14px}.barra-nuvem .btn{border-color:#fff}
 .escs.ver li{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto}.escs.ver .btn{height:auto;padding:6px 12px;flex-direction:column;align-items:flex-start;gap:0}.escs.ver .btn small{font-weight:400;font-size:11px}
+.btn.leve{border-color:#C4C9D1}.btn.leve:hover{border-color:var(--ink)}
+.escs .mini{align-self:center}.escs.acs li .g{gap:14px}
+.importa{padding:18px 22px;border:1px solid var(--linha)}.conta [role=status]:empty{display:none}.importa summary{font-size:16px;font-weight:700;cursor:pointer}.importa .dentro{display:flex;flex-direction:column;gap:14px;margin-top:14px}.importa p{margin:0}
+/* Mais opções, na escala */
+.menu{position:relative;padding:0;border:0}.menu summary{list-style:none;cursor:pointer}.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-left:10px}
+.menu>div{position:absolute;left:0;bottom:calc(100% + 6px);z-index:30;width:320px;background:#fff;border:1px solid var(--ink);box-shadow:0 10px 30px rgba(12,21,36,.18)}
+.menu>div button{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 16px;cursor:pointer}.menu>div button+button{border-top:1px solid var(--linha)}
+.menu>div button:hover{background:var(--fundo)}.menu>div button:focus-visible{outline:3px solid var(--azul2);outline-offset:-3px}
+.menu b{display:block;font-size:14px}.menu small{display:block;font-size:12px;color:var(--cinza);margin-top:2px}
 @media screen and (max-width:640px){
   .escs.ver li{grid-template-columns:1fr auto}.escs.ver li .g{grid-column:1/-1;order:3}.escs.ver li>.obs{order:3;grid-column:1/-1}
   .capa-login .meio{gap:18px}.capa-login .meio>img{height:46px}.capa-login h1{font-size:30px}.cx{padding:22px}
@@ -50,3 +60,4 @@
 }
 @media print{.barra-nuvem{display:none}}
 @media screen and (max-width:360px){.top .dir{gap:5px!important}.top .btn-ajuda{padding-left:7px!important;padding-right:7px!important}}
+@media screen and (max-width:900px){.menu>div{left:auto;right:0}}

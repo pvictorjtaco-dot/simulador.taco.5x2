@@ -105,7 +105,7 @@ h1,h2,h3{font-family:var(--tit);font-weight:300;margin:0;line-height:1.08}
 .resumo b{display:block;font-family:var(--tit);font-size:34px;font-weight:300;line-height:1}
 .resumo span{font-size:12px;color:var(--cinza)}
 .resumo .zero{opacity:.55}
-.pessoa{display:grid;grid-template-columns:1fr 210px 40px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linha)}
+.pessoa{display:grid;grid-template-columns:1fr 210px 120px 40px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linha)}
 .pessoa .cg{display:flex;align-items:center;gap:10px}
 .pessoa .cg::before{content:'';width:4px;height:30px;background:var(--c,#AEB6C2)}
 .vazio{border:2px dashed #C4C9D1;padding:44px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -287,7 +287,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
 }
 @media (max-width:900px){.moldura{align-items:stretch}.palco{min-width:0;width:100%}}
 @media (max-width:600px){
-  .pessoa{grid-template-columns:minmax(0,1fr) 118px 32px;gap:6px}.pessoa .x{width:32px}.pessoa select{min-width:0;width:100%}.pessoa .cg{min-width:0}
+  .pessoa{grid-template-columns:minmax(0,1fr) 104px 88px 32px;gap:6px}.pessoa .x{width:32px}.pessoa select{min-width:0;width:100%}.pessoa .cg{min-width:0}
   .rodape{flex-wrap:wrap;gap:12px}.rodape .meio{display:none}.rodape .dir{flex-wrap:wrap;justify-content:flex-end;min-width:0}
 }
 
@@ -497,7 +497,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
   .resumo b{font-size:22px}.resumo span{font-size:9.5px;letter-spacing:-.1px}
   .adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.adds b{grid-column:1/-1;margin:0;font-size:13px}
   .adds .addc{height:34px;padding:0 6px;font-size:12px;justify-content:center;gap:4px}.adds .addc svg{width:10px;height:10px}
-  .pessoa{padding:4px 0;grid-template-columns:minmax(0,1fr) 124px 28px}.pessoa .inp{height:38px}.pessoa .x{width:28px;height:38px}.pessoa select.inp{padding:0 0 0 6px}
+  .pessoa{padding:4px 0;grid-template-columns:minmax(0,1fr) 98px 80px 28px}.pessoa .inp{height:38px}.pessoa .x{width:28px;height:38px}.pessoa select.inp{padding:0 0 0 6px}
   .pessoa .cg{gap:6px}.pessoa .cg input{min-width:0}
   .vazio{padding:26px 14px}.vazio h2{font-size:24px}.nota{margin:0;font-size:12px}
 
@@ -644,6 +644,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
      anterior = { pessoa: { dia absoluto: código } }, a escala pronta do mês anterior (basta o fim dele)
      grade = escala já montada e guardada: o motor não monta de novo, só confere e aplica os ajustes manuais
      ausencias = { pessoa: { dia absoluto: 'FR' férias, 'AT' atestado ou 'FT' falta } }: não é trabalho nem folga
+     dom15 = { pessoa: 1 }: mulheres, com folga de domingo a cada 15 dias (CLT, art. 386)
      minimo = função(dia absoluto, grupo, turno do motor) que devolve quantas pessoas precisam estar na loja */
   /* sobrou dia sem caixa, turno vazio, liderança de folga junta ou 3 descansos seguidos: testa outra folga fixa ou outro turno e fica com o melhor.
      Só mexe no que ninguém escolheu à mão e só usa dias com % acima de zero */
@@ -697,7 +698,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
       for (var i = 0; i < n; i++) {
         var pid = c.k + (i + 1);
         var p = { id: pid, cargo: c.k, cargoNome: c.nome, grupo: c.grupo, label: (E.nomes && E.nomes[pid]) || (n > 1 ? c.nome + ' ' + pad(i + 1) : c.nome) };
-        p.gi = grupos[c.grupo].length;
+        p.gi = grupos[c.grupo].length; p.dom15 = !!(E.dom15 && E.dom15[pid]);
         grupos[c.grupo].push(p); people.push(p);
       }
     });
@@ -710,6 +711,10 @@ details p{margin:8px 0 0;color:var(--cinza2)}
       ['lid', 'ven'].forEach(function (g) { grupos[g].forEach(function (p, i) { p.gi = i; }); });
     }
 
+    /* domingos seguidos que a pessoa pode trabalhar: 1 para mulheres (folga a cada 15 dias), 2 para os demais (a cada 3 semanas) */
+    function maxDom(p) { return p.dom15 ? 1 : 2; }
+    /* a folga a cada 15 dias começou no simulador em janeiro de 2027: só um domingo trabalhado em dezembro de 2026 não obriga a folgar no 1º de janeiro */
+    function domAntes(p, n) { return p.dom15 && y === 2027 && m === 1 && n < 2 ? 0 : n; }
     var startMon = first - ((dowOf(first) + 6) % 7);
     var rest = {}, kind = {}, carry = {}, sunW = {}, lastRest = {}, load = {}, folgasAntes = {};
     function trab(c) { return c === 'A' || c === 'I' || c === 'F'; }
@@ -729,6 +734,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
       lastRest[p.id] = d;
       var dm = first - 1; while (dowOf(dm) !== 0) dm--;
       sunW[p.id] = 0; while (trab(antes(p, dm))) { sunW[p.id]++; dm -= 7; }
+      sunW[p.id] = domAntes(p, sunW[p.id]);
       for (d = startMon; d < first; d++) { var c = antes(p, d); if (ehFolga(c) && c !== 'X' && c !== 'FC') folgasAntes[p.id]++; }
     });
     function L(g, d) { return load[g + '|' + d] || 0; }
@@ -759,6 +765,8 @@ details p{margin:8px 0 0;color:var(--cinza2)}
         turnoFixo[p.id] = t; cntT[t]++;
       });
     });
+    /* mulheres sem o mês anterior: metade de cada turno começa em cada domingo */
+    Object.keys(grupos).forEach(function (g) { var vez = { A: 0, F: 1, I: 0 }; grupos[g].forEach(function (p) { if (p.dom15 && !temAntes(p)) sunW[p.id] = vez[turnoFixo[p.id]]++ % 2; }); });
     /* quantas pessoas o turno de "p" tem além do mínimo no dia, contando "p" (99 = sem mínimo). "menos" = quem já vai folgar */
     function sobraMin(p, d, menos) {
       var g = grupoMin(p), t = turnoFixo[p.id], m = minimo(d, g, t); if (!m) return 99;
@@ -877,21 +885,24 @@ details p{margin:8px 0 0;color:var(--cinza2)}
           var Lg = grupos[g].filter(function (p) { return !falta(p, sun); }); var n = Lg.length; if (!n) return;
           if (s === 'X') { Lg.forEach(function (p) { sunW[p.id] = 0; if (rua) sunOff[p.id] = 1; }); return; }
           if (s === 'P') { Lg.forEach(function (p) { sunW[p.id]++; }); return; }
-          if (janDias[sun]) { Lg.forEach(function (p) { if (janDia[p.id] === sun) { sunW[p.id] = 0; sunOff[p.id] = 1; load[g + '|' + sun] = (load[g + '|' + sun] || 0) + 1; } else sunW[p.id]++; }); return; }
+          if (janDias[sun]) { Lg.forEach(function (p) { if (janDia[p.id] === sun) { sunW[p.id] = 0; sunOff[p.id] = 1; load[g + '|' + sun] = (load[g + '|' + sun] || 0) + 1; } else if (!p.dom15) sunW[p.id]++; }); return; } /* na janela de pico, o domingo das mulheres não entra na conta dos 15 dias */
           var pico1 = st(sun + 7) === 'P', pico2 = st(sun + 14) === 'P' || !!janDias[sun + 14];
           var base = Math.round(n * (pct[0] != null ? pct[0] : 33) / 100);
+          if (Lg.some(function (p) { return p.dom15; })) base = Math.max(base, Math.round(Lg.reduce(function (t, p) { return t + 1 / (maxDom(p) + 1); }, 0)));
+          function deve(p) { return sunW[p.id] >= maxDom(p); }
+          function quase(p) { return sunW[p.id] >= maxDom(p) - 1; }
           var target = pico2 ? Math.max(base, Math.ceil(n / 2)) : base;
-          var sorted = Lg.slice().sort(function (a, b) { return (sunW[b.id] - sunW[a.id]) || (((a.gi + wi) % n) - ((b.gi + wi) % n)); });
+          var sorted = Lg.slice().sort(function (a, b) { return ((sunW[b.id] - maxDom(b)) - (sunW[a.id] - maxDom(a))) || (((a.gi + wi) % n) - ((b.gi + wi) % n)); });
           /* domingo que emendaria 3 descansos fica para outra pessoa; quem não pode no próximo folga já neste */
           function emenda(p, dd) { return inP(dd) && seguidos(p, dd) >= 3; }
           /* semana da janela ou da volta de uma ausência: sem outro dia possível para a 2ª folga, ela é no domingo */
           function soDomingo(p) {
             if (rua || !days.some(function (d) { return janDias[d] || falta(p, d); }) || emenda(p, sun)) return false;
             var tem = days.filter(function (d) { return d !== sun && st(d) !== 'X' && descansa(p, d); }).length;
-            if (p.grupo === 'lid' && days.some(function (d) { return falta(p, d); }) && grupos.lid.some(function (q) { return q !== p && !falta(q, sun) && sunW[q.id] >= 2; })) return false; /* o outro líder precisa deste domingo */
+            if (p.grupo === 'lid' && days.some(function (d) { return falta(p, d); }) && grupos.lid.some(function (q) { return q !== p && !falta(q, sun) && deve(q); })) return false; /* o outro líder precisa deste domingo */
             return tem + days.filter(function (d) { return livre(d) && (!janDias[d] || janFora[p.id]) && !falta(p, d) && !descansa(p, d) && seguidos(p, d) < 3; }).length < devidas(p, ws);
           }
-          var off = sorted.filter(function (p) { return sunW[p.id] >= 2 || soDomingo(p) || (janDias[sun + 7] && janDia[p.id] !== sun + 7 && emenda(p, sun + 14) && !emenda(p, sun)) || (sunW[p.id] >= 1 && emenda(p, sun + 7) && !emenda(p, sun)) || ((pico1 || (janDias[sun + 7] && janDia[p.id] !== sun + 7)) && sunW[p.id] >= 1); });
+          var off = sorted.filter(function (p) { return deve(p) || soDomingo(p) || (janDias[sun + 7] && janDia[p.id] !== sun + 7 && emenda(p, sun + 14) && !emenda(p, sun)) || (quase(p) && emenda(p, sun + 7) && !emenda(p, sun)) || ((pico1 || (janDias[sun + 7] && janDia[p.id] !== sun + 7 && !p.dom15)) && quase(p)); });
           /* com mínimo: 1º quem pode folgar sem deixar o turno abaixo dele */
           (E.minimo ? [1, 0] : [0]).forEach(function (guarda) { sorted.forEach(function (p) {
             if (off.length >= target || off.indexOf(p) >= 0 || emenda(p, sun) || (guarda && sobraMin(p, sun, off) <= 0)) return;
@@ -901,7 +912,7 @@ details p{margin:8px 0 0;color:var(--cinza2)}
             off.push(p);
           }); });
           /* na liderança só um folga no domingo: quem não tem outro dia passa na frente de quem pode esperar */
-          if (g === 'lid' && n >= 2 && !off.some(function (p) { return sunW[p.id] >= 2; })) off = off.sort(function (a, b) { return (soDomingo(b) && days.some(function (d) { return falta(b, d); }) ? 1 : 0) - (soDomingo(a) && days.some(function (d) { return falta(a, d); }) ? 1 : 0); }).filter(function (p, i) { return i < Math.max(1, Math.floor(n / 2)) || sunW[p.id] >= 2 || (janDias[sun + 7] && janDia[p.id] !== sun + 7 && sunW[p.id] >= 1); });
+          if (g === 'lid' && n >= 2 && !off.some(deve)) off = off.sort(function (a, b) { return (soDomingo(b) && days.some(function (d) { return falta(b, d); }) ? 1 : 0) - (soDomingo(a) && days.some(function (d) { return falta(a, d); }) ? 1 : 0); }).filter(function (p, i) { return i < Math.max(1, Math.floor(n / 2)) || deve(p) || (janDias[sun + 7] && janDia[p.id] !== sun + 7 && !p.dom15 && sunW[p.id] >= 1); });
           Lg.forEach(function (p) { if (off.indexOf(p) >= 0) { sunW[p.id] = 0; sunOff[p.id] = 1; load[g + '|' + sun] = (load[g + '|' + sun] || 0) + 1; } else sunW[p.id]++; });
         });
       }
@@ -1195,13 +1206,15 @@ details p{margin:8px 0 0;color:var(--cinza2)}
     /* alertas */
     /* avisos = só informam, não impedem de concluir (loja com 1 operador de caixa sempre fica sem caixa nas folgas dele) */
     var alerts = [], avisos = [], stat = {};
+    function fechadosDe(p, w0) { var n = 0; for (var d = first; d <= w0 + 6; d++) if (grid[p.id][d] === 'X') n++; return n; }
     people.forEach(function (p) {
-      var run = 0, folgas = 0, dom = 0, sunRun = 0, desc = 0;
+      var run = 0, folgas = 0, dom = 0, sunRun = 0, run15 = 0, desc = 0;
       /* os contadores continuam do mês anterior */
       if (temAntes(p)) {
         var dv = first - 1; while (trab(antes(p, dv))) { run++; dv--; }
         dv = first - 1; while (ehFolga(antes(p, dv))) { desc++; dv--; }
         dv = first - 1; while (dowOf(dv) !== 0) dv--; while (trab(antes(p, dv))) { sunRun++; dv -= 7; }
+        run15 = domAntes(p, sunRun);
       }
       for (var d = first; d <= last; d++) {
         var c = grid[p.id][d];
@@ -1219,9 +1232,12 @@ details p{margin:8px 0 0;color:var(--cinza2)}
         if (isRest) run = 0;
         else { run++; var lim = limiteSeguidos(d); if (run === lim + 1) alerts.push({ tipo: 'Jornada', pid: p.id, d: d, txt: p.label + ': ' + (lim + 1) + 'º dia seguido de trabalho em ' + fmt(d) + ' (máximo é ' + lim + ').' }); }
         if (dowOf(d) === 0) {
-          if (c === 'X' || c === 'FE' || c === 'FD' || ausente) sunRun = 0;
-          else if (folga) { dom++; sunRun = 0; }
-          else { sunRun++; if (sunRun === 3) alerts.push({ tipo: 'Domingo', pid: p.id, d: d, txt: p.label + ': 3º domingo seguido trabalhando (' + fmt(d) + '). A folga de domingo deve vir ao menos 1 vez a cada 3 semanas.' }); }
+          if (c === 'X' || c === 'FE' || c === 'FD' || ausente) sunRun = run15 = 0;
+          else if (folga) { dom++; sunRun = run15 = 0; }
+          else { sunRun++; if (p.dom15) {
+            if (janDias[d]) avisos.push({ tipo: 'Domingo', pid: p.id, d: d, txt: p.label + ': trabalha no domingo ' + fmt(d) + ', dentro da janela de pico. Esse domingo não entra na conta da folga a cada 15 dias. Confira com o RH.' });
+            else { run15++; if (run15 >= 2) { alerts.push({ tipo: 'Domingo', pid: p.id, d: d, txt: p.label + ': 2º domingo seguido trabalhando (' + fmt(d) + '). Para mulheres, a folga de domingo vem a cada 15 dias (CLT, art. 386).' }); run15 = 0; } }
+          } else if (sunRun === 3) alerts.push({ tipo: 'Domingo', pid: p.id, d: d, txt: p.label + ': 3º domingo seguido trabalhando (' + fmt(d) + '). A folga de domingo deve vir ao menos 1 vez a cada 3 semanas.' }); }
         }
         if (variavel && st(d) === 'P') alerts.push({ tipo: 'Pico', pid: p.id, d: d, txt: p.label + ': folga em ' + fmt(d) + ', dia de pico sem folga liberada.' });
         if (variavel && !rua && dowOf(d) === 6 && st(d) !== 'S' && st(d) !== 'L') alerts.push({ tipo: 'Sábado', pid: p.id, d: d, txt: p.label + ': folga no sábado ' + fmt(d) + '.' });
@@ -1237,6 +1253,8 @@ details p{margin:8px 0 0;color:var(--cinza2)}
         /* férias com 1 ou 2 dias na loja: a lei não trata do caso; a escala não dá folga e avisa */
         if (nFer && !devidas(p, wsx) && nTrab) avisos.push({ tipo: 'Ausência', pid: p.id, d: Math.max(wsx, first), txt: p.label + ': na semana de ' + fmt(wsx) + ' a ' + fmt(wsx + 6) + ', com férias, trabalha ' + nTrab + (nTrab > 1 ? ' dias' : ' dia') + (tem ? '' : ' e não tem folga') + '. A lei não trata desse caso: confirme com o RH.' });
         if (tem < precisa && nAus && nTrab <= 5) avisos.push({ tipo: 'Ausência', pid: p.id, d: Math.max(wsx, first), txt: p.label + ': na semana de ' + fmt(wsx) + ' a ' + fmt(wsx + 6) + ', com ausência, ficou com ' + tem + ' folga(s). Confira com o RH se precisa de mais.' });
+        /* semana que veio do mês anterior com feriado fechado: a pessoa descansou os 2 dias, mas só 1 conta como folga, e no shopping não há folga no sábado */
+        else if (tem < precisa && !rua && wsx < first && tem + fechadosDe(p, wsx) >= precisa) avisos.push({ tipo: 'Folgas', pid: p.id, d: first, txt: p.label + ': semana de ' + fmt(wsx) + ' a ' + fmt(wsx + 6) + ' com ' + tem + ' folga e o feriado de loja fechada. Não há outro dia para a 2ª folga sem usar o sábado. Confira com o RH.' });
         else if (tem < precisa) alerts.push({ tipo: 'Folgas', pid: p.id, d: Math.max(wsx, first), txt: p.label + ': semana de ' + fmt(wsx) + ' a ' + fmt(wsx + 6) + ' com ' + tem + ' folga(s); ' + 'o ' + (precisa === 2 ? '5x2' : '6x1') + ' exige ' + precisa + '.' });
       }
       /* 11h entre a saída de um dia e a entrada do dia seguinte (CLT, art. 66) */
@@ -1314,8 +1332,8 @@ details p{margin:8px 0 0;color:var(--cinza2)}
   }
 
   /* limite de horas da semana que começa na segunda-feira w: 42h até 15/12/2027 e 40h a partir de 16/12/2027 (Emenda 141/2026).
-     A semana de 13 a 19/12/2027 pega os dois períodos: vale o menor. ja40 = a loja escolheu 40h antes da data */
-  function limiteSemana(w, ja40) { return ja40 || w + 6 >= dn(2027, 12, 16) ? 40 : 42; }
+     A semana de 13 a 19/12/2027 pega os dois períodos e segue 42h (decisão de 30/12/2026); a de 20/12 já é 40h. ja40 = a loja escolheu 40h antes da data */
+  function limiteSemana(w, ja40) { return ja40 || w >= dn(2027, 12, 16) ? 40 : 42; }
 
   /* o que uma troca passa a descumprir: compara a escala antes (A) e depois (B). Devolve [{ tipo, pid, d, txt }].
      Entram os pontos de atenção e as regras da Taco que só avisam (3 descansos seguidos e janela de pico) */
@@ -2012,7 +2030,7 @@ window.Servidor.sessao = 'taco-escala-aparelho-uso';
 
 </script>
 <script>
-window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias de descanso por semana, de 24 horas cada, um deles de preferência no domingo. Podem ser seguidos ou separados.","Emenda 141/2026 e Portaria MTE 2.041/2026, art. 4º"],["Jornada por semana","Até 42 horas de 16/12/2026 a 15/12/2027. Até 40 horas a partir de 16/12/2027. O salário não pode diminuir.","Emenda 141/2026, art. 6º, e Portaria MTE 2.041/2026, art. 16"],["1 domingo de folga a cada 3 semanas","No comércio, a folga cai no domingo pelo menos 1 vez a cada 3 semanas.","Portaria MTE 2.041/2026, art. 5º, § 4º, e Lei 10.101/2000"],["No máximo 6 dias seguidos","O descanso semanal não pode vir depois do 7º dia seguido de trabalho, nem na virada da semana ou do mês.","OJ 410 do TST"],["Trabalho no feriado","O dia é pago em dobro, a não ser que a pessoa receba uma folga compensatória (FC) na mesma semana.","Portaria MTE 2.041/2026, art. 5º, § 6º"],["Compensação por acordo","Só convenção ou acordo coletivo pode mudar a distribuição das folgas da semana. Consulte o RH sobre a sua cidade.","Portaria MTE 2.041/2026, art. 4º, §§ 3º e 7º"],["Início das férias","As férias não podem começar nos 2 dias antes de um feriado ou do descanso da semana.","Portaria MTE 2.041/2026, art. 4º, § 5º, e CLT, art. 134, § 3º"],["Escala do mês à vista","Quem abre aos domingos organiza o revezamento todo mês e deixa a escala em um quadro.","Portaria MTE 2.041/2026, art. 5º, § 2º"],["Intervalo","Turno acima de 6 horas tem intervalo de 1 a 2 horas.","CLT, art. 71"],["Descanso entre um dia e outro","Entre a saída de um dia e a entrada do dia seguinte, pelo menos 11 horas.","CLT, art. 66"]],"empresa":[["Sábado sem folga no shopping","Sábado é o dia mais forte da semana. Nas lojas de shopping ninguém folga no sábado. Única exceção: 02/01/2027, para fechar as 2 folgas da semana do Ano-Novo."],["Folga fixa no mesmo dia","Cada pessoa tem 1 folga fixa por semana, de segunda a sexta, no mesmo dia da semana o mês inteiro. A 2ª folga segue o % de cada dia."],["Turno fixo no mês","Cada pessoa fica no mesmo turno (manhã, intermediário ou noite) o mês todo."],["Liderança nunca folga junta","Gerente e subgerente não folgam no mesmo dia. Sem subgerente, o 1º vendedor da lista é o vendedor responsável e segue a mesma regra."],["Janela de pico","São os dias em que a loja mais vende. Neles, cada pessoa folga 1 dia só. Exemplo: com 10 vendedores, de 18 a 23/12, dá uns 2 de folga por dia e 8 na loja. As 2 folgas da semana continuam valendo: a outra vai para antes ou depois. Em dezembro já vem ligada; você muda na etapa 4."],["Mínimo de pessoas por turno","É o menor número de pessoas com que a loja consegue trabalhar em cada turno. Exemplo: 3 vendedores no sábado à noite. O simulador distribui as folgas para não ficar abaixo e diz quantas pessoas faltam na equipe."],["Nunca o grupo inteiro de folga","O simulador evita deixar todos os caixas ou todos os auxiliares de folga no mesmo dia."],["Sem 3 descansos seguidos","A lei permite folgas seguidas. A rede evita 3 dias seguidos sem a pessoa na loja."],["Feriado na folga fixa","Se a loja fecha no feriado e ele cai no dia da folga fixa, esse dia conta como a folga da semana (FE)."],["FC junto com as 2 folgas","A lei deixa pagar o feriado em dobro ou dar a folga. A rede dá a FC, além das 2 folgas. Se ela não couber na semana, o simulador avisa."],["Semana com férias, atestado ou falta","Com 3 dias ou mais na loja, a pessoa tem 2 folgas. Com 1 ou 2 dias, não tem folga e o simulador avisa. A lei garante 2 folgas por semana e não fala em reduzir por ausência."],["Dezembro e janeiro","24 e 31/12 com horário reduzido; 25/12 e 1/1 com a loja fechada. O simulador já monta assim."],["Datas comemorativas","Dia das Mães, Black Friday e outras datas aparecem marcadas na escala só para lembrar. Elas não mudam as folgas."]],"faq":[["Por que o botão Avançar está cinza?","Falta preencher algo na etapa. Ao lado do botão aparece o que falta."],["Como troco a folga de alguém?","Na escala, clique na célula da pessoa no dia. Numa 2ª folga, a caixa mostra para quais dias da semana ela pode ir e por que os outros não podem. Se a troca descumprir uma regra, o motivo aparece antes de valer."],["Como mando a escala no WhatsApp?","Na escala, clique em WhatsApp. Há um texto com o turno e as folgas de cada pessoa e uma imagem do mês. No celular, o botão abre a tela de compartilhar. No computador, copie o texto e baixe a imagem. Atestado e falta saem só como ausente. Com ponto de atenção, sai marcado como RASCUNHO."],["Como faço o PDF da escala?","Na escala, clique em Baixar PDF. Sai a folha do mês, pronta para imprimir e colar no mural. Enquanto houver ponto de atenção, o PDF e a impressão saem marcados como RASCUNHO. No PDF, atestado e falta aparecem só como ausente."],["Preciso cadastrar a equipe todo mês?","Não. Em Minhas escalas, escolha o mês novo e de qual mês copiar a equipe e as configurações."],["Quando muda de 42h para 40h?","Sozinho, em 16/12/2027. A semana de 13 a 19/12/2027 já segue 40h. Para usar 40h antes, mude o Limite por semana na etapa 3."],["Como troco o turno de uma pessoa?","Na escala, use o seletor Turno, ao lado da folga fixa. Ele muda o turno da pessoa no mês inteiro."],["Entrou ou saiu alguém no meio do mês?","Em Mais opções, clique em Editar dados, ajuste a equipe na etapa 2 e gere a escala de novo. As folgas da pessoa nova já entram distribuídas."],["A minha cidade tem feriado próprio. E agora?","Na etapa 1, responda se há feriado municipal ou estadual no mês e informe o dia. Ele entra como os feriados nacionais."],["Posso importar a equipe de uma planilha?","Sim. Na etapa 2, baixe o modelo, preencha nome e cargo e importe."],["Como marco férias, atestado ou falta?","Férias: na etapa 2, antes de montar. Com a escala pronta, abra Mais opções e clique em Férias, atestado ou falta. As férias refazem a escala; atestado e falta só marcam os dias da pessoa."],["Como sei quantas pessoas faltam na equipe?","Na etapa 4, preencha o Mínimo de pessoas por turno. A etapa 5 mostra quantas pessoas faltam em Vendas, Caixa e Apoio."],["O que é ponto de atenção?","É uma regra que não está sendo cumprida. O dia ganha uma marca laranja e o aviso aparece na lista abaixo da escala. A escala só pode ser concluída quando não houver nenhum. Em loja com 1 operador de caixa, os dias sem caixa aparecem só como aviso e não impedem de concluir."],["Os nomes da equipe vão para a internet?","Não. Os nomes e a escala ficam só no navegador do aparelho em que você montou."],["Cliquei em Editar dados. Perdi tudo?","Os dados das etapas ficam guardados. Só os ajustes feitos à mão na escala se perdem, porque ela é refeita."],["A semana começa em que dia?","Na segunda-feira. A semana vai de segunda a domingo, a mesma contagem que a Portaria MTE 2.041/2026 usa para o pagamento (art. 12, § 4º). As 2 folgas e o limite de horas são contados nessa semana."],["Os dados ficam salvos?","Sim, neste aparelho e neste navegador. Monte sempre no mesmo e não use janela anônima. Limpar o histórico do navegador apaga as escalas: ao terminar, baixe uma cópia em Minhas escalas."],["Como continuo a escala em outro aparelho?","Em Minhas escalas, clique em Baixar cópia das escalas e envie o arquivo para o outro aparelho. Lá, em Minhas escalas, clique em Abrir uma cópia."]],"leg":[["M","Manhã","Trabalha no turno da manhã.","#FFFFFF","#5B6472","#E3E5E9"],["I","Intermediário","Trabalha no turno do meio do dia.","#FFFFFF","#5B6472","#E3E5E9"],["N","Noite","Trabalha no turno da noite, até o fechamento.","#FFFFFF","#5B6472","#E3E5E9"],["FF","Folga fixa","A folga de toda semana, sempre no mesmo dia (segunda a sexta).","#DCE3F0","#324673","#DCE3F0"],["FG","Folga variável","A 2ª folga da semana: o domingo do revezamento ou um dia de menos movimento.","#DDEEF4","#2C6A80","#DDEEF4"],["FC","Folga compensatória","Folga dada por ter trabalhado no feriado.","#FDE6D6","#A9500F","#FDE6D6"],["FE","Feriado na folga fixa","A loja fechou no feriado e ele caiu no dia da folga fixa: conta como a folga da semana.","#E7F2D2","#4D6B12","#E7F2D2"],["FR","Férias","A pessoa está de férias. O dia não conta como trabalho nem como folga.","#EFE6F7","#5B3A86","#EFE6F7"],["AT","Atestado","A pessoa está afastada com atestado.","#EFE6F7","#5B3A86","#EFE6F7"],["FT","Falta","A pessoa faltou.","#EFE6F7","#5B3A86","#EFE6F7"],["X","Loja fechada","Ninguém trabalha neste dia.","#EEF0F3","#8A93A0","#EEF0F3"]],"dias":[["#FBD9E7","Feriado nacional ou regional","A loja abre com o horário de domingo e feriado."],["#FFF0B8","Data comemorativa","Só para lembrar. Não muda as folgas."],["#E6E1F5","Horário reduzido","A loja fecha mais cedo (24 e 31/12)."]]};
+window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias de descanso por semana, de 24 horas cada, um deles de preferência no domingo. Podem ser seguidos ou separados.","Emenda 141/2026 e Portaria MTE 2.041/2026, art. 4º"],["Jornada por semana","Até 42 horas de 16/12/2026 a 15/12/2027. Até 40 horas a partir de 16/12/2027. O salário não pode diminuir.","Emenda 141/2026, art. 6º, e Portaria MTE 2.041/2026, art. 16"],["1 domingo de folga a cada 3 semanas","No comércio, a folga cai no domingo pelo menos 1 vez a cada 3 semanas.","Portaria MTE 2.041/2026, art. 5º, § 4º, e Lei 10.101/2000"],["Domingo das mulheres","Para mulheres, a folga cai no domingo a cada 15 dias. Marque mulher ou homem na etapa 2. O domingo da janela de pico de dezembro não entra nessa conta, e o simulador avisa.","CLT, art. 386"],["No máximo 6 dias seguidos","O descanso semanal não pode vir depois do 7º dia seguido de trabalho, nem na virada da semana ou do mês.","OJ 410 do TST"],["Trabalho no feriado","O dia é pago em dobro, a não ser que a pessoa receba uma folga compensatória (FC) na mesma semana.","Portaria MTE 2.041/2026, art. 5º, § 6º"],["Compensação por acordo","Só convenção ou acordo coletivo pode mudar a distribuição das folgas da semana. Consulte o RH sobre a sua cidade.","Portaria MTE 2.041/2026, art. 4º, §§ 3º e 7º"],["Início das férias","As férias não podem começar nos 2 dias antes de um feriado ou do descanso da semana.","Portaria MTE 2.041/2026, art. 4º, § 5º, e CLT, art. 134, § 3º"],["Escala do mês à vista","Quem abre aos domingos organiza o revezamento todo mês e deixa a escala em um quadro.","Portaria MTE 2.041/2026, art. 5º, § 2º"],["Intervalo","Turno acima de 6 horas tem intervalo de 1 a 2 horas.","CLT, art. 71"],["Descanso entre um dia e outro","Entre a saída de um dia e a entrada do dia seguinte, pelo menos 11 horas.","CLT, art. 66"]],"empresa":[["Sábado sem folga no shopping","Sábado é o dia mais forte da semana. Nas lojas de shopping ninguém folga no sábado."],["Folga fixa no mesmo dia","Cada pessoa tem 1 folga fixa por semana, de segunda a sexta, no mesmo dia da semana o mês inteiro. A 2ª folga segue o % de cada dia."],["Turno fixo no mês","Cada pessoa fica no mesmo turno (manhã, intermediário ou noite) o mês todo."],["Liderança nunca folga junta","Gerente e subgerente não folgam no mesmo dia. Sem subgerente, o 1º vendedor da lista é o vendedor responsável e segue a mesma regra."],["Janela de pico","São os dias em que a loja mais vende. Neles, cada pessoa folga 1 dia só. Exemplo: com 10 vendedores, de 18 a 23/12, dá uns 2 de folga por dia e 8 na loja. As 2 folgas da semana continuam valendo: a outra vai para antes ou depois. Em dezembro já vem ligada; você muda na etapa 4."],["Mínimo de pessoas por turno","É o menor número de pessoas com que a loja consegue trabalhar em cada turno. Exemplo: 3 vendedores no sábado à noite. O simulador distribui as folgas para não ficar abaixo e diz quantas pessoas faltam na equipe."],["Nunca o grupo inteiro de folga","O simulador evita deixar todos os caixas ou todos os auxiliares de folga no mesmo dia."],["Sem 3 descansos seguidos","A lei permite folgas seguidas. A rede evita 3 dias seguidos sem a pessoa na loja."],["Feriado na folga fixa","Se a loja fecha no feriado e ele cai no dia da folga fixa, esse dia conta como a folga da semana (FE)."],["FC junto com as 2 folgas","A lei deixa pagar o feriado em dobro ou dar a folga. A rede dá a FC, além das 2 folgas. Se ela não couber na semana, o simulador avisa."],["Semana com férias, atestado ou falta","Com 3 dias ou mais na loja, a pessoa tem 2 folgas. Com 1 ou 2 dias, não tem folga e o simulador avisa. A lei garante 2 folgas por semana e não fala em reduzir por ausência."],["Dezembro e janeiro","24 e 31/12 com horário reduzido; 25/12 e 1/1 com a loja fechada. O simulador já monta assim."],["Datas comemorativas","Dia das Mães, Black Friday e outras datas aparecem marcadas na escala só para lembrar. Elas não mudam as folgas."]],"faq":[["Por que o botão Avançar está cinza?","Falta preencher algo na etapa. Ao lado do botão aparece o que falta."],["Como troco a folga de alguém?","Na escala, clique na célula da pessoa no dia. Numa 2ª folga, a caixa mostra para quais dias da semana ela pode ir e por que os outros não podem. Se a troca descumprir uma regra, o motivo aparece antes de valer."],["Como mando a escala no WhatsApp?","Na escala, clique em WhatsApp. Há um texto com o turno e as folgas de cada pessoa e uma imagem do mês. No celular, o botão abre a tela de compartilhar. No computador, copie o texto e baixe a imagem. Atestado e falta saem só como ausente. Com ponto de atenção, sai marcado como RASCUNHO."],["Como faço o PDF da escala?","Na escala, clique em Baixar PDF. Sai a folha do mês, pronta para imprimir e colar no mural. Enquanto houver ponto de atenção, o PDF e a impressão saem marcados como RASCUNHO. No PDF, atestado e falta aparecem só como ausente."],["Preciso cadastrar a equipe todo mês?","Não. Em Minhas escalas, escolha o mês novo e de qual mês copiar a equipe e as configurações."],["Quando muda de 42h para 40h?","Sozinho: a semana de 13 a 19/12/2027 ainda segue 42h, e a de 20/12 já é 40h. Para usar 40h antes, mude o Limite por semana na etapa 3."],["Como troco o turno de uma pessoa?","Na escala, use o seletor Turno, ao lado da folga fixa. Ele muda o turno da pessoa no mês inteiro."],["Entrou ou saiu alguém no meio do mês?","Em Mais opções, clique em Editar dados, ajuste a equipe na etapa 2 e gere a escala de novo. As folgas da pessoa nova já entram distribuídas."],["A minha cidade tem feriado próprio. E agora?","Na etapa 1, responda se há feriado municipal ou estadual no mês e informe o dia. Ele entra como os feriados nacionais."],["Posso importar a equipe de uma planilha?","Sim. Na etapa 2, baixe o modelo, preencha nome, cargo e mulher ou homem, e importe."],["Como marco férias, atestado ou falta?","Férias: na etapa 2, antes de montar. Com a escala pronta, abra Mais opções e clique em Férias, atestado ou falta. As férias refazem a escala; atestado e falta só marcam os dias da pessoa."],["Como sei quantas pessoas faltam na equipe?","Na etapa 4, preencha o Mínimo de pessoas por turno. A etapa 5 mostra quantas pessoas faltam em Vendas, Caixa e Apoio."],["O que é ponto de atenção?","É uma regra que não está sendo cumprida. O dia ganha uma marca laranja e o aviso aparece na lista abaixo da escala. A escala só pode ser concluída quando não houver nenhum. Em loja com 1 operador de caixa, os dias sem caixa aparecem só como aviso e não impedem de concluir."],["Os nomes da equipe vão para a internet?","Não. Os nomes e a escala ficam só no navegador do aparelho em que você montou."],["Cliquei em Editar dados. Perdi tudo?","Os dados das etapas ficam guardados. Só os ajustes feitos à mão na escala se perdem, porque ela é refeita."],["A semana começa em que dia?","Na segunda-feira. A semana vai de segunda a domingo, a mesma contagem que a Portaria MTE 2.041/2026 usa para o pagamento (art. 12, § 4º). As 2 folgas e o limite de horas são contados nessa semana."],["Os dados ficam salvos?","Sim, neste aparelho e neste navegador. Monte sempre no mesmo e não use janela anônima. Limpar o histórico do navegador apaga as escalas: ao terminar, baixe uma cópia em Minhas escalas."],["Como continuo a escala em outro aparelho?","Em Minhas escalas, clique em Baixar cópia das escalas e envie o arquivo para o outro aparelho. Lá, em Minhas escalas, clique em Abrir uma cópia."]],"leg":[["M","Manhã","Trabalha no turno da manhã.","#FFFFFF","#5B6472","#E3E5E9"],["I","Intermediário","Trabalha no turno do meio do dia.","#FFFFFF","#5B6472","#E3E5E9"],["N","Noite","Trabalha no turno da noite, até o fechamento.","#FFFFFF","#5B6472","#E3E5E9"],["FF","Folga fixa","A folga de toda semana, sempre no mesmo dia (segunda a sexta).","#DCE3F0","#324673","#DCE3F0"],["FG","Folga variável","A 2ª folga da semana: o domingo do revezamento ou um dia de menos movimento.","#DDEEF4","#2C6A80","#DDEEF4"],["FC","Folga compensatória","Folga dada por ter trabalhado no feriado.","#FDE6D6","#A9500F","#FDE6D6"],["FE","Feriado na folga fixa","A loja fechou no feriado e ele caiu no dia da folga fixa: conta como a folga da semana.","#E7F2D2","#4D6B12","#E7F2D2"],["FR","Férias","A pessoa está de férias. O dia não conta como trabalho nem como folga.","#EFE6F7","#5B3A86","#EFE6F7"],["AT","Atestado","A pessoa está afastada com atestado.","#EFE6F7","#5B3A86","#EFE6F7"],["FT","Falta","A pessoa faltou.","#EFE6F7","#5B3A86","#EFE6F7"],["X","Loja fechada","Ninguém trabalha neste dia.","#EEF0F3","#8A93A0","#EEF0F3"]],"dias":[["#FBD9E7","Feriado nacional ou regional","A loja abre com o horário de domingo e feriado."],["#FFF0B8","Data comemorativa","Só para lembrar. Não muda as folgas."],["#E6E1F5","Horário reduzido","A loja fecha mais cedo (24 e 31/12)."]]};
 </script>
 <script>
 /* Simulador de Escala 5x2 Taco 2027 | telas */
@@ -2219,14 +2237,14 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
       .filter(function (x) { return x[0] && x[0].trim() && x[0].trim().toLowerCase() !== 'nome'; });
     function mapa(c) { c = String(c || '').toLowerCase(); return c.indexOf('subger') >= 0 ? 1 : c.indexOf('gerent') >= 0 ? 0 : c.indexOf('vend') >= 0 ? 2 : c.indexOf('caix') >= 0 ? 3 : c.indexOf('aux') >= 0 ? 4 : -1; }
     var ok = 0, ruins = [];
-    linhas.forEach(function (x) { var c = mapa(x[1]); if (c < 0) ruins.push(x[0].trim()); else { S.equipe.push({ id: uid(), nome: x[0].trim(), cargo: c }); ok++; } });
+    linhas.forEach(function (x) { var c = mapa(x[1]); if (c < 0) ruins.push(x[0].trim()); else { var s = String(x[2] || '').trim().toLowerCase(); S.equipe.push({ id: uid(), nome: x[0].trim(), cargo: c, sx: /^(mu|f)/.test(s) ? 'F' : /^(h|ma)/.test(s) ? 'M' : '' }); ok++; } });
     ordenar();
     if (!ok) { S.msg = 'Não achei ninguém no arquivo. Use o modelo: uma pessoa por linha, com nome e cargo.'; S.msgOk = false; return; }
     S.msg = ok + (ok === 1 ? ' pessoa importada.' : ' pessoas importadas.') + (ruins.length ? ' Sem cargo reconhecido: ' + ruins.join(', ') + '.' : ' Confira a lista abaixo.');
     S.msgOk = !ruins.length;
   }
   function modeloCSV() {
-    var t = 'Nome;Cargo\r\nMaria Souza;Gerente\r\nJoão Lima;Subgerente\r\nAna Costa;Vendedor\r\nCarlos Dias;Operador de caixa\r\nPaula Reis;Auxiliar de loja\r\n';
+    var t = 'Nome;Cargo;Mulher ou homem\r\nMaria Souza;Gerente;Mulher\r\nJoão Lima;Subgerente;Homem\r\nAna Costa;Vendedor;Mulher\r\nCarlos Dias;Operador de caixa;Homem\r\nPaula Reis;Auxiliar de loja;Mulher\r\n';
     baixar(new Blob(['﻿' + t], { type: 'text/csv;charset=utf-8' }), 'modelo-quadro-taco.csv');
   }
   function baixar(blob, nome) {
@@ -2250,6 +2268,9 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
       if (S.equipe.length < 3) return 'Adicione pelo menos 3 pessoas.';
       var sem = S.equipe.filter(function (p) { return !String(p.nome).trim(); }).length;
       if (sem) return 'Falta o nome de ' + sem + (sem === 1 ? ' pessoa.' : ' pessoas.');
+      /* escala já montada antes deste campo existir: não trava */
+      var sx = S.equipe.filter(function (p) { return !p.sx; }).length;
+      if (sx && !S.esc) return 'Falta marcar mulher ou homem em ' + sx + (sx === 1 ? ' pessoa.' : ' pessoas.');
       return travaAus();
     }
     if (etapa === 'turnos') {
@@ -2285,14 +2306,14 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
   /* dados que montam a escala: se nada mudou desde a última, voltar e avançar mantém os ajustes feitos à mão */
   function emOrdem(x) { if (Array.isArray(x)) return x.map(emOrdem); if (x && typeof x === 'object') { var o = {}; Object.keys(x).sort().forEach(function (k) { o[k] = emOrdem(x[k]); }); return o; } return x; }
   function assinatura() { return JSON.stringify(emOrdem(dadosBase())); }
-  function dadosBase() { return [S.ano, S.mes, S.tipo, S.reg, S.regs, S.equipe.map(function (p) { return [p.id, p.cargo]; }), S.usaI, S.intervalo, S.h, S.domFechado, S.pct, pico().on ? [pico().de, pico().ate] : 0, S.min]; }
+  function dadosBase() { return [S.ano, S.mes, S.tipo, S.reg, S.regs, S.equipe.map(function (p) { return p.sx === 'F' ? [p.id, p.cargo, 'F'] : [p.id, p.cargo]; }), S.usaI, S.intervalo, S.h, S.domFechado, S.pct, pico().on ? [pico().de, pico().ate] : 0, S.min]; }
   /* ---------- limite de horas: 42h até 15/12/2027 e 40h depois; a loja pode escolher 40h antes ---------- */
   function limiteDe(w) { return C.limiteSemana(w, S.j40); }
   function limitesMes(ja40) { var f = primeiro(), L = []; for (var w = f - ((C.dowOf(f) + 6) % 7); w < f + nDias(); w += 7) { var x = C.limiteSemana(w, ja40); if (L.indexOf(x) < 0) L.push(x); } return L; }
   function jornadaTxt() { var L = limitesMes(S.j40); return L.length > 1 ? '42h e 40h' : L[0] + 'h'; }
   function campoJornada() {
     var L = limitesMes(false); if (L.indexOf(42) < 0) return '';
-    return '<label class="campo linha">Limite por semana<select data-f="jornada"><option value="42"' + (S.j40 ? '' : ' selected') + '>' + (L.length > 1 ? '42h, e 40h na semana de 16/12' : '42 horas') + '</option><option value="40"' + (S.j40 ? ' selected' : '') + '>40 horas</option></select></label>';
+    return '<label class="campo linha">Limite por semana<select data-f="jornada"><option value="42"' + (S.j40 ? '' : ' selected') + '>' + (L.length > 1 ? '42h, e 40h a partir de 20/12' : '42 horas') + '</option><option value="40"' + (S.j40 ? ' selected' : '') + '>40 horas</option></select></label>';
   }
   /* ---------- janela de pico: cada pessoa folga 1 dia nela. Já vem ligada em dezembro, de 18 a 23 ---------- */
   function pico() { return S.pico || { on: +S.mes === 12, de: 18, ate: 23 }; }
@@ -2363,9 +2384,6 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
     S.equipe.forEach(function (p) { var k = CARGOS[p.cargo].k; cnt[k] = (cnt[k] || 0) + 1; out[k + cnt[k]] = String(p.nome).trim() || CARGOS[p.cargo].nome; });
     return out;
   }
-  /* exceção aprovada em 22/12/2026: no shopping, o sábado 02/01/2027 aceita folga. A semana de 28/12 a 03/01 tem o feriado
-     fechado na sexta, e sem o sábado parte da equipe ficaria com 1 folga só */
-  function sabadoLivre(dia) { return !rua() && +S.ano === 2027 && +S.mes === 1 && dia === 2; }
   var ultE = null, dimK = '', dimR = null;
   /* pessoas que faltam por grupo para cobrir o mínimo; recalcula só quando algo muda */
   function dimensao() {
@@ -2376,8 +2394,8 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
   function gerar() {
     var counts = {}; CARGOS.forEach(function (c, i) { counts[c.k] = contar(i); });
     var status = {}, fer = {}, n = nDias(), pc = pico();
-    for (var dia = 1; dia <= n; dia++) { var i = infoDia(dia); if (i.estado === 'fechado') status[dia] = 'X'; else { if (i.feriado) fer[dia] = 1; if (pc.on && !travaPico() && dia >= pc.de && dia <= pc.ate) status[dia] = 'L'; else if (sabadoLivre(dia)) status[dia] = 'S'; } }
-    var f = primeiro(), ant = anterior();
+    for (var dia = 1; dia <= n; dia++) { var i = infoDia(dia); if (i.estado === 'fechado') status[dia] = 'X'; else { if (i.feriado) fer[dia] = 1; if (pc.on && !travaPico() && dia >= pc.de && dia <= pc.ate) status[dia] = 'L'; } }
+    var f = primeiro(), ant = anterior(), pos = posicoes();
     /* feriados vizinhos: a semana que cruza dois meses é montada inteira */
     for (var dv = n + 1; dv <= n + 6; dv++) { var iv = infoDia(dv); if (iv.estado === 'fechado') status[dv] = 'X'; else if (iv.feriado) fer[dv] = 1; }
     if (doMesAntes(S.ant)) S.ant.fer.forEach(function (d) { fer[d - f + 1] = 1; });
@@ -2387,10 +2405,11 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
       janela: function (code, d) { var v = S.h[tipoDia(d - f + 1)][TURNO_UI[code]], a = min(v[0]), b = min(v[1]); return a == null || b == null ? null : [a, b <= a ? b + 1440 : b]; },
       horasDe: function (code, d) { var t = tipoDia(d - f + 1); return horasTrab(S.h[t][TURNO_UI[code]]); }
     };
+    E.dom15 = {}; S.equipe.forEach(function (p, i) { if (p.sx === 'F') E.dom15[pos[i].pid] = 1; });
     E.ausencias = ausencias(); if (temMin()) E.minimo = minimoDe;
     /* a escala montada fica guardada (folha): abrir de novo não monta de novo. Só remonta quando muda algo que a define.
        Férias remontam a escala. Atestado e falta só marcam os dias da pessoa, para não mexer na escala dos colegas */
-    var e = S.esc, pos = posicoes(), k = JSON.stringify([assinatura(), emOrdem(e.fixos), emOrdem(e.tfix), emOrdem(e.dmod), emOrdem(ausencias('FR'))]), fo = e.folha, pronta = !!fo && fo.k === k;
+    var e = S.esc, k = JSON.stringify([assinatura(), emOrdem(e.fixos), emOrdem(e.tfix), emOrdem(e.dmod), emOrdem(ausencias('FR'))]), fo = e.folha, pronta = !!fo && fo.k === k;
     if (pronta) { E.grade = {}; pos.forEach(function (q) { var L = (fo.g[q.id] || '').split(' '); E.grade[q.pid] = {}; L.forEach(function (c, i) { if (c) E.grade[q.pid][f + i] = c; }); }); }
     if (ant) E.anterior = ant;
     var R = C.gerar(E); ultE = E;
@@ -2489,7 +2508,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
   /* ---------- etapa 2 ---------- */
   function telaEquipe() {
     var res = [['Pessoas', S.equipe.length, '#AEB6C2']].concat(CARGOS.map(function (c, i) { return [c.plural, contar(i), c.cor]; }));
-    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 2 · Equipe</span><h1>Quem trabalha na loja</h1><p class="lead">Nome e cargo de cada pessoa.</p></div>' +
+    var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 2 · Equipe</span><h1>Quem trabalha na loja</h1><p class="lead">Nome, cargo e se é mulher ou homem. Mulheres folgam no domingo a cada 15 dias.</p></div>' +
       '<div class="resumo">' + res.map(function (r) { return '<div class="' + (r[1] ? '' : 'zero') + '" style="border-color:' + r[2] + '"><b>' + r[1] + '</b><span>' + r[0] + '</span></div>'; }).join('') + '</div>' +
       '<div class="adds"><b>Adicionar</b>' +
       CARGOS.map(function (c, i) { return '<button type="button" class="addc" data-add="' + i + '" style="border-left:4px solid ' + c.cor + '">' + PLUS + ['Gerente', 'Subgerente', 'Vendedor', 'Caixa', 'Auxiliar'][i] + '</button>'; }).join('') + '</div>' +
@@ -2497,6 +2516,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
       (S.equipe.length ? '<div>' + S.equipe.map(function (p) {
         return '<div class="pessoa"><span class="cg" style="--c:' + CARGOS[p.cargo].cor + '"><input id="nm-' + p.id + '" class="inp' + (String(p.nome).trim() ? '' : ' erro') + '" style="flex:1" type="text" value="' + h(p.nome) + '" placeholder="Digite o nome" aria-label="Nome" data-nome="' + p.id + '"></span>' +
           '<select class="inp" aria-label="Cargo" data-cargo="' + p.id + '">' + CARGOS.map(function (c, i) { return '<option value="' + i + '"' + (p.cargo === i ? ' selected' : '') + '>' + (noCel() ? ['Gerente', 'Subgerente', 'Vendedor', 'Caixa', 'Auxiliar'][i] : c.nome) + '</option>'; }).join('') + '</select>' +
+          '<select class="inp' + (p.sx || S.esc ? '' : ' erro') + '" aria-label="Mulher ou homem" data-sx="' + p.id + '"><option value="">Escolha</option><option value="F"' + (p.sx === 'F' ? ' selected' : '') + '>Mulher</option><option value="M"' + (p.sx === 'M' ? ' selected' : '') + '>Homem</option></select>' +
           '<button type="button" class="x" data-rm="' + p.id + '" aria-label="Remover ' + h(p.nome || 'pessoa') + '">×</button></div>';
       }).join('') + '</div>' + (noCel() ? '' : '<div style="display:flex;gap:10px;flex-wrap:wrap"><label class="btn peq" style="cursor:pointer">' + ICO_UP + 'Importar mais pessoas<input type="file" accept=".csv,.txt" data-importar class="sr"></label><button type="button" class="btn peq" data-modelo>' + ICO_DL + 'Baixar modelo</button></div>')
         : '<div class="vazio"><h2>O quadro da loja está vazio</h2><span style="color:#3A4458">' + (noCel() ? 'Toque num cargo acima para adicionar cada pessoa.' : 'Importe a planilha ou adicione uma pessoa por vez.') + '</span>' +
@@ -2568,7 +2588,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
     var avisoDom = temDom && d0 !== 33 ? '<span class="msg ruim">' + (d0 < 33 ? 'Domingo abaixo de 33%: alguém pode passar 3 domingos seguidos sem folga.' : 'Domingo acima de 33%: a loja fica com menos gente no domingo.') + '</span>' : '';
     var corpo = '<div style="display:flex;flex-direction:column;gap:12px"><span class="olho">Etapa 4 · Folgas</span><h1>Em que dias a equipe pode folgar</h1><p class="lead">Dia fraco recebe mais folga; dia forte, menos.</p></div>' +
       '<div class="card"><h3>Peso de folga por dia</h3>' +
-      '<div class="leg">' + (temDom ? '<span>Domingo: % da equipe de folga em cada domingo.</span>' : '') + '<span>' + (rua() ? 'Segunda a sábado somam 100%.' : 'Segunda a sexta somam 100%. No shopping, ninguém folga no sábado' + (sabadoLivre(2) ? ', menos em 02/01/2027, para fechar as 2 folgas da semana do Ano-Novo.' : '.')) + '</span></div>' +
+      '<div class="leg">' + (temDom ? '<span>Domingo: % da equipe de folga em cada domingo.</span>' : '') + '<span>' + (rua() ? 'Segunda a sábado somam 100%.' : 'Segunda a sexta somam 100%. No shopping, ninguém folga no sábado.') + '</span></div>' +
       '<div class="reg" style="--n:' + (ds.length + (temDom ? 1 : 0)) + '">' + colDom + ds.map(function (i) { return cel(i, DOW_LONGO[i]); }).join('') + '</div>' +
       '<div class="medidor ' + (t === 100 ? 'ok' : t > 100 ? 'passou' : '') + '"><div style="width:' + Math.min(100, t) + '%"></div></div>' +
       '<b class="msg ' + (t === 100 ? 'ok' : 'ruim') + '">' + (t === 100 ? 'Fechou 100%.' : t < 100 ? 'Soma ' + t + '% · faltam ' + (100 - t) + '%' : 'Soma ' + t + '% · passou ' + (t - 100) + '%') + '</b>' + avisoDom + '</div>' + cardPico() + cardMinimo() + rodape(3);
@@ -3464,6 +3484,7 @@ window.AJUDA = {"regras":[["2 folgas em cada semana","Todo empregado tem 2 dias 
     if (ds.f === 'jornada') { S.j40 = t.value === '40'; render(); return; }
     if (ds.f === 'intervalo') { S[ds.f] = +t.value; render(); return; }
     if (ds.reg != null && ds.campo === 'loja') { S.regs[+ds.reg].loja = t.value; render(); return; }
+    if (ds.sx) { S.equipe.forEach(function (x) { if (x.id === ds.sx) x.sx = t.value; }); render(); return; }
     if (ds.cargo) { var p = S.equipe.filter(function (x) { return x.id === ds.cargo; })[0]; if (p) { p.cargo = +t.value; ordenar(); render(); } return; }
     if ('importar' in ds) { var f = t.files && t.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { importarTexto(rd.result); render(); }; rd.readAsText(f, 'utf-8'); t.value = ''; return; }
     if ('usai' in ds) { S.usaI = t.checked; render(); return; }
